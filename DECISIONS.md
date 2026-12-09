@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-09 — Pair benchmark arms through the pinned official simulator
+
+**Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table.
+
+**Why:** This shares the opponents, seat draws and deal schedule without duplicating the official rules or scoring. It preserves table-level data for independent analysis.
+
+**Reopen when:** The upstream kit changes its match interface or scoring, or representative server timings become available.
+
 ## 2026-12-09 — Repository setup only
 
 **Decision:** The repository starts as a coordination scaffold only. No poker strategy, bot architecture or implementation is included.
