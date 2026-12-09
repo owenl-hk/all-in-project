@@ -97,18 +97,29 @@ def evaluate_e1_eligibility(
     if not (facing_all_in or hero_all_in):
         return False, "not_allin_call"
 
+    num_seats = len(state.in_hand)
+    clockwise_after_hero = [(hero + offset) % num_seats for offset in range(1, num_seats)]
     street_moves = [move for move in state.history if move.street == state.street]
     last_raise_index = -1
     for idx, move in enumerate(street_moves):
         if move.action.kind == RAISE:
             last_raise_index = idx
-    acted_since_raise = {move.seat for move in street_moves[last_raise_index + 1 :]}
+    # Include the last raiser's own completed action when deriving who still acts on this street.
+    acted_on_current_bet = (
+        {move.seat for move in street_moves[last_raise_index:]}
+        if last_raise_index >= 0
+        else {move.seat for move in street_moves}
+    )
 
-    for seat in range(len(state.in_hand)):
-        if seat == hero or not state.in_hand[seat] or state.stacks[seat] == 0:
-            continue
-        if state.bets[seat] < max_bet or seat not in acted_since_raise:
-            return False, "not_closing"
+    remaining_to_act_this_street = [
+        seat
+        for seat in clockwise_after_hero
+        if state.in_hand[seat]
+        and state.stacks[seat] > 0
+        and (state.bets[seat] < max_bet or seat not in acted_on_current_bet)
+    ]
+    if remaining_to_act_this_street:
+        return False, "not_closing"
 
     hero_after_call = max(0, state.stacks[hero] - state.to_call)
     seats_with_chips_after = (1 if hero_after_call > 0 else 0) + sum(
@@ -245,6 +256,7 @@ def _evaluate_distributions(
 def _run_preflop_shove_fixture(
     *,
     name: str,
+    source: str = "Claude hand200_regression.py (PR #6)",
     stacks: tuple[int, ...],
     button: int,
     blinds: tuple[int, int],
@@ -254,35 +266,38 @@ def _run_preflop_shove_fixture(
     folder: int,
     earlier_out: dict[int, tuple[int, int]],
     distributions: list[OddsSpec],
+    raise_to: int | None = None,
     max_seed_search: int = 500,
 ) -> dict[str, Any]:
-    """Run Claude's hand-200 preflop shove/fold/call regression through `play_hand`."""
+    """Run a preflop closing all-in call fixture through `play_hand`."""
     captured_states: list[GameState] = []
 
-    class Scripted(Bot):
-        def __init__(self, hero_calls: bool, capture: bool = False):
-            self.hero_calls = hero_calls
-            self.capture = capture
+    def run_once(
+        hero_calls: bool, seed: int, capture: bool = False
+    ) -> tuple[HandRecord, tuple[float, ...], list[int]]:
+        request_trace: list[int] = []
 
-        def act(self, state: GameState) -> Action:
-            if state.seat == shover:
-                return Action.raise_to(state.max_raise_to)
-            if state.seat == folder:
-                return Action.fold()
-            if state.seat == hero:
-                if self.capture:
-                    captured_states.append(state)
-                return Action.call() if self.hero_calls else Action.fold()
-            raise AssertionError(f"unexpected acting seat {state.seat}")
+        class Scripted(Bot):
+            def act(self, state: GameState) -> Action:
+                request_trace.append(state.seat)
+                if state.seat == shover:
+                    amount = state.max_raise_to if raise_to is None else raise_to
+                    return Action.raise_to(amount)
+                if state.seat == folder:
+                    return Action.fold()
+                if state.seat == hero:
+                    if capture:
+                        captured_states.append(state)
+                    return Action.call() if hero_calls else Action.fold()
+                raise AssertionError(f"unexpected acting seat {state.seat}")
 
-    def run_once(hero_calls: bool, seed: int, capture: bool = False) -> tuple[HandRecord, tuple[float, ...]]:
-        bots = [Scripted(hero_calls, capture=capture)] * 6
+        bots = [Scripted()] * 6
         record = play_hand(bots, stacks, button, blinds, seed, hand_number=hand_number, blind_level=8)
         if record.problems:
             raise AssertionError(f"{name}: engine adjusted scripted action: {record.problems}")
-        return record, _score_hand(record, earlier_out)
+        return record, _score_hand(record, earlier_out), request_trace
 
-    fold_record, fold_points = run_once(False, 0, capture=True)
+    fold_record, fold_points, fold_trace = run_once(False, 0, capture=True)
     decision_state = captured_states[0]
     eligible, reason = evaluate_e1_eligibility(decision_state)
 
@@ -292,15 +307,19 @@ def _run_preflop_shove_fixture(
     branches: dict[str, dict[str, Any]] = {
         "fold": {
             "seed": 0,
+            "request_trace": fold_trace,
             "final_stacks": list(fold_record.final_stacks),
             "points": list(fold_points),
             "hero_points": fold_points[hero],
         }
     }
 
-    pot_total = stacks[hero] + stacks[shover] + blinds[0]
+    effective_commit = min(stacks[hero], stacks[shover])
+    if raise_to is not None:
+        effective_commit = min(effective_commit, raise_to)
+    pot_total = 2 * effective_commit + blinds[0]
     for seed in range(max_seed_search):
-        rec, pts = run_once(True, seed)
+        rec, pts, trace = run_once(True, seed)
         hero_final = rec.final_stacks[hero]
         if hero_final == pot_total:
             kind = "win"
@@ -313,6 +332,7 @@ def _run_preflop_shove_fixture(
         if kind not in branches:
             branches[kind] = {
                 "seed": seed,
+                "request_trace": trace,
                 "final_stacks": list(rec.final_stacks),
                 "points": list(pts),
                 "hero_points": pts[hero],
@@ -326,12 +346,13 @@ def _run_preflop_shove_fixture(
 
     return {
         "name": name,
-        "source": "Claude hand200_regression.py (PR #6)",
+        "source": source,
         "starting_stacks": list(stacks),
         "button": button,
         "blinds": list(blinds),
         "hand_number": hand_number,
         "hero": hero,
+        "raise_to": raise_to,
         "decision_state": _summarize_state(decision_state),
         "starter_action_on_seed_0": {"kind": starter_action.kind, "amount": starter_action.amount},
         "eligible": eligible,
@@ -339,6 +360,7 @@ def _run_preflop_shove_fixture(
         "branches": {
             k: {
                 "seed": branches[k]["seed"],
+                "request_trace": branches[k]["request_trace"],
                 "final_stacks": branches[k]["final_stacks"],
                 "hero_points": branches[k]["hero_points"],
                 "all_points": branches[k]["points"],
@@ -466,9 +488,11 @@ def _run_negative_controls() -> list[dict[str, Any]]:
         script_fn,
     ) -> None:
         captured: list[GameState] = []
+        request_trace: list[int] = []
 
         class ControlBot(Bot):
             def act(self, state: GameState) -> Action:
+                request_trace.append(state.seat)
                 action, should_capture = script_fn(state)
                 if should_capture and state.seat == hero and not captured:
                     captured.append(state)
@@ -496,6 +520,7 @@ def _run_negative_controls() -> list[dict[str, Any]]:
                 "blinds": list(blinds),
                 "hand_number": hand_number,
                 "hero": hero,
+                "request_trace": request_trace,
                 "decision_state": _summarize_state(state),
                 "eligible": eligible,
                 "exclusion_reason": reason,
@@ -679,6 +704,27 @@ def _run_negative_controls() -> list[dict[str, Any]]:
         script_fn=non_allin_river_bet,
     )
 
+    # 9. Hand-200 covering bettor with a third live responder still to act -> not_closing
+    def covering_bettor_third_responder(state: GameState) -> tuple[Action, bool]:
+        if state.seat == 1:
+            return Action.raise_to(2000), False
+        if state.seat == 2:
+            return Action.call(), True
+        return Action.fold(), False
+
+    capture_control(
+        name="negative_hand200_preflop_covering_bettor_third_live_responder",
+        description="Covering button (6,000) raises to 2,000; SB (2,000) faces all-in call while BB (4,000) is still live to respond.",
+        stacks=(4000, 6000, 2000, 0, 0, 0),
+        button=1,
+        blinds=(200, 400),
+        hand_number=200,
+        seed=0,
+        hero=2,
+        expected_reason="not_closing",
+        script_fn=covering_bettor_third_responder,
+    )
+
     return controls
 
 
@@ -752,6 +798,72 @@ def build_all_fixtures() -> dict[str, Any]:
                     expected_point_action="call",
                     expected_chip_action="call",
                     notes="Same 50% chip equity via guaranteed odd-chip split: point utility calls.",
+                ),
+            ],
+        ),
+        _run_preflop_shove_fixture(
+            name="hq_covering_raise_2000_hand200_preflop",
+            source="HQ PR #9 closure regression (covering bettor raises to 2,000)",
+            stacks=(2000, 6000, 4000, 0, 0, 0),
+            button=1,
+            blinds=(200, 400),
+            hand_number=200,
+            hero=0,
+            shover=1,
+            folder=2,
+            raise_to=2000,
+            earlier_out={3: (60, 2000), 4: (120, 2000), 5: (180, 2000)},
+            distributions=[
+                OddsSpec(
+                    name="covering_42_0_58",
+                    p_win=0.42,
+                    p_tie=0.00,
+                    p_lose=0.58,
+                    expected_point_action="fold",
+                    expected_chip_action="call",
+                    notes="42% chip equity (+164 chips): point utility folds (-0.490 pts) while chip utility calls.",
+                ),
+                OddsSpec(
+                    name="covering_0_84_16",
+                    p_win=0.00,
+                    p_tie=0.84,
+                    p_lose=0.16,
+                    expected_point_action="call",
+                    expected_chip_action="call",
+                    notes="Same 42% chip equity via 84% tie: point utility calls (+0.295 pts); equity-only wrongly folds.",
+                ),
+            ],
+        ),
+        _run_preflop_shove_fixture(
+            name="hq_covering_raise_2400_uncalled_excess_hand200_preflop",
+            source="HQ PR #9 closure regression (covering bettor raises to 2,400 with 400 uncalled excess)",
+            stacks=(2000, 6000, 4000, 0, 0, 0),
+            button=1,
+            blinds=(200, 400),
+            hand_number=200,
+            hero=0,
+            shover=1,
+            folder=2,
+            raise_to=2400,
+            earlier_out={3: (60, 2000), 4: (120, 2000), 5: (180, 2000)},
+            distributions=[
+                OddsSpec(
+                    name="covering_excess_42_0_58",
+                    p_win=0.42,
+                    p_tie=0.00,
+                    p_lose=0.58,
+                    expected_point_action="fold",
+                    expected_chip_action="call",
+                    notes="Uncalled 400 returned to seat 1; identical settlement and decisions to raise-to-2,000.",
+                ),
+                OddsSpec(
+                    name="covering_excess_0_84_16",
+                    p_win=0.00,
+                    p_tie=0.84,
+                    p_lose=0.16,
+                    expected_point_action="call",
+                    expected_chip_action="call",
+                    notes="Same 42% chip equity with 400 uncalled excess returned; point utility calls.",
                 ),
             ],
         ),

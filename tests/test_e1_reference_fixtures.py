@@ -85,6 +85,30 @@ class E1ReferenceFixturesTests(unittest.TestCase):
         self.assertEqual(short_dists["short_third_equal_eq_50_0_50"]["point_action_L"], "fold")
         self.assertEqual(short_dists["short_third_equal_eq_0_100_0"]["point_action_L"], "call")
 
+    def test_covering_bettor_closing_allin_calls_and_uncalled_excess(self):
+        exact = self.positives["hq_covering_raise_2000_hand200_preflop"]
+        excess = self.positives["hq_covering_raise_2400_uncalled_excess_hand200_preflop"]
+        for fixture in (exact, excess):
+            self.assertTrue(fixture["eligible"])
+            self.assertIsNone(fixture["exclusion_reason"])
+            self.assertEqual(fixture["branches"]["win"]["seed"], 0)
+            self.assertEqual(fixture["branches"]["win"]["request_trace"], [1, 2, 0])
+            self.assertEqual(fixture["branches"]["fold"]["request_trace"], [1, 2, 0])
+            self.assertEqual(fixture["branches"]["win"]["final_stacks"], [4200, 4000, 3800, 0, 0, 0])
+            self.assertEqual(fixture["branches"]["fold"]["final_stacks"], [1600, 6600, 3800, 0, 0, 0])
+
+        # Raising to 2,400 returns the 400 uncalled excess to seat 1 in every branch
+        for branch in ("fold", "win", "tie", "lose"):
+            self.assertEqual(
+                exact["branches"][branch]["final_stacks"],
+                excess["branches"][branch]["final_stacks"],
+            )
+            self.assertAlmostEqual(
+                exact["branches"][branch]["hero_points"],
+                excess["branches"][branch]["hero_points"],
+                places=12,
+            )
+
     def test_negative_controls_for_hand199_no_odds_and_non_closing(self):
         expected_reasons = {
             "negative_hand199_preflop_not_cap": "not_cap",
@@ -93,6 +117,7 @@ class E1ReferenceFixturesTests(unittest.TestCase):
             "negative_hand200_turn_no_odds": "no_odds",
             "negative_hand200_preflop_non_closing_behind": "not_closing",
             "negative_hand200_preflop_non_closing_side_pot_future_streets": "not_closing",
+            "negative_hand200_preflop_covering_bettor_third_live_responder": "not_closing",
             "negative_hand200_river_multiway": "multiway",
             "negative_hand200_river_non_allin": "not_allin_call",
         }
@@ -101,6 +126,9 @@ class E1ReferenceFixturesTests(unittest.TestCase):
                 ctrl = self.negatives[name]
                 self.assertFalse(ctrl["eligible"])
                 self.assertEqual(ctrl["exclusion_reason"], expected_reason)
+
+        third_live = self.negatives["negative_hand200_preflop_covering_bettor_third_live_responder"]
+        self.assertEqual(third_live["request_trace"], [1, 2, 0])
 
     def test_saved_fixtures_json_is_up_to_date_and_records_provenance(self):
         json_path = e1.DEFAULT_OUTPUT_DIR / "fixtures.json"

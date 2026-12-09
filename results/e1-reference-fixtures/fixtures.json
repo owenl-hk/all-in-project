@@ -29,6 +29,7 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "raise_to": null,
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -80,6 +81,11 @@
       "branches": {
         "fold": {
           "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             3600,
             4600,
@@ -100,6 +106,11 @@
         },
         "win": {
           "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             8200,
             0,
@@ -120,6 +131,11 @@
         },
         "tie": {
           "seed": 20,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             4100,
             4100,
@@ -140,6 +156,11 @@
         },
         "lose": {
           "seed": 2,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             0,
             8200,
@@ -216,6 +237,7 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "raise_to": null,
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -267,6 +289,11 @@
       "branches": {
         "fold": {
           "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             3950,
             4075,
@@ -287,6 +314,11 @@
         },
         "win": {
           "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             8025,
             0,
@@ -307,6 +339,11 @@
         },
         "tie": {
           "seed": 20,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             4013,
             4012,
@@ -327,6 +364,11 @@
         },
         "lose": {
           "seed": 2,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
           "final_stacks": [
             0,
             8025,
@@ -382,6 +424,422 @@
           "equity_only_points": 25.015625,
           "equity_only_action": "fold",
           "notes": "Same 50% chip equity via guaranteed odd-chip split: point utility calls."
+        }
+      ]
+    },
+    {
+      "name": "hq_covering_raise_2000_hand200_preflop",
+      "source": "HQ PR #9 closure regression (covering bettor raises to 2,000)",
+      "starting_stacks": [
+        2000,
+        6000,
+        4000,
+        0,
+        0,
+        0
+      ],
+      "button": 1,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 0,
+      "raise_to": 2000,
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 0,
+        "street": "preflop",
+        "button": 1,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 2600,
+        "stacks": [
+          1600,
+          4000,
+          3800,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          400,
+          2000,
+          200,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "to_call": 1600,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "5c",
+          "Jh"
+        ],
+        "board": []
+      },
+      "starter_action_on_seed_0": {
+        "kind": "fold",
+        "amount": 0
+      },
+      "eligible": true,
+      "exclusion_reason": null,
+      "branches": {
+        "fold": {
+          "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            1600,
+            6600,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 20.580849141824753,
+          "all_points": [
+            20.580849141824753,
+            32.14493433395872,
+            27.274216524216524,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "win": {
+          "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            4200,
+            4000,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 27.121951219512194,
+          "all_points": [
+            27.121951219512194,
+            26.672920575359598,
+            26.205128205128204,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "tie": {
+          "seed": 20,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            2100,
+            6100,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 21.995297643654403,
+          "all_points": [
+            21.995297643654403,
+            31.142307218526724,
+            26.862395137818865,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "lose": {
+          "seed": 2,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            0,
+            8200,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 15.0,
+          "all_points": [
+            15.0,
+            35.25,
+            29.75,
+            4.0,
+            6.0,
+            10.0
+          ]
+        }
+      },
+      "distributions": [
+        {
+          "name": "covering_42_0_58",
+          "p_win": 0.42,
+          "p_tie": 0.0,
+          "p_lose": 0.58,
+          "chip_equity": 0.42,
+          "call_points": 20.09121951219512,
+          "fold_points": 20.580849141824753,
+          "point_edge": -0.48962962962963275,
+          "call_chips": 1764.0,
+          "fold_chips": 1600,
+          "chip_edge": 164.0,
+          "point_action_L": "fold",
+          "chip_action_C": "call",
+          "equity_only_points": 20.091219512195124,
+          "equity_only_action": "fold",
+          "notes": "42% chip equity (+164 chips): point utility folds (-0.490 pts) while chip utility calls."
+        },
+        {
+          "name": "covering_0_84_16",
+          "p_win": 0.0,
+          "p_tie": 0.84,
+          "p_lose": 0.16,
+          "chip_equity": 0.42,
+          "call_points": 20.876050020669698,
+          "fold_points": 20.580849141824753,
+          "point_edge": 0.2952008788449447,
+          "call_chips": 1764.0,
+          "fold_chips": 1600,
+          "chip_edge": 164.0,
+          "point_action_L": "call",
+          "chip_action_C": "call",
+          "equity_only_points": 20.091219512195124,
+          "equity_only_action": "fold",
+          "notes": "Same 42% chip equity via 84% tie: point utility calls (+0.295 pts); equity-only wrongly folds."
+        }
+      ]
+    },
+    {
+      "name": "hq_covering_raise_2400_uncalled_excess_hand200_preflop",
+      "source": "HQ PR #9 closure regression (covering bettor raises to 2,400 with 400 uncalled excess)",
+      "starting_stacks": [
+        2000,
+        6000,
+        4000,
+        0,
+        0,
+        0
+      ],
+      "button": 1,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 0,
+      "raise_to": 2400,
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 0,
+        "street": "preflop",
+        "button": 1,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 3000,
+        "stacks": [
+          1600,
+          3600,
+          3800,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          400,
+          2400,
+          200,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "to_call": 1600,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "5c",
+          "Jh"
+        ],
+        "board": []
+      },
+      "starter_action_on_seed_0": {
+        "kind": "fold",
+        "amount": 0
+      },
+      "eligible": true,
+      "exclusion_reason": null,
+      "branches": {
+        "fold": {
+          "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            1600,
+            6600,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 20.580849141824753,
+          "all_points": [
+            20.580849141824753,
+            32.14493433395872,
+            27.274216524216524,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "win": {
+          "seed": 0,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            4200,
+            4000,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 27.121951219512194,
+          "all_points": [
+            27.121951219512194,
+            26.672920575359598,
+            26.205128205128204,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "tie": {
+          "seed": 20,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            2100,
+            6100,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 21.995297643654403,
+          "all_points": [
+            21.995297643654403,
+            31.142307218526724,
+            26.862395137818865,
+            4.0,
+            6.0,
+            10.0
+          ]
+        },
+        "lose": {
+          "seed": 2,
+          "request_trace": [
+            1,
+            2,
+            0
+          ],
+          "final_stacks": [
+            0,
+            8200,
+            3800,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 15.0,
+          "all_points": [
+            15.0,
+            35.25,
+            29.75,
+            4.0,
+            6.0,
+            10.0
+          ]
+        }
+      },
+      "distributions": [
+        {
+          "name": "covering_excess_42_0_58",
+          "p_win": 0.42,
+          "p_tie": 0.0,
+          "p_lose": 0.58,
+          "chip_equity": 0.42,
+          "call_points": 20.09121951219512,
+          "fold_points": 20.580849141824753,
+          "point_edge": -0.48962962962963275,
+          "call_chips": 1764.0,
+          "fold_chips": 1600,
+          "chip_edge": 164.0,
+          "point_action_L": "fold",
+          "chip_action_C": "call",
+          "equity_only_points": 20.091219512195124,
+          "equity_only_action": "fold",
+          "notes": "Uncalled 400 returned to seat 1; identical settlement and decisions to raise-to-2,000."
+        },
+        {
+          "name": "covering_excess_0_84_16",
+          "p_win": 0.0,
+          "p_tie": 0.84,
+          "p_lose": 0.16,
+          "chip_equity": 0.42,
+          "call_points": 20.876050020669698,
+          "fold_points": 20.580849141824753,
+          "point_edge": 0.2952008788449447,
+          "call_chips": 1764.0,
+          "fold_chips": 1600,
+          "chip_edge": 164.0,
+          "point_action_L": "call",
+          "chip_action_C": "call",
+          "equity_only_points": 20.091219512195124,
+          "equity_only_action": "fold",
+          "notes": "Same 42% chip equity with 400 uncalled excess returned; point utility calls."
         }
       ]
     },
@@ -846,6 +1304,11 @@
       ],
       "hand_number": 199,
       "hero": 0,
+      "request_trace": [
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 199,
         "blind_level": 8,
@@ -910,6 +1373,20 @@
       ],
       "hand_number": 199,
       "hero": 0,
+      "request_trace": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 199,
         "blind_level": 8,
@@ -980,6 +1457,14 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "request_trace": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1048,6 +1533,17 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "request_trace": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1117,6 +1613,11 @@
       ],
       "hand_number": 200,
       "hero": 2,
+      "request_trace": [
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1181,6 +1682,17 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "request_trace": [
+        1,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1245,6 +1757,20 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "request_trace": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1315,6 +1841,20 @@
       ],
       "hand_number": 200,
       "hero": 0,
+      "request_trace": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
       "decision_state": {
         "hand_number": 200,
         "blind_level": 8,
@@ -1365,6 +1905,75 @@
       },
       "eligible": false,
       "exclusion_reason": "not_allin_call"
+    },
+    {
+      "name": "negative_hand200_preflop_covering_bettor_third_live_responder",
+      "description": "Covering button (6,000) raises to 2,000; SB (2,000) faces all-in call while BB (4,000) is still live to respond.",
+      "seed": 0,
+      "starting_stacks": [
+        4000,
+        6000,
+        2000,
+        0,
+        0,
+        0
+      ],
+      "button": 1,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 2,
+      "request_trace": [
+        1,
+        2,
+        0
+      ],
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 2,
+        "street": "preflop",
+        "button": 1,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 2600,
+        "stacks": [
+          3600,
+          4000,
+          1800,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          400,
+          2000,
+          200,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "to_call": 1800,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "9c",
+          "Qd"
+        ],
+        "board": []
+      },
+      "eligible": false,
+      "exclusion_reason": "not_closing"
     }
   ]
 }
