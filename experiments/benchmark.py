@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from itertools import groupby
@@ -26,6 +26,12 @@ from allin.table import EVENT_STRUCTURE
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "vendor" / "all-in-kit"
 PROBLEMS = (DIED, ERROR, TIMEOUT, INVALID, ADJUSTED)
+REPLAY_LIMITS = replace(
+    EVENT_LIMITS,
+    decision_us=5_000_000,
+    backstop_us=5_000_000,
+    stuck_wall_us=5_000_000,
+)
 BOOTSTRAP_SAMPLES = 10_000
 BOOTSTRAP_SEED = 0
 
@@ -96,7 +102,13 @@ def table_record(table, lineup, arm, seed, number, elapsed_ns):
             if move.seat == seat
         ]
         problems = [
-            {"hand": hand.hand_number, **asdict(problem)}
+            {
+                "hand": hand.hand_number,
+                **asdict(problem),
+                "street": hand.moves[problem.move].street,
+                "action": asdict(hand.moves[problem.move].action),
+                "wall_us": hand.timings[problem.move].wall_us,
+            }
             for hand in result.hands for problem in hand.problems if problem.seat == seat
         ]
         counts = Counter(problem["kind"] for problem in problems)
@@ -124,12 +136,16 @@ def table_record(table, lineup, arm, seed, number, elapsed_ns):
         "table_seed": result.seed,
         "hands": len(result.hands),
         "hand_seeds": [hand.seed for hand in result.hands],
+        "actions_sha256": sha256(json.dumps([
+            [[move.street, move.seat, move.action.kind, move.action.amount] for move in hand.moves]
+            for hand in result.hands
+        ], separators=(",", ":")).encode()).hexdigest(),
         "elapsed_wall_ns": elapsed_ns,
         "seats": seats,
     }
 
 
-def run_match(lineup, arm, seed, tables):
+def run_match(lineup, arm, seed, tables, *, limits=EVENT_LIMITS):
     durations = []
     previous = perf_counter_ns()
 
@@ -139,7 +155,7 @@ def run_match(lineup, arm, seed, tables):
         durations.append(now - previous)
         previous = now
 
-    match = play_match(lineup, tables, seed, progress=progress)
+    match = play_match(lineup, tables, seed, progress=progress, limits=limits)
     return [
         table_record(table, lineup, arm, seed, number, elapsed)
         for number, (table, elapsed) in enumerate(zip(match.tables, durations, strict=True), 1)
@@ -190,14 +206,16 @@ def write_json(path, value):
 
 def benchmark(args):
     provenance_fields = provenance()
+    limits = REPLAY_LIMITS if args.mode == "seeded-replay" else EVENT_LIMITS
     opponents = args.against.split(",")
     lineups = {
         "baseline": parse_lineup(args.baseline, args.against),
         "candidate": parse_lineup(args.candidate, args.against),
     }
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         **provenance_fields,
+        "mode": args.mode,
         "started_at_utc": timestamp(),
         "status": "incomplete",
         "bots": {arm: file_identity(lineup[0].path) for arm, lineup in lineups.items()},
@@ -208,7 +226,7 @@ def benchmark(args):
         "seeds": args.seed,
         "tables_per_seed_per_arm": args.tables,
         "event_structure": asdict(EVENT_STRUCTURE),
-        "event_limits": asdict(EVENT_LIMITS),
+        "runner_limits": asdict(limits),
         "bootstrap": {"samples": BOOTSTRAP_SAMPLES, "seed": BOOTSTRAP_SEED, "unit": "table pair"},
     }
     args.output.mkdir(parents=True, exist_ok=False)
@@ -218,12 +236,17 @@ def benchmark(args):
         for i, seed in enumerate(args.seed):
             order = list(lineups) if i % 2 == 0 else list(reversed(lineups))
             for arm in order:
-                records = run_match(lineups[arm], arm, seed, args.tables)
+                records = run_match(lineups[arm], arm, seed, args.tables, limits=limits)
                 for record in records:
                     raw.write(json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n")
                 raw.flush()
+                if args.mode == "seeded-replay" and any(
+                    seat["problem_counts"][TIMEOUT] or seat["problem_counts"][DIED]
+                    for record in records for seat in record["seats"]
+                ):
+                    raise ValueError("seeded replay saw a timeout or process death; see incomplete run artifacts")
                 runs[arm].extend(records)
-    summary = comparison(runs["baseline"], runs["candidate"])
+    summary = {"mode": args.mode, **comparison(runs["baseline"], runs["candidate"])}
     write_json(args.output / "summary.json", summary)
     manifest.update(status="complete", finished_at_utc=timestamp())
     write_json(args.output / "manifest.json", manifest)
@@ -237,6 +260,10 @@ def main(argv=None):
     parser.add_argument("--against", default=DEFAULT_OPPONENTS, help="five comma-separated opponents")
     parser.add_argument("--seed", required=True, type=int, action="append", help="match seed (repeatable)")
     parser.add_argument("--tables", type=int, default=20, help="tables per seed per arm (default: 20)")
+    parser.add_argument(
+        "--mode", choices=("official-local", "seeded-replay"), default="official-local",
+        help="official limits (default), or relaxed wall-clock limits for replay, not performance",
+    )
     parser.add_argument("--output", required=True, type=Path, help="new directory for run artifacts")
     args = parser.parse_args(argv)
     if args.tables < 1:
