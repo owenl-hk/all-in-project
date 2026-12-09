@@ -114,6 +114,26 @@ class E1ReferenceFixturesTests(unittest.TestCase):
         live_cmp = {k: v for k, v in self.payload.items() if k != "runtime"}
         self.assertEqual(saved_cmp, live_cmp)
 
+    def test_saved_json_recomputes_exact_indifference_within_tolerance(self):
+        saved = json.loads((e1.DEFAULT_OUTPUT_DIR / "fixtures.json").read_text(encoding="utf-8"))
+        balanced = next(
+            f for f in saved["positive_fixtures"] if f["name"] == "pr7_hand200_balanced_river"
+        )
+        branches = balanced["branches"]
+        indiff = next(
+            d for d in balanced["distributions"] if d["name"] == "hq_exact_tie_indifference"
+        )
+        recomputed_call = (
+            indiff["p_win"] * branches["win"]["hero_points"]
+            + indiff["p_tie"] * branches["tie"]["hero_points"]
+            + indiff["p_lose"] * branches["lose"]["hero_points"]
+        )
+        self.assertEqual(
+            e1._decide(recomputed_call, branches["fold"]["hero_points"]),
+            indiff["point_action_L"],
+        )
+        self.assertEqual(indiff["point_action_L"], "either")
+
 
 if __name__ == "__main__":
     unittest.main()

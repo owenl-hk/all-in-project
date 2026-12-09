@@ -225,16 +225,16 @@ def _evaluate_distributions(
                 "p_win": spec.p_win,
                 "p_tie": spec.p_tie,
                 "p_lose": spec.p_lose,
-                "chip_equity": round(chip_equity, 6),
-                "call_points": round(call_pts, 6),
-                "fold_points": round(fold_pts, 6),
-                "point_edge": round(call_pts - fold_pts, 6),
-                "call_chips": round(call_chips, 4),
+                "chip_equity": chip_equity,
+                "call_points": call_pts,
+                "fold_points": fold_pts,
+                "point_edge": call_pts - fold_pts,
+                "call_chips": call_chips,
                 "fold_chips": fold_chips,
-                "chip_edge": round(call_chips - fold_chips, 4),
+                "chip_edge": call_chips - fold_chips,
                 "point_action_L": point_action,
                 "chip_action_C": chip_action,
-                "equity_only_points": round(collapsed_pts, 6),
+                "equity_only_points": collapsed_pts,
                 "equity_only_action": equity_only_action,
                 "notes": spec.notes,
             }
@@ -293,7 +293,7 @@ def _run_preflop_shove_fixture(
         "fold": {
             "seed": 0,
             "final_stacks": list(fold_record.final_stacks),
-            "points": [round(p, 6) for p in fold_points],
+            "points": list(fold_points),
             "hero_points": fold_points[hero],
         }
     }
@@ -314,7 +314,7 @@ def _run_preflop_shove_fixture(
             branches[kind] = {
                 "seed": seed,
                 "final_stacks": list(rec.final_stacks),
-                "points": [round(p, 6) for p in pts],
+                "points": list(pts),
                 "hero_points": pts[hero],
             }
         if len(branches) == 4:
@@ -340,7 +340,7 @@ def _run_preflop_shove_fixture(
             k: {
                 "seed": branches[k]["seed"],
                 "final_stacks": branches[k]["final_stacks"],
-                "hero_points": round(branches[k]["hero_points"], 6),
+                "hero_points": branches[k]["hero_points"],
                 "all_points": branches[k]["points"],
             }
             for k in ("fold", "win", "tie", "lose")
@@ -414,7 +414,7 @@ def _run_pr7_river_fixture(
         branches[kind] = {
             "seed": seed,
             "final_stacks": list(rec.final_stacks),
-            "points": [round(p, 6) for p in pts],
+            "points": list(pts),
             "hero_points": pts[hero],
         }
 
@@ -439,7 +439,7 @@ def _run_pr7_river_fixture(
             k: {
                 "seed": branches[k]["seed"],
                 "final_stacks": branches[k]["final_stacks"],
-                "hero_points": round(branches[k]["hero_points"], 6),
+                "hero_points": branches[k]["hero_points"],
                 "all_points": branches[k]["points"],
             }
             for k in ("fold", "win", "tie", "lose")
