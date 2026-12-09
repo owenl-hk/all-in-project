@@ -1,4 +1,4 @@
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ from allin.runner import EVENT_LIMITS
 
 from experiments.benchmark import (
     KIT, REPLAY_LIMITS, bot_identity, comparison, decision_health, finishing_positions, main,
-    run_match, table_record,
+    print_summary, run_match, table_record,
 )
 
 
@@ -60,6 +60,8 @@ class BenchmarkTests(unittest.TestCase):
                     self.assertEqual(summary["comparison_suitability"], {
                         "suitable": faulty_arm is None,
                         "issues": [] if faulty_arm is None else [{"arm": faulty_arm, "kind": "error", "count": 140}],
+                        "timing_affected": False,
+                        "timeouts_by_arm": {"baseline": 0, "candidate": 0},
                     })
                     self.assertIn("Run: complete", command.stderr)
                     self.assertIn("suitable" if faulty_arm is None else "COMPROMISED", command.stderr)
@@ -73,7 +75,59 @@ class BenchmarkTests(unittest.TestCase):
         _, suitability = decision_health({"baseline": [record]})
         self.assertEqual(suitability, {
             "suitable": False, "issues": [{"arm": "baseline", "kind": "invalid", "count": 1}],
+            "timing_affected": False, "timeouts_by_arm": {"baseline": 0},
         })
+
+    def test_official_local_marks_retirement_in_either_arm(self):
+        starter = KIT / "examples" / "starter_bot.py"
+        retiring = Path(__file__).parent / "fixtures" / "benchmark-retiring" / "bot.py"
+        with TemporaryDirectory() as directory:
+            for arm, baseline, candidate in (
+                ("candidate", starter, retiring),
+                ("baseline", retiring, starter),
+            ):
+                with self.subTest(arm=arm):
+                    target = Path(directory) / arm
+                    command = subprocess.run([
+                        sys.executable, "-m", "experiments.benchmark", "--mode", "official-local",
+                        "--seed", "19", "--tables", "1", "--baseline", str(baseline),
+                        "--candidate", str(candidate), "--output", str(target),
+                    ], capture_output=True, text=True, timeout=60)
+                    self.assertEqual(command.returncode, 0, command.stderr)
+                    summary = json.loads(command.stdout)
+                    self.assertEqual(summary["status"], "complete")
+                    self.assertEqual(summary["decisions"][arm]["died"], 3)
+                    self.assertFalse(summary["comparison_suitability"]["suitable"])
+                    self.assertIn({"arm": arm, "kind": "died", "count": 3}, summary["comparison_suitability"]["issues"])
+                    self.assertIn(f"COMPROMISED ({arm} died=3)", command.stderr)
+                    rows = list(map(json.loads, (target / "tables.jsonl").read_text().splitlines()))
+                    for row in rows:
+                        seat = next(seat for seat in row["seats"] if seat["entrant"] == 0)
+                        self.assertEqual(summary[row["arm"]]["mean"], seat["points"])
+
+    def test_one_timeout_in_either_arm_flags_timing_without_compromising(self):
+        for arm in ("baseline", "candidate"):
+            with self.subTest(arm=arm):
+                counts = dict.fromkeys(("died", "error", "timeout", "invalid", "adjusted"), 0)
+                rows = {
+                    name: [{"seats": [{"entrant": 0, "decision_total": 1000,
+                                      "problem_counts": {**counts, "timeout": int(name == arm)}}]}]
+                    for name in ("baseline", "candidate")
+                }
+                decisions, verdict = decision_health(rows)
+                self.assertEqual(verdict, {
+                    "suitable": True, "issues": [], "timing_affected": True,
+                    "timeouts_by_arm": {name: int(name == arm) for name in rows},
+                })
+                summary = {
+                    "status": "complete", "mode": "official-local", "decisions": decisions,
+                    "comparison_suitability": verdict, **{name: {"mean": 6} for name in rows},
+                }
+                with redirect_stderr(StringIO()) as stderr, redirect_stdout(StringIO()) as stdout:
+                    print_summary(summary)
+                self.assertIn("TIMING-AFFECTED", stderr.getvalue())
+                self.assertIn(f"{arm}=1", stderr.getvalue())
+                self.assertEqual(json.loads(stdout.getvalue())["comparison_suitability"], verdict)
 
     def test_bot_bundle_identity_hashes_helpers_and_lookup_files(self):
         with TemporaryDirectory() as directory:

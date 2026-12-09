@@ -63,12 +63,13 @@ stderr. The per-arm counts cover the **compared entrant**, not its opponents
 (whose counts remain in the raw tables). Decision totals count the kit's
 recorded moves, including fallback moves; the five problem counts come from
 the corresponding [kit problem records][fallback]. A completed run can still
-be **compromised**: any exception or invalid action in either compared entrant
+be **compromised**: any exception, invalid action, or process death in either compared entrant
 flags the comparison, while scores and raw tables remain unchanged. In the
 [always-raising regression](../results/benchmark-suitability-after/), the
 candidate scores 25 points to the starter's 6 even though all 140 candidate
 decisions raise. That is a result for the kit's fallback play, not evidence
-that the candidate is better.
+that the candidate is better. The same applies to a bot that [retires after
+three process deaths](../results/benchmark-retirement.md).
 
 ### Official-limit run versus seeded replay
 
@@ -129,8 +130,11 @@ each invocation. See the [repeat check](../results/starter-repeat-check.md).
   misses. The local records cannot split an individual miss between scheduling,
   IPC and runtime overhead; they do not measure server CPU time.
 - An official-local timeout can change points even when neither bot raises or
-  returns an invalid action. Review timeouts and deaths alongside scores; the
-  exception/invalid-action suitability flag is not a timing certification.
+  returns an invalid action. Any compared-entrant timeout sets
+  `comparison_suitability.timing_affected` and is counted in `timeouts_by_arm`;
+  one timeout is enough. Treat a comparison as clean only if `suitable` is true
+  and `timing_affected` is false. Timeouts alone do not set `suitable` to false,
+  but the console labels them **TIMING-AFFECTED**, not clean strategy evidence.
   Repeat serial official-limit trials to quantify local variation and use
   seeded replay separately to inspect behavior with relaxed timing limits.
 

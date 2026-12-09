@@ -241,9 +241,15 @@ def decision_health(runs):
         counts = {kind: sum(seat["problem_counts"][kind] for seat in seats) for kind in PROBLEMS}
         diagnostics[arm] = {"decision_total": sum(seat["decision_total"] for seat in seats), **counts}
         issues.extend(
-            {"arm": arm, "kind": kind, "count": counts[kind]} for kind in (ERROR, INVALID) if counts[kind]
+            {"arm": arm, "kind": kind, "count": counts[kind]} for kind in (ERROR, INVALID, DIED) if counts[kind]
         )
-    return diagnostics, {"suitable": not issues, "issues": issues}
+    timeouts = {arm: counts[TIMEOUT] for arm, counts in diagnostics.items()}
+    return diagnostics, {
+        "suitable": not issues,
+        "issues": issues,
+        "timing_affected": any(timeouts.values()),
+        "timeouts_by_arm": timeouts,
+    }
 
 
 def print_summary(summary):
@@ -257,10 +263,15 @@ def print_summary(summary):
             file=sys.stderr,
         )
     if suitability["suitable"]:
-        print("Comparison suitability: suitable (no exceptions or invalid actions in either compared bot)", file=sys.stderr)
+        print("Comparison suitability: suitable (no exceptions, invalid actions or deaths in either compared bot)", file=sys.stderr)
     else:
         issues = ", ".join(f"{issue['arm']} {issue['kind']}={issue['count']}" for issue in suitability["issues"])
         print(f"Comparison suitability: COMPROMISED ({issues}); scores include fallback actions", file=sys.stderr)
+    if suitability["timing_affected"]:
+        counts = ", ".join(f"{arm}={count}" for arm, count in suitability["timeouts_by_arm"].items())
+        print(f"Comparison timing: TIMING-AFFECTED ({counts} timeouts); not clean strategy evidence", file=sys.stderr)
+    else:
+        print("Comparison timing: no timeouts in either compared bot", file=sys.stderr)
     print(json.dumps(summary, indent=2))
 
 
@@ -277,7 +288,7 @@ def benchmark(args):
         "candidate": parse_lineup(args.candidate, args.against),
     }
     manifest = {
-        "schema_version": 3,
+        "schema_version": 4,
         **provenance_fields,
         "mode": args.mode,
         "started_at_utc": timestamp(),
