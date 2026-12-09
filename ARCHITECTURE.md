@@ -81,7 +81,7 @@ Why this shape, in one line each:
    - §4.2: "The game rules decide places."
 2. **The kit** at the pin (README and source). This is the game rules as distributed. The source is the operational truth for the local simulator. The server launcher and upload checker are not public (`cli.py:9–12`).
 3. **The organiser homepage and event page.** They say "10,000 games. Most chips wins." This conflicts with the kit's placement points. It is unresolved (Q-O1) and handled by making the utility switchable ([AD-3](#ad-3-utility-objective)).
-4. **`RULES.md` and `ENGINEERING_REPORT.md`** (Devin's audit, merged in #4).
+4. **`RULES.md`, `ENGINEERING_REPORT.md` and `RESEARCH.md`.** These are Devin's audit (merged in #4) and the phase-one research (merged in #5). The research cites the organiser's 4 December participant pack for the event-night schedule. `DECISIONS.md` records kit average points per table as the pre-twist endpoint.
 
 This section restates what the architecture depends on, plus the facts from source that those files did not yet hold. The latter are appended to `RULES.md` per AGENTS.md rule 3.
 
@@ -154,7 +154,7 @@ The startup allowance is 1 s of CPU on the server and 5 s of wall time (`runner.
 ### 1.6 Submission and conduct
 
 - **Format.** A `.py` file, or a zip of up to 4 MB with `bot.py` at the top. Each upload is checked. The newest passing upload plays practice tables until 18:00, when it is locked (`README.md:54–56`).
-- **Timing.** The twist is revealed at 16:15 and uploads open at 16:30. That leaves **105 minutes from twist to lock-in** (`README.md:56–60`).
+- **Timing.** The twist is revealed at 16:15 and uploads open at 16:30. That leaves **105 minutes from twist to lock-in** (`README.md:56–60`). The participant pack, as cited in `RESEARCH.md` and `RULES.md`, adds that **the public board freezes at 17:30**. Practice standings are therefore observable only until then.
 - **Prebuilt tables are encouraged.** `README.md:48` says to "build big tables beforehand and ship them as files next to your bot."
 - **Conduct.** Rules page §5.1 disqualifies teams for interfering with tournament systems or seeking an unfair advantage, and §4.3 says winners' code is reviewed. The design therefore uses **no filesystem persistence across tables, no network and no probing of the sandbox**, even if they turn out to be possible.
 
@@ -943,7 +943,14 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
     - an LLM-style tight-aggressive bot with odd sizes;
     - a starter variant;
     - a bot that times out a lot (folds).
-  - A candidate is accepted only if it does not lose in any pool and gains in the pool-weighted mean. Weights are pre-declared: P3 40%, P0 20%, P1 20%, P2 20%.
+  - Pool weights are pre-declared: P3 40%, P0 20%, P1 20%, P2 20%. **One P3 family is held out from all tuning** and used only for confirmation.
+- **Promotion rule.** This adopts `RESEARCH.md`'s methodology.
+  - Pre-declare the question, δ, the seeds and the sample size.
+  - Promote a challenger only if all three hold:
+    - the paired point estimate in the pool-weighted mean exceeds δ = 0.5 points per table;
+    - its paired lower 95% bound exceeds zero;
+    - it does not lose in any pool, including the held-out family.
+  - An unresolved comparison keeps the simpler incumbent.
 - **Sample sizes.**
   - Standard deviation per table is about 7.7 (Devin's 100 tables: margin 1.5 → σ = 1.5·√100/1.96).
   - Unpaired tables needed per arm at 80% power, two-sided 5%: n ≈ 15.7·σ²/Δ², which is about **920 for Δ = 1, 230 for Δ = 2 and 100 for Δ = 3**.
@@ -1030,7 +1037,7 @@ Steps:
 1. **16:15. Reveal.** Fetch the new kit through the fast path and diff it against the pinned commit. Classify the change against the table below. Run T0 contract tests against the new kit.
 2. **16:15–16:30. Triage.** Run T2 and T7 quick suites (about 50 tables) under the new kit. Choose the safest tier that passes.
 3. **16:30. First upload.** Upload that tier immediately, so a passing entry exists. Record it in `submissions/`.
-4. **16:30–17:30. Adapt.** Change configuration and modules, rerun the gates, and upload improvements. Watch practice results if they are visible.
+4. **16:30–17:30. Adapt.** Change configuration and modules, rerun the gates, and upload improvements. Read the public board until it freezes at 17:30. Upload the main candidate by about 17:00, so it has practice tables on the board before the freeze. After 17:30 there is no field feedback.
 5. **17:30–17:45. Final candidate.** Full T2, T3 and T5 on the new kit.
 6. **By 17:45. Last upload.** **No untested upload after 17:45.**
 
@@ -1095,7 +1102,7 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
   - Are data files beside `bot.py` extracted? Are subfolders allowed?
   - What does the upload check run?
   - Is 4 MB counted as 4,000,000 bytes or 4,194,304?
-- **Q-O5. Practice.** Will teams see practice-table results, logs or stderr between 16:30 and 18:00?
+- **Q-O5. Practice.** The pack says a public board runs until 17:30. Does it show per-table results, timeouts and errors? Can teams see their own bot's logs or stderr?
 - **Q-O6. Event-night fast path.** Do you approve testing the twisted kit from a fresh clone outside the repository between 16:15 and 18:00, and moving the pin through a reviewed pull request only after lock-in? Will you be the one who uploads, from your own laptop ([§12](#12-implementation-milestones-and-twist-runbook))?
 - **Owen.** Please confirm that implementation may start (AGENTS.md rule 1) and that Devin implements under `runtime/`.
 
@@ -1105,6 +1112,55 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
 - **Q-D2. Threads.** Confirm on Linux whether numpy's import starts BLAS threads, and whether they consume CPU while idle (compare `process_time` with `thread_time`).
 - **Q-D3. Data load.** Measure `.npz` load time, compressed versus uncompressed, at 2.5 MB.
 - **Q-D4. Pairing.** Measure the pairing correlation ρ for the paired benchmark, so §10.6 can size runs.
+
+### 13.4 Answers to `RESEARCH.md`'s questions for Claude
+
+**1. How does the state representation distinguish the cases, and what survives a restart?**
+
+`View` ([§7.2](#72-view)) keeps the cases apart:
+
+| Case | How it is represented |
+| --- | --- |
+| Chips behind | `stacks` |
+| Street commitment | `bets` |
+| Hand contribution | `committed`, from the betting replay ([§7.3](#73-betting-replay)) |
+| All-in survivor | stack 0 and `in_hand` True |
+| Bust | stack 0, not `in_hand`, and not in `alive` |
+
+What the public interface leaves incomplete:
+
+- **Call amounts and blinds.** Reconstructed by the replay and checked against `pot` and `bets`.
+- **Side-pot eligibility with several short all-ins.** Only approximate: `exact = False`, and the bot falls back to conservative main-pot ICM.
+- **Actions after our last decision.** Never observed.
+
+After a mid-table restart, everything in `View` is rebuilt from the next `GameState`. Only the opponent model is lost, and it falls back to its priors. T1 adds the research's three fixtures as adapter tests:
+
+- the final hand;
+- a short all-in that cannot reopen the action;
+- a multiway side pot.
+
+**2. Can the utility be swapped without changing anything else?**
+
+Yes, by construction. Utility is the single function `utility(stacks_after, start_stacks, fixed_places, cfg)`. Its mode is set in configuration: `icm`, `chips`, or a future `continuation` estimate. Ranges, candidate actions, sizing and the fallback ladder never read the mode.
+
+For an ablation, run benchmark mode with fixed Monte Carlo counts and seeds. Both arms then see identical states and chance outcomes until their decisions diverge, so only the utility changes.
+
+**3. Which calculations happen where, and are states absent from the warm-ups covered?**
+
+| When | What |
+| --- | --- |
+| Build time | Evaluator tables, preflop equity, charts |
+| Startup | Derived tables, Monte Carlo pools, speed calibration, and a self-test and warm-up on synthetic states covering every path (push/fold, turn, multiway, heads-up, side pots) |
+| The 1 ms path | Lookups, one ICM batch, exact river equity, bounded Monte Carlo |
+
+- [§8.1](#81-per-decision-server-charges-cpu-limit-1000-µs) and [§8.2](#82-startup-server-allows-1000000-µs-of-cpu-every-table-and-every-restart) give the budgets; T3 and T4 measure them.
+- The self-test closes the gap left by the harness's three warm-up states.
+
+**4. The independent audit questions.**
+
+- **Leakage.** `runtime/` reads only `GameState`, plus tables built from deployment-visible inputs. T0 forbids imports of offline replay data. Folded hole cards, bot identity and future cards are not in `GameState` at all.
+- **Ties and multiple busts.** These follow `scoring.place_points`, checked by T1.
+- **House-specific thresholds.** The held-out family in §10.6 checks that gains don't depend on them.
 
 ---
 
@@ -1130,3 +1186,8 @@ These are drafted here rather than in `DECISIONS.md`, because two open Devin bra
   - Proposed the hybrid architecture and the decisions in [§14](#14-proposed-decisions).
   - Appended the newly relied-on constraints to `RULES.md`.
   - The spike scripts are in `experiments/spikes/`. They are timing evidence, not bot code.
+- **2026-12-09, v1.1.**
+  - Rebased on `RESEARCH.md` (#5), which independently confirms the subset ICM approach: 44/86 µs p50/p99 for six survivors in pure Python, against 978/1,617 µs for the kit.
+  - Added the 17:30 public-board freeze from the participant pack to the runbook.
+  - Adopted the research's promotion rule and held-out opponent family in §10.6.
+  - Answered its questions for Claude in §13.4.
