@@ -110,9 +110,25 @@ class E1ReferenceFixturesTests(unittest.TestCase):
         self.assertEqual(saved["starter_bot_sha256"], e1._starter_sha256())
         self.assertEqual(saved["command"], e1.COMMAND)
 
-        saved_cmp = {k: v for k, v in saved.items() if k != "runtime"}
-        live_cmp = {k: v for k, v in self.payload.items() if k != "runtime"}
-        self.assertEqual(saved_cmp, live_cmp)
+        self.assertTrue(e1.payloads_match(saved, self.payload))
+
+    def test_payloads_match_checks_dependency_versions_and_runtime_provenance(self):
+        base = json.loads((e1.DEFAULT_OUTPUT_DIR / "fixtures.json").read_text(encoding="utf-8"))
+        # Different Python version is allowed
+        diff_py = {**base, "runtime": {**base["runtime"], "python": "3.11.18"}}
+        self.assertTrue(e1.payloads_match(diff_py, self.payload))
+
+        # Missing runtime or missing python string is rejected
+        no_runtime = {k: v for k, v in base.items() if k != "runtime"}
+        self.assertFalse(e1.payloads_match(no_runtime, self.payload))
+        no_py = {**base, "runtime": {k: v for k, v in base["runtime"].items() if k != "python"}}
+        self.assertFalse(e1.payloads_match(no_py, self.payload))
+
+        # Mismatched allin or pokerkit versions are rejected
+        bad_allin = {**base, "runtime": {**base["runtime"], "allin": "0.0.0"}}
+        self.assertFalse(e1.payloads_match(bad_allin, self.payload))
+        bad_pokerkit = {**base, "runtime": {**base["runtime"], "pokerkit": "0.0.0"}}
+        self.assertFalse(e1.payloads_match(bad_pokerkit, self.payload))
 
     def test_saved_json_recomputes_exact_indifference_within_tolerance(self):
         saved = json.loads((e1.DEFAULT_OUTPUT_DIR / "fixtures.json").read_text(encoding="utf-8"))

@@ -921,6 +921,28 @@ def render_summary_markdown(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def payloads_match(saved: dict[str, Any], live: dict[str, Any]) -> bool:
+    """Compare saved and live fixture payloads, checking runtime provenance and dependency versions.
+
+    Allows only the Python interpreter version string to vary across dev/target environments;
+    `allin` and `pokerkit` versions and all non-runtime fields must match exactly.
+    """
+    saved_runtime = saved.get("runtime")
+    live_runtime = live.get("runtime")
+    if not isinstance(saved_runtime, dict) or not isinstance(live_runtime, dict):
+        return False
+    if not isinstance(saved_runtime.get("python"), str) or not saved_runtime["python"]:
+        return False
+    if (
+        saved_runtime.get("allin") != live_runtime.get("allin")
+        or saved_runtime.get("pokerkit") != live_runtime.get("pokerkit")
+    ):
+        return False
+    saved_cmp = {k: v for k, v in saved.items() if k != "runtime"}
+    live_cmp = {k: v for k, v in live.items() if k != "runtime"}
+    return saved_cmp == live_cmp
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -948,10 +970,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"MISSING: {json_path}", file=sys.stderr)
             return 1
         saved = json.loads(json_path.read_text(encoding="utf-8"))
-        # Ignore only runtime python patch version when checking across interpreters
-        saved_cmp = {k: v for k, v in saved.items() if k != "runtime"}
-        live_cmp = {k: v for k, v in payload.items() if k != "runtime"}
-        if saved_cmp != live_cmp:
+        if not payloads_match(saved, payload):
             print(f"MISMATCH: {json_path} differs from live fixture computation", file=sys.stderr)
             return 1
         print(f"OK: {len(payload['positive_fixtures'])} positive fixtures and {len(payload['negative_controls'])} negative controls match {json_path}")
