@@ -17,12 +17,17 @@ uv run --no-sync python -m experiments.benchmark \
   --seed 20261211 --seed 20261212 --tables 20 --output results/baseline-v-candidate
 ```
 
-For git refs, check them out into separate worktrees and pass their bot paths. Keep
-each bot's sibling modules and assets alongside it, and record both worktree
-commits when sharing results: the manifest hashes the entry-point files, not
-their transitive inputs. The local kit runs bot files in ordinary subprocesses,
-not in a security sandbox. The current root `bot.py` is only a placeholder;
-use the official starter for a known-working fallback.
+For git refs, check them out into separate worktrees and record the commits.
+Put each supplied bot and file opponent in a self-contained directory with the
+entry point at its root and all shipped helpers and assets inside it. Keep
+unrelated files, credentials, and the benchmark output outside that directory.
+The manifest records the SHA-256 of every file recursively (excluding Git
+metadata and `__pycache__`) and a bundle SHA-256 over the entry-point name and
+sorted relative paths and hashes. Identical bundles have the same bundle digest
+even at different paths. Symlinks within bundles are not supported, and files
+outside the bundle are not part of its identity. The local kit runs trusted files
+in ordinary subprocesses, not a security sandbox. The current root `bot.py` is
+only a placeholder; use the official starter for a known-working fallback.
 
 ### Method and files
 
@@ -38,7 +43,7 @@ ICM points across the open places rather than unique final positions.
 
 Each run writes three files in a **new** output directory:
 
-- `manifest.json`: kit pin, project commit/dirty state, entry-point hashes,
+- `manifest.json`: kit pin, project commit/dirty state, bot and file-opponent identities,
   Python/platform, seed list, opponents, mode, effective limits, timestamps and run status.
 - `tables.jsonl`: one record per tournament table per arm, with table and hand
   seeds, seat assignments, points, finishing ranges, stacks, elimination hands,
@@ -52,6 +57,18 @@ Each run writes three files in a **new** output directory:
   baseline. The paired interval resamples table-level differences, not the two
   arms independently. The bootstrap uses 10,000 draws and seed 0. One pair
   has no estimable standard deviation or interval.
+
+The summary is also printed as JSON on stdout, with a readable report on
+stderr. The per-arm counts cover the **compared entrant**, not its opponents
+(whose counts remain in the raw tables). Decision totals count the kit's
+recorded moves, including fallback moves; the five problem counts come from
+the corresponding [kit problem records][fallback]. A completed run can still
+be **compromised**: any exception or invalid action in either compared entrant
+flags the comparison, while scores and raw tables remain unchanged. In the
+[always-raising regression](../results/benchmark-suitability-after/), the
+candidate scores 25 points to the starter's 6 even though all 140 candidate
+decisions raise. That is a result for the kit's fallback play, not evidence
+that the candidate is better.
 
 ### Official-limit run versus seeded replay
 
@@ -111,6 +128,11 @@ each invocation. See the [repeat check](../results/starter-repeat-check.md).
   provides evidence against starter CPU cost alone explaining millisecond
   misses. The local records cannot split an individual miss between scheduling,
   IPC and runtime overhead; they do not measure server CPU time.
+- An official-local timeout can change points even when neither bot raises or
+  returns an invalid action. Review timeouts and deaths alongside scores; the
+  exception/invalid-action suitability flag is not a timing certification.
+  Repeat serial official-limit trials to quantify local variation and use
+  seeded replay separately to inspect behavior with relaxed timing limits.
 
 ### Open questions
 

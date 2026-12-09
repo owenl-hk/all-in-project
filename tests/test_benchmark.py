@@ -1,5 +1,10 @@
 from contextlib import redirect_stderr
 from io import StringIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
@@ -11,10 +16,85 @@ from allin.house import HOUSE_BOTS
 from allin.local import Entrant, parse_lineup
 from allin.runner import EVENT_LIMITS
 
-from experiments.benchmark import KIT, REPLAY_LIMITS, comparison, finishing_positions, main, run_match, table_record
+from experiments.benchmark import (
+    KIT, REPLAY_LIMITS, bot_identity, comparison, decision_health, finishing_positions, main,
+    run_match, table_record,
+)
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_cli_marks_broken_arm_but_preserves_official_points(self):
+        starter = KIT / "examples" / "starter_bot.py"
+        broken = Path(__file__).parent / "fixtures" / "benchmark-broken" / "bot.py"
+        with TemporaryDirectory() as directory:
+            for name, baseline, candidate, points, faulty_arm in (
+                ("broken", starter, broken, (6, 25), "candidate"),
+                ("reversed", broken, starter, (25, 6), "baseline"),
+                ("clean", starter, starter, (6, 6), None),
+            ):
+                with self.subTest(name=name):
+                    target = Path(directory) / name
+                    command = subprocess.run([
+                        sys.executable, "-m", "experiments.benchmark",
+                        "--mode", "seeded-replay", "--seed", "19", "--tables", "1",
+                        "--baseline", str(baseline), "--candidate", str(candidate), "--output", str(target),
+                    ], capture_output=True, text=True, timeout=60)
+                    self.assertEqual(command.returncode, 0, command.stderr)
+                    summary = json.loads(command.stdout)
+                    self.assertEqual(summary, json.loads((target / "summary.json").read_text()))
+                    manifest = json.loads((target / "manifest.json").read_text())
+                    self.assertEqual(summary["status"], "complete")
+                    self.assertEqual(manifest["status"], "complete")
+                    self.assertEqual(manifest["comparison_suitability"], summary["comparison_suitability"])
+                    rows = list(map(json.loads, (target / "tables.jsonl").read_text().splitlines()))
+                    self.assertEqual(len(rows), 2)
+                    for row, arm, score in zip(rows, ("baseline", "candidate"), points, strict=True):
+                        self.assertEqual(summary[arm]["mean"], score)
+                        seat = next(seat for seat in row["seats"] if seat["entrant"] == 0)
+                        self.assertEqual(seat["points"], score)
+                        self.assertEqual(summary["decisions"][arm], {
+                            "decision_total": 140 if arm == faulty_arm else 6,
+                            "error": 140 if arm == faulty_arm else 0,
+                            "invalid": 0, "adjusted": 0, "timeout": 0, "died": 0,
+                        })
+                    self.assertEqual(summary["comparison_suitability"], {
+                        "suitable": faulty_arm is None,
+                        "issues": [] if faulty_arm is None else [{"arm": faulty_arm, "kind": "error", "count": 140}],
+                    })
+                    self.assertIn("Run: complete", command.stderr)
+                    self.assertIn("suitable" if faulty_arm is None else "COMPROMISED", command.stderr)
+
+    def test_invalid_compared_action_compromises_but_opponent_errors_do_not(self):
+        counts = dict.fromkeys(("died", "error", "timeout", "invalid", "adjusted"), 0)
+        record = {"seats": [
+            {"entrant": 0, "decision_total": 2, "problem_counts": {**counts, "invalid": 1}},
+            {"entrant": 1, "decision_total": 2, "problem_counts": {**counts, "error": 1}},
+        ]}
+        _, suitability = decision_health({"baseline": [record]})
+        self.assertEqual(suitability, {
+            "suitable": False, "issues": [{"arm": "baseline", "kind": "invalid", "count": 1}],
+        })
+
+    def test_bot_bundle_identity_hashes_helpers_and_lookup_files(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            a, b = root / "a", root / "b"
+            for bundle in (a, b):
+                (bundle / "data").mkdir(parents=True)
+                (bundle / "bot.py").write_text("import helper\n")
+                (bundle / "helper.py").write_text("VALUE = 1\n")
+                (bundle / "data" / "lookup.bin").write_bytes(b"first")
+            first = bot_identity(a / "bot.py")
+            self.assertEqual(first["bundle_sha256"], bot_identity(b / "bot.py")["bundle_sha256"])
+            self.assertEqual(set(first["files"]), {"bot.py", "helper.py", "data/lookup.bin"})
+            for member in ("helper.py", "data/lookup.bin"):
+                file = b / member
+                original = file.read_bytes()
+                file.write_bytes(original + b"new")
+                self.assertNotEqual(first["bundle_sha256"], bot_identity(b / "bot.py")["bundle_sha256"])
+                file.write_bytes(original)
+                self.assertEqual(first["bundle_sha256"], bot_identity(b / "bot.py")["bundle_sha256"])
+
     def test_cli_rejects_negative_and_duplicate_seeds(self):
         args = ["--baseline", "baseline.py", "--candidate", "candidate.py", "--output", "output"]
         for seed, message in (("-19", "non-negative"), ("19", "distinct")):

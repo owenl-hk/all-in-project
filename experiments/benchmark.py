@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from itertools import groupby
 import json
+import os
 from pathlib import Path
 import platform
 import random
@@ -50,6 +51,37 @@ def file_identity(path):
         "path": str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path),
         "sha256": sha256(path.read_bytes()).hexdigest(),
     }
+
+
+def bot_identity(path):
+    path = Path(path).resolve(strict=True)
+    files = {}
+    for directory, dirs, names in os.walk(path.parent, onerror=_raise_walk_error):
+        parent = Path(directory)
+        dirs[:] = [name for name in dirs if name not in (".git", "__pycache__")]
+        for name in dirs:
+            item = parent / name
+            if item.is_symlink():
+                raise ValueError(f"bot bundle contains a symlink: {item}")
+        for name in names:
+            if name == ".git":
+                continue
+            item = parent / name
+            if item.is_symlink():
+                raise ValueError(f"bot bundle contains a symlink: {item}")
+            if not item.is_file():
+                raise ValueError(f"bot bundle contains a non-regular file: {item}")
+            files[item.relative_to(path.parent).as_posix()] = sha256(item.read_bytes()).hexdigest()
+    content = {"entry_point": path.name, "files": dict(sorted(files.items()))}
+    return {
+        "path": str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path),
+        "bundle_sha256": sha256(json.dumps(content, separators=(",", ":")).encode()).hexdigest(),
+        **content,
+    }
+
+
+def _raise_walk_error(error):
+    raise error
 
 
 def provenance():
@@ -122,6 +154,7 @@ def table_record(table, lineup, arm, seed, number, elapsed_ns):
             "final_stack": result.final_stacks[seat],
             "eliminated_on": result.out_on[seat],
             "problem_counts": {kind: counts[kind] for kind in PROBLEMS},
+            "decision_total": len(decisions),
             "problems": problems,
             "decision_wall_us": [timing.wall_us for timing in decisions],
             "decision_cpu_us": (
@@ -200,6 +233,37 @@ def comparison(baseline, candidate):
     }
 
 
+def decision_health(runs):
+    diagnostics = {}
+    issues = []
+    for arm, records in runs.items():
+        seats = [candidate_seat(record) for record in records]
+        counts = {kind: sum(seat["problem_counts"][kind] for seat in seats) for kind in PROBLEMS}
+        diagnostics[arm] = {"decision_total": sum(seat["decision_total"] for seat in seats), **counts}
+        issues.extend(
+            {"arm": arm, "kind": kind, "count": counts[kind]} for kind in (ERROR, INVALID) if counts[kind]
+        )
+    return diagnostics, {"suitable": not issues, "issues": issues}
+
+
+def print_summary(summary):
+    suitability = summary["comparison_suitability"]
+    print(f"Run: {summary['status']} ({summary['mode']})", file=sys.stderr)
+    for arm, counts in summary["decisions"].items():
+        print(
+            f"{arm}: {summary[arm]['mean']:.6g} mean points; {counts['decision_total']} decisions; "
+            f"{counts[ERROR]} errors, {counts[INVALID]} invalid actions, {counts[ADJUSTED]} adjustments, "
+            f"{counts[TIMEOUT]} timeouts, {counts[DIED]} deaths",
+            file=sys.stderr,
+        )
+    if suitability["suitable"]:
+        print("Comparison suitability: suitable (no exceptions or invalid actions in either compared bot)", file=sys.stderr)
+    else:
+        issues = ", ".join(f"{issue['arm']} {issue['kind']}={issue['count']}" for issue in suitability["issues"])
+        print(f"Comparison suitability: COMPROMISED ({issues}); scores include fallback actions", file=sys.stderr)
+    print(json.dumps(summary, indent=2))
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
@@ -213,14 +277,14 @@ def benchmark(args):
         "candidate": parse_lineup(args.candidate, args.against),
     }
     manifest = {
-        "schema_version": 2,
+        "schema_version": 3,
         **provenance_fields,
         "mode": args.mode,
         "started_at_utc": timestamp(),
         "status": "incomplete",
-        "bots": {arm: file_identity(lineup[0].path) for arm, lineup in lineups.items()},
+        "bots": {arm: bot_identity(lineup[0].path) for arm, lineup in lineups.items()},
         "opponents": [
-            file_identity(entrant.path) if entrant.path else spec.strip()
+            bot_identity(entrant.path) if entrant.path else spec.strip()
             for spec, entrant in zip(opponents, lineups["baseline"][1:], strict=True)
         ],
         "seeds": args.seed,
@@ -246,11 +310,18 @@ def benchmark(args):
                 ):
                     raise ValueError("seeded replay saw a timeout or process death; see incomplete run artifacts")
                 runs[arm].extend(records)
-    summary = {"mode": args.mode, **comparison(runs["baseline"], runs["candidate"])}
+    decisions, suitability = decision_health(runs)
+    summary = {
+        "mode": args.mode,
+        "status": "complete",
+        "comparison_suitability": suitability,
+        "decisions": decisions,
+        **comparison(runs["baseline"], runs["candidate"]),
+    }
     write_json(args.output / "summary.json", summary)
-    manifest.update(status="complete", finished_at_utc=timestamp())
+    manifest.update(status="complete", comparison_suitability=suitability, finished_at_utc=timestamp())
     write_json(args.output / "manifest.json", manifest)
-    print(json.dumps(summary, indent=2))
+    print_summary(summary)
 
 
 def main(argv=None):
