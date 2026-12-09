@@ -1,13 +1,17 @@
 """Local preflight; the private uploader remains authoritative."""
 
 import argparse
+from contextlib import suppress
 import json
 import os
 from pathlib import Path, PurePosixPath
+from queue import Empty, Queue
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
+from threading import Thread
+from time import monotonic
 import warnings
 from zipfile import BadZipFile, ZipFile
 
@@ -16,17 +20,23 @@ from experiments._submission_runtime import source_imports
 MIN_PYTHON = (3, 11)
 MAX_ZIP_BYTES = 4_000_000
 SUBPROCESS_TIMEOUT = 5
+SHUTDOWN_TIMEOUT = 0.2
+MAX_REPLY_BYTES = 1024
+MAX_DIAGNOSTIC_BYTES = 65_536
 RUNTIME_SCRIPT = Path(__file__).resolve().with_name("_submission_runtime.py")
 KIT_SOURCE = RUNTIME_SCRIPT.parents[1] / "vendor/all-in-kit/src"
 PERMITTED_PACKAGES = {"allin", "numpy"}
 
 
-def run_target(executable, mode, *args, source=None, cwd=None):
+def target_command(executable, mode, *args):
     flags = ["-I", "-B"] if mode == "probe" else ["-I", "-S", "-B"]
+    return [executable, *flags, str(RUNTIME_SCRIPT), mode, *args]
+
+
+def run_target(executable, mode, *args, source=None):
     return subprocess.run(
-        [executable, *flags, str(RUNTIME_SCRIPT), mode, *args],
+        target_command(executable, mode, *args),
         input=source,
-        cwd=cwd,
         capture_output=True,
         timeout=SUBPROCESS_TIMEOUT,
     )
@@ -112,30 +122,78 @@ def check_sources(directory, runtime):
     return issues
 
 
+def read_reply(stream, replies):
+    try:
+        line = stream.readline(MAX_REPLY_BYTES + 1)
+    except (OSError, ValueError):
+        line = b""
+    replies.put((monotonic(), line))
+
+
+def stop_harness(process):
+    with suppress(BrokenPipeError):
+        process.stdin.close()
+    try:
+        code = process.wait(timeout=SHUTDOWN_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        return f"timed out after {SHUTDOWN_TIMEOUT:g} s; process terminated"
+    return "clean exit" if code == 0 else f"exit status {code}"
+
+
+def startup_reply(command, directory):
+    with TemporaryFile() as stderr:
+        deadline = monotonic() + SUBPROCESS_TIMEOUT
+        with subprocess.Popen(
+            command, cwd=directory, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
+            bufsize=0,
+        ) as process:
+            try:
+                with suppress(BrokenPipeError):
+                    process.stdin.write(b'{"type":"start","seed":1}\n')
+                replies = Queue()
+                Thread(target=read_reply, args=(process.stdout, replies), daemon=True).start()
+                try:
+                    received, line = replies.get(timeout=max(0, deadline - monotonic()))
+                except Empty:
+                    line = None
+                else:
+                    if received > deadline:
+                        line = None
+                shutdown = stop_harness(process)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+        size = stderr.seek(0, os.SEEK_END)
+        stderr.seek(max(0, size - MAX_DIAGNOSTIC_BYTES))
+        return line, stderr.read().decode(errors="replace").strip(), shutdown
+
+
 def check_startup(entry, runtime, directory):
     if runtime is None:
-        return "unverified", "target runtime unavailable"
+        return "unverified", "target runtime unavailable", "not run"
     if not runtime["numpy_parent"]:
-        return "unverified", "NumPy is not installed for the target runtime"
+        return "unverified", "NumPy is not installed for the target runtime", "not run"
     if not (KIT_SOURCE / "allin/harness.py").is_file():
-        return "unverified", "initialize the pinned vendor/all-in-kit submodule"
+        return "unverified", "initialize the pinned vendor/all-in-kit submodule", "not run"
+    command = target_command(
+        runtime["executable"], "startup", str(KIT_SOURCE), runtime["numpy_parent"], str(entry),
+    )
     try:
-        result = run_target(
-            runtime["executable"], "startup", str(KIT_SOURCE), runtime["numpy_parent"], str(entry),
-            source=b'{"type":"start","seed":1}\n', cwd=directory,
-        )
-    except subprocess.TimeoutExpired:
-        return "failed", f"no completed startup within {SUBPROCESS_TIMEOUT} seconds"
+        line, diagnostic, shutdown = startup_reply(command, directory)
     except OSError as error:
-        return "unverified", f"could not launch target runtime: {error}"
+        return "unverified", f"could not run target harness: {error}", "not verified"
+    if line is None:
+        return "failed", f"no ready reply within {SUBPROCESS_TIMEOUT:g} s", shutdown
     try:
-        reply = json.loads(result.stdout)
+        reply = json.loads(line) if len(line) <= MAX_REPLY_BYTES and line.endswith(b"\n") else None
     except ValueError:
-        reply = {}
-    if result.returncode == 0 and reply == {"type": "ready"}:
-        return "passed", "pinned harness replied ready"
-    detail = result.stderr.decode(errors="replace").strip()
-    return "failed", detail or reply.get("error") or f"no ready reply (exit {result.returncode})"
+        reply = None
+    if isinstance(reply, dict) and reply.get("type") == "ready":
+        return "passed", "pinned harness replied ready", shutdown
+    detail = reply.get("error") if isinstance(reply, dict) else None
+    return "failed", diagnostic or detail or "no ready reply", shutdown
 
 
 def inspect_submission(path, runtime, *, startup=False):
@@ -144,13 +202,15 @@ def inspect_submission(path, runtime, *, startup=False):
         try:
             entry = stage_submission(path, directory)
         except (OSError, ValueError, BadZipFile, RuntimeError, NotImplementedError) as error:
-            return "failed", [str(error)], ("not run", "submission could not be staged")
+            return "failed", [str(error)], ("not run", "submission could not be staged", "not run")
         try:
             issues = check_sources(directory, runtime)
             static = "failed" if issues else "passed" if runtime else "unverified"
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             static, issues = "unverified", [f"could not complete the static check: {error}"]
-        boot = check_startup(entry, runtime, directory) if startup else ("not run", "use --startup for trusted artifacts")
+        boot = check_startup(entry, runtime, directory) if startup else (
+            "not run", "use --startup for trusted artifacts", "not run",
+        )
         return static, issues, boot
 
 
@@ -181,11 +241,14 @@ def main():
         print(f"Target: Python {version} ({runtime['executable']})")
     else:
         print(f"Target: unverified ({args.python or 'Python 3.11'} unavailable; static checks are best-effort)")
-    static, issues, (startup, startup_detail) = inspect_submission(args.submission, runtime, startup=args.startup)
+    static, issues, (startup, startup_detail, shutdown) = inspect_submission(
+        args.submission, runtime, startup=args.startup,
+    )
     print(f"Static checks: {static}")
     for issue in issues:
         print(f"  {issue}")
     print(f"Startup: {startup} ({startup_detail})")
+    print(f"Shutdown: {shutdown}")
     if "failed" in (static, startup):
         return 1
     return 2 if "unverified" in (static, startup) else 0

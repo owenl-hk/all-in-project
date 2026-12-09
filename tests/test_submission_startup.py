@@ -25,6 +25,7 @@ def write_cases(directory):
         "compression_bot.py": "import compression.zstd\n",
         "scoring_bot.py": "from allin.scoring import icm\n",
         "numpy_bot.py": "import numpy\nassert numpy.arange(3).sum() == 3\n",
+        "slow_shutdown_bot.py": "import atexit, time\natexit.register(time.sleep, 30)\n",
     }.items():
         (directory / filename).write_text(source + BOT, encoding="utf-8")
     for name, statement in (
@@ -101,4 +102,9 @@ class StartupPreflightTests(unittest.TestCase):
         with patch("experiments.check_submission.SUBPROCESS_TIMEOUT", 1):
             static, issues, startup = inspect_submission(path, self.runtime, startup=True)
         self.assertEqual((static, issues), ("passed", []))
-        self.assertEqual(startup, ("failed", "no completed startup within 1 seconds"))
+        self.assertEqual(startup[:2], ("failed", "no ready reply within 1 s"))
+
+    def test_ready_is_a_success_even_if_shutdown_times_out(self):
+        output = self.check_boot("slow_shutdown_bot.py", "passed")
+        self.assertIn("Startup: passed (pinned harness replied ready)", output)
+        self.assertRegex(output, r"Shutdown: timed out after .+; process terminated")

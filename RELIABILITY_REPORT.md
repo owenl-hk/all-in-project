@@ -17,7 +17,7 @@ Verified 2026-12-09 against the [pinned official kit, `5b2b58f`](https://github.
 
 - The kit declares Python **3.11 or later** (`pyproject.toml:7–11`, `README.md:7`). A submitted bot may import the standard library, `allin` and `numpy` (`README.md:45–50`). PokerKit is a *local kit dependency*, not a permitted bot import (`pyproject.toml:8–11`, `src/allin/harness.py:1–5`).
 - The organizer accepts a standalone `.py` or a ZIP up to 4 MB with top-level `bot.py` (`README.md:54–56`). `experiments.check_submission` uses 4,000,000 bytes as a conservative ZIP limit, compiles the source on the selected interpreter, and checks absolute import roots against that interpreter's standard-library list, bundled modules, `allin` and `numpy`. The default target is Python 3.11; use `--python` to select an interpreter or virtual environment. Static checks do not validate every dotted import, relative import, or dynamic import.
-- Opt in to `--startup` **only for trusted artifacts**. The checker stages just the submitted files, then runs the pinned harness with a five-second wall timeout and Python site packages and user paths excluded. It makes the pinned `allin` package and the target's installed NumPy available without exposing other site packages. PokerKit is deliberately absent even if installed in the selected interpreter's virtual environment. The harness must return `ready` after import, warm-up, and construction. This is not a security sandbox and does not establish that future decisions will succeed or that event timing limits are met.
+- Opt in to `--startup` **only for trusted artifacts**. The checker stages just the submitted files, then runs the pinned harness with Python site packages and user paths excluded. It makes the pinned `allin` package and the target's installed NumPy available without exposing other site packages. PokerKit is deliberately absent even if installed in the selected interpreter's virtual environment. The harness must return `ready` within five wall seconds after launch begins. Shutdown is reported separately: slow cleanup is terminated after a short grace period and does not invalidate a timely `ready` (`src/allin/runner.py:399–448,577–586`). This is not a security sandbox and does not establish that future decisions will succeed or that event timing limits are met.
 - `Static checks` and `Startup` are separate results. An unavailable target is **unverified** (exit 2 when no check failed), not a pass. A startup requested without target NumPy is also unverified. Exit 1 indicates a failed check; exit 0 indicates the requested checks passed. Without `--startup`, the startup result is explicitly `not run`. In a ZIP, `from helpers import VALUE` can work with bundled `helpers.py`, but `from .helpers import VALUE` fails from top-level `bot.py` because the official file loader does not give it a parent package.
 - No changes to project dependencies, the lockfile, or the official kit. The current placeholder does not subclass `Bot`; a static preflight pass on a file alone does not imply the official loader would accept it.
 
@@ -33,7 +33,7 @@ uv run --no-sync python -B -m experiments.decision_timing --iterations 10000 --s
 uv run --no-sync allin play vendor/all-in-kit/examples/starter_bot.py --tables 1 --seed 1
 ```
 
-**Observed:** `Ran 29 tests in 3.385s`, `OK` (no skips, with Python 3.11 available). Tests cover starter actions, engine normalization and fallback, malformed replies, the real harness pipe boundary, static import checks, startup and percentile calculation. The original seed-1 CLI smoke run produced zero errors, invalid actions, adjustments, timeouts and deaths for the starter, and printed **0.241 ms/decision mean**, **0.3 ms maximum** (CLI display precision). One table is a reliability smoke check, not a strategy or throughput estimate.
+**Observed:** `Ran 30 tests in 4.268s`, `OK` (no skips, with Python 3.11 available). Tests cover starter actions, engine normalization and fallback, malformed replies, the real harness pipe boundary, static import checks, startup and percentile calculation. The original seed-1 CLI smoke run produced zero errors, invalid actions, adjustments, timeouts and deaths for the starter, and printed **0.241 ms/decision mean**, **0.3 ms maximum** (CLI display precision). One table is a reliability smoke check, not a strategy or throughput estimate.
 
 ### Startup regressions
 
@@ -46,6 +46,9 @@ Observed on a Python 3.14.10 host targeting Python 3.11.18 with NumPy 2.4.6 inst
 | `from allin.scoring import icm` | Passed | Passed | Failed: no module named `pokerkit` |
 | Absolute ZIP sibling import, official starter, NumPy | — | Passed (all three) | Ready (all three) |
 | Unavailable target interpreter | — | Unverified | Unverified |
+| Live bot ready, but process hangs during exit | — | Passed | Ready; shutdown timed out and was terminated |
+
+The first startup-check implementation (`516ad7a`) incorrectly returned exit 1 for the slow-shutdown fixture because it waited for process exit; the pinned runner considers readiness independently of cleanup.
 
 To reproduce the before/after cases from the repository root:
 
@@ -64,7 +67,8 @@ for file in compression_bot.py relative.zip scoring_bot.py; do
   printf 'before exit=%s\n' "$?"
 done
 for artifact in "$evidence"/compression_bot.py "$evidence"/relative.zip "$evidence"/scoring_bot.py \
-    "$evidence"/absolute.zip "$evidence"/numpy_bot.py vendor/all-in-kit/examples/starter_bot.py; do
+    "$evidence"/absolute.zip "$evidence"/numpy_bot.py "$evidence"/slow_shutdown_bot.py \
+    vendor/all-in-kit/examples/starter_bot.py; do
   "$host" -B -m experiments.check_submission "$artifact" --python "$target" --startup
   printf 'after exit=%s\n' "$?"
 done
