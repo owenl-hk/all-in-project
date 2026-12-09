@@ -258,7 +258,7 @@ def main(argv=None):
     parser.add_argument("--baseline", required=True, type=Path, help="baseline bot .py file")
     parser.add_argument("--candidate", required=True, type=Path, help="candidate bot .py file")
     parser.add_argument("--against", default=DEFAULT_OPPONENTS, help="five comma-separated opponents")
-    parser.add_argument("--seed", required=True, type=int, action="append", help="match seed (repeatable)")
+    parser.add_argument("--seed", required=True, type=int, action="append", help="non-negative match seed (repeatable)")
     parser.add_argument("--tables", type=int, default=20, help="tables per seed per arm (default: 20)")
     parser.add_argument(
         "--mode", choices=("official-local", "seeded-replay"), default="official-local",
@@ -268,6 +268,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.tables < 1:
         parser.error("--tables must be at least 1")
+    if any(seed < 0 for seed in args.seed):
+        parser.error("match seeds must be non-negative")
     if len(set(args.seed)) != len(args.seed):
         parser.error("match seeds must be distinct")
     opponents = args.against.split(",")

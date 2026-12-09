@@ -1,3 +1,5 @@
+from contextlib import redirect_stderr
+from io import StringIO
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
@@ -9,10 +11,19 @@ from allin.house import HOUSE_BOTS
 from allin.local import Entrant, parse_lineup
 from allin.runner import EVENT_LIMITS
 
-from experiments.benchmark import KIT, REPLAY_LIMITS, comparison, finishing_positions, run_match, table_record
+from experiments.benchmark import KIT, REPLAY_LIMITS, comparison, finishing_positions, main, run_match, table_record
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_cli_rejects_negative_and_duplicate_seeds(self):
+        args = ["--baseline", "baseline.py", "--candidate", "candidate.py", "--output", "output"]
+        for seed, message in (("-19", "non-negative"), ("19", "distinct")):
+            with self.subTest(seed=seed), redirect_stderr(StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as error:
+                    main([*args, "--seed", "19", "--seed", seed])
+                self.assertEqual(error.exception.code, 2)
+                self.assertIn(f"match seeds must be {message}", stderr.getvalue())
+
     def test_same_seed_repeats_schedule_and_outcome_without_timing(self):
         lineup = [
             Entrant(name, HOUSE_BOTS[name], house=True)
