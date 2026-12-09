@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from allin.bot import Action
+from allin.cards import category
 from allin.hand import legalise
 from allin.harness import warm_up_states
 from allin.house import CallingStation, RandomBot, TightAggressive
@@ -43,6 +44,17 @@ class ChallengerTests(unittest.TestCase):
         board_pair = replace(self.flop, board=("7c", "7h", "2d"))
         self.assertEqual(self.bot.act(board_pair), Action.fold())
         self.assertEqual(self.bot.act(replace(self.river, min_raise_to=None, max_raise_to=None)), Action.check())
+
+    def test_fast_category_matches_pinned_kit_edges(self):
+        for cards in (
+            "As 2s 3s 4s 5s Kd Kc", "As Ks Qs Js Ts Th Td",
+            "As 2d 3c 4s 5h Qd Tc", "As Ks Qs Js 8s Tc 9d",
+            "As Ac Ad Ah Kc Kd Kh", "As Ac Ad Kc Kd Kh 2s",
+            "As Ac Ad Kc Kd 2s", "As Ac Kc Kd 2s 2h", "Ac 6d Kh",
+        ):
+            hand = tuple(cards.split())
+            with self.subTest(hand=hand):
+                self.assertEqual(bot._category(hand), category(hand))
 
     def test_strategy_exception_uses_starter_rule_on_each_street(self):
         with patch.object(self.bot, "_decide", side_effect=RuntimeError("fault")):

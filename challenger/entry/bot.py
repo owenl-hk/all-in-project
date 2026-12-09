@@ -4,7 +4,55 @@ import tomllib
 from pathlib import Path
 
 from allin.bot import CALL, CHECK, FOLD, RAISE, Action, Bot
-from allin.cards import FLUSH, PAIR, STRAIGHT, TRIPS, TWO_PAIR, category, chen, rank
+from allin.cards import (
+    FLUSH, FULL_HOUSE, HIGH_CARD, PAIR, QUADS, RANKS, STRAIGHT, STRAIGHT_FLUSH,
+    TRIPS, TWO_PAIR, category, chen, rank,
+)
+
+
+_CARD_BITS = {
+    rank_code + suit: (rank_index, 1 << rank_index, suit_index)
+    for rank_index, rank_code in enumerate(RANKS, 1)
+    for suit_index, suit in enumerate("cdhs")
+}
+
+
+def _has_straight(mask):
+    mask |= mask >> 13
+    runs = mask & (mask >> 1)
+    return bool(runs & (runs >> 2) & (mask >> 4))
+
+
+def _category(cards):
+    counts = [0] * 14
+    suits = [0] * 4
+    ranks = 0
+    for card in cards:
+        rank_index, bit, suit = _CARD_BITS[card]
+        counts[rank_index] += 1
+        suits[suit] |= bit
+        ranks |= bit
+    flush = max(suits, key=int.bit_count)
+    has_flush = flush.bit_count() >= 5
+    if has_flush and _has_straight(flush):
+        return STRAIGHT_FLUSH
+    if 4 in counts:
+        return QUADS
+    trips = 3 in counts
+    pairs = counts.count(2)
+    if trips and (pairs or counts.count(3) > 1):
+        return FULL_HOUSE
+    if has_flush:
+        return FLUSH
+    if _has_straight(ranks):
+        return STRAIGHT
+    if trips:
+        return TRIPS
+    if pairs > 1:
+        return TWO_PAIR
+    if pairs:
+        return PAIR
+    return HIGH_CARD
 
 
 def _load_profile():
@@ -106,8 +154,8 @@ def _postflop_strength(state):
     hole = state.hole_cards
     board = state.board
     cards = hole + board
-    made = category(cards)
-    if made > category(board):
+    made = _category(cards)
+    if made > _category(board):
         if made >= TRIPS:
             return 4
         board_ranks = [rank(card) for card in board]
