@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "97ae254858d434fca70ad8e943341d88466ea27c",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "b270d3e2317fb970e23592b4388cc693373e572bb5e18e015953c499c4ceee9e"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "mode": "seeded-replay",
+  "started_at_utc": "2026-12-09T13:03:36.036719+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "sha256": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+    },
+    "candidate": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "sha256": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+    }
+  },
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "seeds": [
+    20261211,
+    20261212
+  ],
+  "tables_per_seed_per_arm": 2,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "runner_limits": {
+    "decision_us": 5000000,
+    "backstop_us": 5000000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 5000000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "finished_at_utc": "2026-12-09T13:03:40.634714+00:00"
+}

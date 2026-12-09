@@ -1,0 +1,30 @@
+{
+  "mode": "official-local",
+  "baseline": {
+    "n": 4,
+    "mean": 26.15125,
+    "sample_stddev": 7.625593556132753,
+    "ci95": [
+      18.591875,
+      31.135625000000005
+    ]
+  },
+  "candidate": {
+    "n": 4,
+    "mean": 26.15125,
+    "sample_stddev": 7.625593556132753,
+    "ci95": [
+      18.591875,
+      31.135625000000005
+    ]
+  },
+  "candidate_minus_baseline": {
+    "n": 4,
+    "mean": 0.0,
+    "sample_stddev": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  }
+}

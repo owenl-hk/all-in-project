@@ -4,9 +4,9 @@ Newest entries first. Each entry records the decision, why it was made, and what
 
 ## 2026-12-09 — Pair benchmark arms through the pinned official simulator
 
-**Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table.
+**Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table. Keep official local limits as the default; use separately labelled `seeded-replay` with relaxed wall-clock limits only to check outcomes.
 
-**Why:** This shares the opponents, seat draws and deal schedule without duplicating the official rules or scoring. It preserves table-level data for independent analysis.
+**Why:** This shares the opponents, seat draws and deal schedule without duplicating the official rules or scoring. Local timeouts depend on elapsed subprocess round-trip time, so identical seeds cannot guarantee identical actions under official limits. Replay does not establish competition performance.
 
 **Reopen when:** The upstream kit changes its match interface or scoring, or representative server timings become available.
 
