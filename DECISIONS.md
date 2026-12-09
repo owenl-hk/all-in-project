@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-09 — Pair benchmark arms through the pinned official simulator
+
+**Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table. Keep official local limits as the default; use separately labelled `seeded-replay` with relaxed wall-clock limits only to check outcomes.
+
+**Why:** This shares the opponents, seat draws and deal schedule without duplicating the official rules or scoring. Local timeouts depend on elapsed subprocess round-trip time, so identical seeds cannot guarantee identical actions under official limits. Replay does not establish competition performance.
+
+**Reopen when:** The upstream kit changes its match interface or scoring, or representative server timings become available.
+
 ## 2026-12-09 — Phase-one research
 
 Owen authorised the mathematical investigation and an experimental plan. The pre-twist research uses the pinned kit's average points per table as its primary endpoint. The organiser delegates scoring to the participant rules, and the executable scorer implements place awards and a hand-cap settlement. Reopen the endpoint and affected experiments when the twist arrives. Candidate selection and implementation are pending experimental evidence and team review.

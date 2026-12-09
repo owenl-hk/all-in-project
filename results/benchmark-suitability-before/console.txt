@@ -1,0 +1,1001 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/harness.py", line 188, in _serve
+    result = bot.act(state_from_json(request["state"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/all-in-project/tests/fixtures/benchmark-broken/bot.py", line 6, in act
+    raise RuntimeError("intentional benchmark regression")
+RuntimeError: intentional benchmark regression
+{
+  "mode": "seeded-replay",
+  "baseline": {
+    "n": 1,
+    "mean": 6.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate": {
+    "n": 1,
+    "mean": 25.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate_minus_baseline": {
+    "n": 1,
+    "mean": 19.0,
+    "sample_stddev": null,
+    "ci95": null
+  }
+}

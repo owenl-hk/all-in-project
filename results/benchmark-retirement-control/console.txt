@@ -1,0 +1,5 @@
+Run: complete (seeded-replay)
+baseline: 6 mean points; 6 decisions; 0 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 0 deaths
+candidate: 6 mean points; 6 decisions; 0 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 0 deaths
+Comparison suitability: suitable (no exceptions, invalid actions or deaths in either compared bot)
+Comparison timing: no timeouts in either compared bot
