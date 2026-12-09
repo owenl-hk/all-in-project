@@ -196,6 +196,17 @@ def _postflop(state, opponents, stack, price, metric):
     return _give_up(state)
 
 
+def _covered_call_pot(state, opponents):
+    street_cap = state.bets[state.seat] + state.to_call
+    collected = state.pot - sum(state.bets)
+    if collected < 0 or not opponents or max(state.bets[i] for i in opponents) < street_cap:
+        return None
+    # In the pinned no-ante game a player with chips left has matched every
+    # completed street, so no collected layer excludes them. Keep folded
+    # contributions up to the cap, but leave newly formed side pots out.
+    return collected + sum(min(bet, street_cap) for bet in state.bets) + state.to_call
+
+
 class ChallengerBot(Bot):
     def __init__(self):
         try:
@@ -216,7 +227,13 @@ class ChallengerBot(Bot):
             raise ValueError("unsupported game state")
         opponents = [i for i, active in enumerate(state.in_hand) if active and i != state.seat]
         stack = state.stacks[state.seat]
-        price = state.to_call / (state.pot + state.to_call)
+        if state.to_call and state.to_call == stack:
+            contestable = _covered_call_pot(state, opponents)
+            if contestable is None:
+                return _give_up(state)
+            price = state.to_call / contestable
+        else:
+            price = state.to_call / (state.pot + state.to_call)
         if state.street == "preflop":
             return _preflop(state, opponents, stack, price)
         return _postflop(state, opponents, stack, price, metric)
