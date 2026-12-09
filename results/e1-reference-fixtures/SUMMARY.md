@@ -75,6 +75,38 @@ Offline oracle fixtures for E1 (cap-hand closing all-in calls) executed through 
 | `covering_excess_42_0_58` | 0.4200 / 0.0000 / 0.5800 | 0.4200 | -0.489630 | +164.0 | **fold** | call | fold |
 | `covering_excess_0_84_16` | 0.0000 / 0.8400 / 0.1600 | 0.4200 | +0.295201 | +164.0 | **call** | call | fold |
 
+### `hq_blind_only_hu_350_hand200_preflop`
+
+- Source: HQ PR #9 blind-only closure regression (350 vs 11,650, SB calls last 150) | Street: `preflop` | Stacks: `[350, 11650, 0]` | Blinds: `[200, 400]` | Eligible: `True`
+
+| Branch | Seed | Final stacks (seats 0-2) | Hero official points |
+| --- | ---: | --- | ---: |
+| fold | 0 | `[150, 11850, 0]` | 25.187500 |
+| win | 2 | `[700, 11300, 0]` | 25.875000 |
+| tie | 65 | `[350, 11650, 0]` | 25.437500 |
+| lose | 0 | `[0, 12000, 0]` | 25.000000 |
+
+| Distribution | W / T / L | Chip eq | Call - fold pts | Call - fold chips | L (points) | C (chips) | Equity-only |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| `hu_350_50_0_50` | 0.5000 / 0.0000 / 0.5000 | 0.5000 | +0.250000 | +200.0 | **call** | call | call |
+| `hu_350_20_0_80` | 0.2000 / 0.0000 / 0.8000 | 0.2000 | -0.012500 | -10.0 | **fold** | fold | fold |
+
+### `hq_blind_only_hu_400_hand200_preflop`
+
+- Source: HQ PR #9 blind-only closure regression (400 vs 11,600, SB calls last 200) | Street: `preflop` | Stacks: `[400, 11600, 0]` | Blinds: `[200, 400]` | Eligible: `True`
+
+| Branch | Seed | Final stacks (seats 0-2) | Hero official points |
+| --- | ---: | --- | ---: |
+| fold | 0 | `[200, 11800, 0]` | 25.250000 |
+| win | 2 | `[800, 11200, 0]` | 26.000000 |
+| tie | 65 | `[400, 11600, 0]` | 25.500000 |
+| lose | 0 | `[0, 12000, 0]` | 25.000000 |
+
+| Distribution | W / T / L | Chip eq | Call - fold pts | Call - fold chips | L (points) | C (chips) | Equity-only |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| `hu_400_50_0_50` | 0.5000 / 0.0000 / 0.5000 | 0.5000 | +0.250000 | +200.0 | **call** | call | call |
+| `hu_400_20_0_80` | 0.2000 / 0.0000 / 0.8000 | 0.2000 | -0.050000 | -40.0 | **fold** | fold | fold |
+
 ### `pr7_hand200_balanced_river`
 
 - Source: PR #7 (experiments/late_call_study.py & results/LATE_CALL_STUDY.md) | Street: `river` | Stacks: `[4000, 4000, 4000]` | Blinds: `[200, 400]` | Eligible: `True`
@@ -123,3 +155,4 @@ Offline oracle fixtures for E1 (cap-hand closing all-in calls) executed through 
 | `negative_hand200_river_multiway` | 200 | `river` | 0 | 0 | `False` | `multiway` | River closing all-in call on hand 200 where short seat 2 already called all-in (3-way settlement). |
 | `negative_hand200_river_non_allin` | 200 | `river` | 0 | 0 | `False` | `not_allin_call` | Non-all-in min-bet on river hand 200; excluded before census as not an all-in call. |
 | `negative_hand200_preflop_covering_bettor_third_live_responder` | 200 | `preflop` | 0 | 2 | `False` | `not_closing` | Covering button (6,000) raises to 2,000; SB (2,000) faces all-in call while BB (4,000) is still live to respond. |
+| `negative_hand200_preflop_blind_only_three_live_seats` | 200 | `preflop` | 0 | 1 | `False` | `not_closing` | BTN (4,000) limps 400, SB (400) calls all-in for 200, and covering BB (7,600) still gets a live preflop decision. |

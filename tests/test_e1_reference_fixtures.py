@@ -109,6 +109,32 @@ class E1ReferenceFixturesTests(unittest.TestCase):
                 places=12,
             )
 
+    def test_blind_only_heads_up_closing_allin_calls(self):
+        for name, to_call, win_stacks, fold_stacks in (
+            (
+                "hq_blind_only_hu_350_hand200_preflop",
+                150,
+                [700, 11300, 0, 0, 0, 0],
+                [150, 11850, 0, 0, 0, 0],
+            ),
+            (
+                "hq_blind_only_hu_400_hand200_preflop",
+                200,
+                [800, 11200, 0, 0, 0, 0],
+                [200, 11800, 0, 0, 0, 0],
+            ),
+        ):
+            with self.subTest(fixture=name):
+                fixture = self.positives[name]
+                self.assertTrue(fixture["eligible"])
+                self.assertIsNone(fixture["exclusion_reason"])
+                self.assertEqual(fixture["decision_state"]["to_call"], to_call)
+                self.assertEqual(fixture["branches"]["lose"]["seed"], 0)
+                for branch in ("fold", "win", "tie", "lose"):
+                    self.assertEqual(fixture["branches"][branch]["request_trace"], [0])
+                self.assertEqual(fixture["branches"]["win"]["final_stacks"], win_stacks)
+                self.assertEqual(fixture["branches"]["fold"]["final_stacks"], fold_stacks)
+
     def test_negative_controls_for_hand199_no_odds_and_non_closing(self):
         expected_reasons = {
             "negative_hand199_preflop_not_cap": "not_cap",
@@ -118,6 +144,7 @@ class E1ReferenceFixturesTests(unittest.TestCase):
             "negative_hand200_preflop_non_closing_behind": "not_closing",
             "negative_hand200_preflop_non_closing_side_pot_future_streets": "not_closing",
             "negative_hand200_preflop_covering_bettor_third_live_responder": "not_closing",
+            "negative_hand200_preflop_blind_only_three_live_seats": "not_closing",
             "negative_hand200_river_multiway": "multiway",
             "negative_hand200_river_non_allin": "not_allin_call",
         }
@@ -129,6 +156,8 @@ class E1ReferenceFixturesTests(unittest.TestCase):
 
         third_live = self.negatives["negative_hand200_preflop_covering_bettor_third_live_responder"]
         self.assertEqual(third_live["request_trace"], [1, 2, 0])
+        blind_three = self.negatives["negative_hand200_preflop_blind_only_three_live_seats"]
+        self.assertEqual(blind_three["request_trace"][:3], [0, 1, 2])
 
     def test_saved_fixtures_json_is_up_to_date_and_records_provenance(self):
         json_path = e1.DEFAULT_OUTPUT_DIR / "fixtures.json"

@@ -111,24 +111,23 @@ def evaluate_e1_eligibility(
         else {move.seat for move in street_moves}
     )
 
-    remaining_to_act_this_street = [
-        seat
-        for seat in clockwise_after_hero
-        if state.in_hand[seat]
-        and state.stacks[seat] > 0
-        and (state.bets[seat] < max_bet or seat not in acted_on_current_bet)
+    hero_after_call = max(0, state.stacks[hero] - state.to_call)
+    other_with_chips = [
+        seat for seat in clockwise_after_hero if state.in_hand[seat] and state.stacks[seat] > 0
     ]
-    if remaining_to_act_this_street:
+    seats_with_chips_after = (1 if hero_after_call > 0 else 0) + len(other_with_chips)
+
+    # Any seat with chips behind facing an unmatched price must still act on this street.
+    unmatched_seats = [seat for seat in other_with_chips if state.bets[seat] < max_bet]
+    if unmatched_seats:
         return False, "not_closing"
 
-    hero_after_call = max(0, state.stacks[hero] - state.to_call)
-    seats_with_chips_after = (1 if hero_after_call > 0 else 0) + sum(
-        1
-        for seat in range(len(state.in_hand))
-        if seat != hero and state.in_hand[seat] and state.stacks[seat] > 0
-    )
-    if state.street != "river" and seats_with_chips_after > 1:
-        return False, "not_closing"
+    # A seat that already matched max_bet without a voluntary action (e.g., covering BB option)
+    # only gets a decision if at least one other active seat still has chips behind after hero calls.
+    if seats_with_chips_after > 1:
+        unacted_options = [seat for seat in other_with_chips if seat not in acted_on_current_bet]
+        if unacted_options or state.street != "river":
+            return False, "not_closing"
 
     if not exact_pots:
         return False, "inexact"
@@ -353,6 +352,111 @@ def _run_preflop_shove_fixture(
         "hand_number": hand_number,
         "hero": hero,
         "raise_to": raise_to,
+        "decision_state": _summarize_state(decision_state),
+        "starter_action_on_seed_0": {"kind": starter_action.kind, "amount": starter_action.amount},
+        "eligible": eligible,
+        "exclusion_reason": reason,
+        "branches": {
+            k: {
+                "seed": branches[k]["seed"],
+                "request_trace": branches[k]["request_trace"],
+                "final_stacks": branches[k]["final_stacks"],
+                "hero_points": branches[k]["hero_points"],
+                "all_points": branches[k]["points"],
+            }
+            for k in ("fold", "win", "tie", "lose")
+        },
+        "distributions": _evaluate_distributions(branches, hero, distributions),
+    }
+
+
+def _run_blind_only_heads_up_fixture(
+    *,
+    name: str,
+    source: str,
+    stacks: tuple[int, ...],
+    button: int,
+    blinds: tuple[int, int],
+    hand_number: int,
+    hero: int,
+    earlier_out: dict[int, tuple[int, int]],
+    distributions: list[OddsSpec],
+    max_seed_search: int = 500,
+) -> dict[str, Any]:
+    """Run a heads-up blind-only cap-hand all-in call fixture through `play_hand`."""
+    captured_states: list[GameState] = []
+
+    def run_once(
+        hero_calls: bool, seed: int, capture: bool = False
+    ) -> tuple[HandRecord, tuple[float, ...], list[int]]:
+        request_trace: list[int] = []
+
+        class CallOrCheck(Bot):
+            def act(self, state: GameState) -> Action:
+                request_trace.append(state.seat)
+                if state.seat == hero and capture and not captured_states:
+                    captured_states.append(state)
+                if state.to_call > 0:
+                    return Action.call() if hero_calls else Action.fold()
+                return Action.check()
+
+        record = play_hand([CallOrCheck()] * 6, stacks, button, blinds, seed, hand_number=hand_number, blind_level=8)
+        if record.problems:
+            raise AssertionError(f"{name}: engine adjusted scripted action: {record.problems}")
+        return record, _score_hand(record, earlier_out), request_trace
+
+    fold_record, fold_points, fold_trace = run_once(False, 0, capture=True)
+    decision_state = captured_states[0]
+    eligible, reason = evaluate_e1_eligibility(decision_state)
+
+    Starter = load_bot_class(STARTER_BOT_PATH)
+    starter_action = Starter().act(decision_state)
+
+    branches: dict[str, dict[str, Any]] = {
+        "fold": {
+            "seed": 0,
+            "request_trace": fold_trace,
+            "final_stacks": list(fold_record.final_stacks),
+            "points": list(fold_points),
+            "hero_points": fold_points[hero],
+        }
+    }
+
+    pot_total = 2 * stacks[hero]
+    for seed in range(max_seed_search):
+        rec, pts, trace = run_once(True, seed)
+        hero_final = rec.final_stacks[hero]
+        if hero_final == pot_total:
+            kind = "win"
+        elif hero_final == 0:
+            kind = "lose"
+        elif hero_final == stacks[hero]:
+            kind = "tie"
+        else:
+            raise AssertionError(f"{name}: unexpected hero stack {hero_final} on seed {seed}")
+        if kind not in branches:
+            branches[kind] = {
+                "seed": seed,
+                "request_trace": trace,
+                "final_stacks": list(rec.final_stacks),
+                "points": list(pts),
+                "hero_points": pts[hero],
+            }
+        if len(branches) == 4:
+            break
+
+    missing = {"fold", "win", "lose", "tie"} - set(branches)
+    if missing:
+        raise AssertionError(f"{name}: failed to find seeds for {sorted(missing)}")
+
+    return {
+        "name": name,
+        "source": source,
+        "starting_stacks": list(stacks),
+        "button": button,
+        "blinds": list(blinds),
+        "hand_number": hand_number,
+        "hero": hero,
         "decision_state": _summarize_state(decision_state),
         "starter_action_on_seed_0": {"kind": starter_action.kind, "amount": starter_action.amount},
         "eligible": eligible,
@@ -725,6 +829,24 @@ def _run_negative_controls() -> list[dict[str, Any]]:
         script_fn=covering_bettor_third_responder,
     )
 
+    # 10. Hand-200 blind-only 3-live-seat control where BB genuinely acts after SB all-in call -> not_closing
+    def blind_only_three_live_seats(state: GameState) -> tuple[Action, bool]:
+        action = Action.call() if state.to_call > 0 else Action.check()
+        return action, state.street == "preflop" and state.seat == 1
+
+    capture_control(
+        name="negative_hand200_preflop_blind_only_three_live_seats",
+        description="BTN (4,000) limps 400, SB (400) calls all-in for 200, and covering BB (7,600) still gets a live preflop decision.",
+        stacks=(4000, 400, 7600, 0, 0, 0),
+        button=0,
+        blinds=(200, 400),
+        hand_number=200,
+        seed=0,
+        hero=1,
+        expected_reason="not_closing",
+        script_fn=blind_only_three_live_seats,
+    )
+
     return controls
 
 
@@ -864,6 +986,66 @@ def build_all_fixtures() -> dict[str, Any]:
                     expected_point_action="call",
                     expected_chip_action="call",
                     notes="Same 42% chip equity with 400 uncalled excess returned; point utility calls.",
+                ),
+            ],
+        ),
+        _run_blind_only_heads_up_fixture(
+            name="hq_blind_only_hu_350_hand200_preflop",
+            source="HQ PR #9 blind-only closure regression (350 vs 11,650, SB calls last 150)",
+            stacks=(350, 11650, 0, 0, 0, 0),
+            button=0,
+            blinds=(200, 400),
+            hand_number=200,
+            hero=0,
+            earlier_out={2: (180, 2000), 3: (120, 2000), 4: (60, 2000), 5: (30, 2000)},
+            distributions=[
+                OddsSpec(
+                    name="hu_350_50_0_50",
+                    p_win=0.50,
+                    p_tie=0.00,
+                    p_lose=0.50,
+                    expected_point_action="call",
+                    expected_chip_action="call",
+                    notes="2-survivor linear ICM: L and C agree on calling 150 to win 700 pot.",
+                ),
+                OddsSpec(
+                    name="hu_350_20_0_80",
+                    p_win=0.20,
+                    p_tie=0.00,
+                    p_lose=0.80,
+                    expected_point_action="fold",
+                    expected_chip_action="fold",
+                    notes="2-survivor linear ICM: L and C agree on folding below 150/700 chip threshold.",
+                ),
+            ],
+        ),
+        _run_blind_only_heads_up_fixture(
+            name="hq_blind_only_hu_400_hand200_preflop",
+            source="HQ PR #9 blind-only closure regression (400 vs 11,600, SB calls last 200)",
+            stacks=(400, 11600, 0, 0, 0, 0),
+            button=0,
+            blinds=(200, 400),
+            hand_number=200,
+            hero=0,
+            earlier_out={2: (180, 2000), 3: (120, 2000), 4: (60, 2000), 5: (30, 2000)},
+            distributions=[
+                OddsSpec(
+                    name="hu_400_50_0_50",
+                    p_win=0.50,
+                    p_tie=0.00,
+                    p_lose=0.50,
+                    expected_point_action="call",
+                    expected_chip_action="call",
+                    notes="2-survivor linear ICM: L and C agree on calling 200 to win 800 pot.",
+                ),
+                OddsSpec(
+                    name="hu_400_20_0_80",
+                    p_win=0.20,
+                    p_tie=0.00,
+                    p_lose=0.80,
+                    expected_point_action="fold",
+                    expected_chip_action="fold",
+                    notes="2-survivor linear ICM: L and C agree on folding below 200/800 chip threshold.",
                 ),
             ],
         ),

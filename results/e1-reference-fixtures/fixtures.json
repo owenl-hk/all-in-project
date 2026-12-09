@@ -844,6 +844,404 @@
       ]
     },
     {
+      "name": "hq_blind_only_hu_350_hand200_preflop",
+      "source": "HQ PR #9 blind-only closure regression (350 vs 11,650, SB calls last 150)",
+      "starting_stacks": [
+        350,
+        11650,
+        0,
+        0,
+        0,
+        0
+      ],
+      "button": 0,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 0,
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 0,
+        "street": "preflop",
+        "button": 0,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 600,
+        "stacks": [
+          150,
+          11250,
+          0,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          200,
+          400,
+          0,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "to_call": 150,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "5c",
+          "Qd"
+        ],
+        "board": []
+      },
+      "starter_action_on_seed_0": {
+        "kind": "fold",
+        "amount": 0
+      },
+      "eligible": true,
+      "exclusion_reason": null,
+      "branches": {
+        "fold": {
+          "seed": 0,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            150,
+            11850,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.1875,
+          "all_points": [
+            25.1875,
+            39.8125,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "win": {
+          "seed": 2,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            700,
+            11300,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.875,
+          "all_points": [
+            25.875,
+            39.125,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "tie": {
+          "seed": 65,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            350,
+            11650,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.437500000000004,
+          "all_points": [
+            25.437500000000004,
+            39.5625,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "lose": {
+          "seed": 0,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            0,
+            12000,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.0,
+          "all_points": [
+            25.0,
+            40.0,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        }
+      },
+      "distributions": [
+        {
+          "name": "hu_350_50_0_50",
+          "p_win": 0.5,
+          "p_tie": 0.0,
+          "p_lose": 0.5,
+          "chip_equity": 0.5,
+          "call_points": 25.4375,
+          "fold_points": 25.1875,
+          "point_edge": 0.25,
+          "call_chips": 350.0,
+          "fold_chips": 150,
+          "chip_edge": 200.0,
+          "point_action_L": "call",
+          "chip_action_C": "call",
+          "equity_only_points": 25.4375,
+          "equity_only_action": "call",
+          "notes": "2-survivor linear ICM: L and C agree on calling 150 to win 700 pot."
+        },
+        {
+          "name": "hu_350_20_0_80",
+          "p_win": 0.2,
+          "p_tie": 0.0,
+          "p_lose": 0.8,
+          "chip_equity": 0.2,
+          "call_points": 25.175,
+          "fold_points": 25.1875,
+          "point_edge": -0.01249999999999929,
+          "call_chips": 140.0,
+          "fold_chips": 150,
+          "chip_edge": -10.0,
+          "point_action_L": "fold",
+          "chip_action_C": "fold",
+          "equity_only_points": 25.175,
+          "equity_only_action": "fold",
+          "notes": "2-survivor linear ICM: L and C agree on folding below 150/700 chip threshold."
+        }
+      ]
+    },
+    {
+      "name": "hq_blind_only_hu_400_hand200_preflop",
+      "source": "HQ PR #9 blind-only closure regression (400 vs 11,600, SB calls last 200)",
+      "starting_stacks": [
+        400,
+        11600,
+        0,
+        0,
+        0,
+        0
+      ],
+      "button": 0,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 0,
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 0,
+        "street": "preflop",
+        "button": 0,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 600,
+        "stacks": [
+          200,
+          11200,
+          0,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          200,
+          400,
+          0,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "to_call": 200,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "5c",
+          "Qd"
+        ],
+        "board": []
+      },
+      "starter_action_on_seed_0": {
+        "kind": "fold",
+        "amount": 0
+      },
+      "eligible": true,
+      "exclusion_reason": null,
+      "branches": {
+        "fold": {
+          "seed": 0,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            200,
+            11800,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.25,
+          "all_points": [
+            25.25,
+            39.74999999999999,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "win": {
+          "seed": 2,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            800,
+            11200,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 26.0,
+          "all_points": [
+            26.0,
+            39.0,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "tie": {
+          "seed": 65,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            400,
+            11600,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.5,
+          "all_points": [
+            25.5,
+            39.5,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        },
+        "lose": {
+          "seed": 0,
+          "request_trace": [
+            0
+          ],
+          "final_stacks": [
+            0,
+            12000,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hero_points": 25.0,
+          "all_points": [
+            25.0,
+            40.0,
+            15.0,
+            10.0,
+            6.0,
+            4.0
+          ]
+        }
+      },
+      "distributions": [
+        {
+          "name": "hu_400_50_0_50",
+          "p_win": 0.5,
+          "p_tie": 0.0,
+          "p_lose": 0.5,
+          "chip_equity": 0.5,
+          "call_points": 25.5,
+          "fold_points": 25.25,
+          "point_edge": 0.25,
+          "call_chips": 400.0,
+          "fold_chips": 200,
+          "chip_edge": 200.0,
+          "point_action_L": "call",
+          "chip_action_C": "call",
+          "equity_only_points": 25.5,
+          "equity_only_action": "call",
+          "notes": "2-survivor linear ICM: L and C agree on calling 200 to win 800 pot."
+        },
+        {
+          "name": "hu_400_20_0_80",
+          "p_win": 0.2,
+          "p_tie": 0.0,
+          "p_lose": 0.8,
+          "chip_equity": 0.2,
+          "call_points": 25.2,
+          "fold_points": 25.25,
+          "point_edge": -0.05000000000000071,
+          "call_chips": 160.0,
+          "fold_chips": 200,
+          "chip_edge": -40.0,
+          "point_action_L": "fold",
+          "chip_action_C": "fold",
+          "equity_only_points": 25.2,
+          "equity_only_action": "fold",
+          "notes": "2-survivor linear ICM: L and C agree on folding below 200/800 chip threshold."
+        }
+      ]
+    },
+    {
       "name": "pr7_hand200_balanced_river",
       "source": "PR #7 (experiments/late_call_study.py & results/LATE_CALL_STUDY.md)",
       "starting_stacks": [
@@ -1964,6 +2362,81 @@
           false
         ],
         "to_call": 1800,
+        "min_raise_to": null,
+        "max_raise_to": null,
+        "hole_cards": [
+          "9c",
+          "Qd"
+        ],
+        "board": []
+      },
+      "eligible": false,
+      "exclusion_reason": "not_closing"
+    },
+    {
+      "name": "negative_hand200_preflop_blind_only_three_live_seats",
+      "description": "BTN (4,000) limps 400, SB (400) calls all-in for 200, and covering BB (7,600) still gets a live preflop decision.",
+      "seed": 0,
+      "starting_stacks": [
+        4000,
+        400,
+        7600,
+        0,
+        0,
+        0
+      ],
+      "button": 0,
+      "blinds": [
+        200,
+        400
+      ],
+      "hand_number": 200,
+      "hero": 1,
+      "request_trace": [
+        0,
+        1,
+        2,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "decision_state": {
+        "hand_number": 200,
+        "blind_level": 8,
+        "seat": 1,
+        "street": "preflop",
+        "button": 0,
+        "small_blind": 200,
+        "big_blind": 400,
+        "pot": 1000,
+        "stacks": [
+          3600,
+          200,
+          7200,
+          0,
+          0,
+          0
+        ],
+        "bets": [
+          400,
+          200,
+          400,
+          0,
+          0,
+          0
+        ],
+        "in_hand": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "to_call": 200,
         "min_raise_to": null,
         "max_raise_to": null,
         "hole_cards": [
