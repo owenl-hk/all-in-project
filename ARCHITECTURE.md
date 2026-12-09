@@ -449,6 +449,10 @@ In the push/fold regime the bot computes a **best response** to assumed opponent
 - **Allocate little per decision.**
   - Opponent counters are Python lists, because scalar increments on numpy are slower.
   - numpy is used only for batch maths.
+- **No reference cycles in instance state.**
+  - The spare instance's `__init__` also freezes the heap, which moves the spare into the permanent generation.
+  - Reference counting still frees it when the harness drops it, but only if it holds no cycle.
+  - With a cycle, the spare would leak for the life of the process. A T2 test asserts it is freed.
 - **Single-threaded maths.**
   - The top of `bot.py` sets `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` and `MKL_NUM_THREADS` to `"1"` before anything imports numpy. Idle BLAS threads would otherwise bill CPU to our process.
   - The hot path avoids BLAS-backed calls (`@`, `dot`, `einsum`) in favour of elementwise multiplication and sums. The ICM matmuls are rewritten or proven single-threaded.
@@ -884,6 +888,7 @@ For every decision:
 - `legalise` returns no note: zero `INVALID` and zero `ADJUSTED`.
 - Benchmark mode is deterministic.
 - No state leaks from the spare instance: module-level mutable state is unchanged after the warm-up acts.
+- The spare instance is freed after `gc.freeze()`: a weak reference to it is dead once the harness drops it.
 
 ### 10.4 T3: timing gates (CPU, not wall)
 
@@ -1005,9 +1010,24 @@ Today is Wednesday 9 December. Lock-in is Friday 11 December at 18:00. **Every m
 | **M3: opponents and exploitation** | Thu evening | `aip_opponents`, archetypes, adjustments, online harness estimate | T1 (opponent model); T6 against M2; A11 and A12 checks |
 | **M4: freeze and rehearse** | Thu night to Fri 14:00 | Tuning through configuration only. T7 rehearsals. Build Tier 0, 1 and 2 artefacts into `submissions/`. Time a runbook dry run. | All gates green on 3.11 Linux; artefacts hashed; dry run ≤30 minutes |
 
-**Twist runbook, Friday:**
+**Twist runbook, Friday.**
 
-1. **16:15. Reveal.** Pull the kit on a branch (`git -C vendor/all-in-kit fetch`, then diff against the pin). Classify the change against the table below. Run T0 contract tests against the new kit.
+The runbook rests on three preconditions:
+
+- **Event-night fast path.** Normal process moves the kit pin only through a reviewed and merged pull request (README, AGENTS.md rule 2), and that cycle can't fit between 16:15 and 16:30. Owen approves a fast path in advance (Q-O6, [§14](#14-proposed-decisions) item 7):
+  - work against a fresh clone of the new kit **outside** the repository, as the kit README suggests;
+  - point the local environment at that clone for testing;
+  - move the pin through a reviewed pull request only after lock-in.
+- **Roles.**
+  - Devin diffs and triages the kit change and runs the gates.
+  - Claude reviews the classification and any change to configuration or modules.
+  - Devin builds and hashes each zip.
+  - **Owen uploads**, because the private link and the venue laptop are his.
+- **Prebuilt artefacts.** By 16:00 the Tier 0 single-file `.py` and the Tier 1 and Tier 2 zips sit on Owen's laptop, with their `submissions/` metadata and hashes, alongside a working `uv` environment and the test suite.
+
+Steps:
+
+1. **16:15. Reveal.** Fetch the new kit through the fast path and diff it against the pinned commit. Classify the change against the table below. Run T0 contract tests against the new kit.
 2. **16:15–16:30. Triage.** Run T2 and T7 quick suites (about 50 tables) under the new kit. Choose the safest tier that passes.
 3. **16:30. First upload.** Upload that tier immediately, so a passing entry exists. Record it in `submissions/`.
 4. **16:30–17:30. Adapt.** Change configuration and modules, rerun the gates, and upload improvements. Watch practice results if they are visible.
@@ -1076,6 +1096,7 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
   - What does the upload check run?
   - Is 4 MB counted as 4,000,000 bytes or 4,194,304?
 - **Q-O5. Practice.** Will teams see practice-table results, logs or stderr between 16:30 and 18:00?
+- **Q-O6. Event-night fast path.** Do you approve testing the twisted kit from a fresh clone outside the repository between 16:15 and 18:00, and moving the pin through a reviewed pull request only after lock-in? Will you be the one who uploads, from your own laptop ([§12](#12-implementation-milestones-and-twist-runbook))?
 - **Owen.** Please confirm that implementation may start (AGENTS.md rule 1) and that Devin implements under `runtime/`.
 
 ### 13.3 For Devin: engineering measurements
@@ -1097,6 +1118,7 @@ These are drafted here rather than in `DECISIONS.md`, because two open Devin bra
 4. **Packaging.** `runtime/` is the flat image of the upload zip: `aip_` modules and `.npz` data with a manifest. Degrade rather than crash on bad data. Tier 0 also ships as a single file. *Reopen on* Q-O4.
 5. **Adoption rule.** Research results, including ChatGPT's and this document's, are adopted only after an independent recomputation and a non-losing paired benchmark.
 6. **Benchmarks.** In-process runs for strength, the subprocess runner for compliance, and CPU-time gates rather than local wall-clock timeouts.
+7. **Event-night fast path.** Between the twist reveal and lock-in, test against a fresh kit clone outside the repository. Owen uploads prebuilt, hashed artefacts. The submodule pin moves through a reviewed pull request only after lock-in. *Reopen if* Owen prefers a different event-night process.
 
 ---
 
