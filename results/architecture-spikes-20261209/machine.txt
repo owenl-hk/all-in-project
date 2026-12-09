@@ -1,0 +1,11 @@
+kernel: Darwin 27.2.0 arm64
+os: macOS 27.2.1
+cpu: Apple A18 Pro, 6 logical CPUs
+python 3.15: 3.15.2 (project .venv from uv sync --locked; numpy 2.4.6)
+python 3.11: 3.11.18 (temporary venv: uv venv --python 3.11; uv pip install numpy==2.4.6 pokerkit==0.7.7)
+startup_cost.py itself ran under python 3.15.2 and timed the target interpreter's children
+base commit: 627fdd1 plus the scripts below (committed in the revision that adds this folder)
+script sha256:
+  ae0238656e4b1c891894739f84a2e416db37fd01698f86ee6e401940144944d3  experiments/spikes/microbench.py
+  d0254f32f0557fb6044b9764c947e0773631dcf15eb6231ae3f94831c553cb70  experiments/spikes/startup_cost.py
+  0562831949470b46144665065d0a3f78e3a375dee3c0d1a445f948a2e2bd51b7  experiments/spikes/hand200_regression.py

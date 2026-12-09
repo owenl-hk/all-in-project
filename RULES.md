@@ -95,3 +95,7 @@ Source: <https://poker.kernldigital.com/rules> ("Official rules", last updated 4
 - Locally each table runs in fresh bot processes and seats are reshuffled per table, so no memory carries across tables (`local.py:148–155`).
 - The bot's folder is put first on `sys.path`, and bots run under `python -I -B` (`loading.py:27–28`, `runner.py:285–292`). Sibling modules must not reuse standard-library names.
 - `allin.hand`, `allin.table`, `allin.scoring`, `allin.local`, `allin.runner` and `allin.cli` import PokerKit directly or transitively and cannot be imported by a submitted bot; `allin.bot` and `allin.cards` can (`hand.py:19`, `table.py:10`, `scoring.py:14`).
+- Added 2026-12-09 for ARCHITECTURE.md §6.8 decision telemetry:
+  - The protocol has only `start` and `act` requests. A bot receives no end-of-table message, and each table's processes are killed when it ends (`harness.py:164–185`, `local.py:155`, `runner.py:376–387`).
+  - The local runner keeps at most 65,536 bytes of a process's prints and stderr, and marks anything beyond as cut (`runner.py:66`, `runner.py:203–208`). The server's cap is unknown (ARCHITECTURE.md Q-O5).
+  - Bot stderr is captured only when the launcher is created with `output="capture"`. `play_match`'s default launcher inherits it (`runner.py:286–291`, `local.py:144`).
