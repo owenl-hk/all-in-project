@@ -1,0 +1,7 @@
+scoring_metric = "table_points"
+hand_cap = 200
+starting_stack = 2000
+blind_levels = [
+    [10, 20], [15, 30], [25, 50], [50, 100],
+    [75, 150], [100, 200], [150, 300], [200, 400],
+]
