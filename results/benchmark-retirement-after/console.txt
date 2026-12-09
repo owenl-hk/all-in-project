@@ -1,0 +1,5 @@
+Run: complete (official-local)
+baseline: 6 mean points; 6 decisions; 0 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 0 deaths
+candidate: 25 mean points; 140 decisions; 0 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 3 deaths
+Comparison suitability: COMPROMISED (candidate died=3); scores include fallback actions
+Comparison timing: no timeouts in either compared bot

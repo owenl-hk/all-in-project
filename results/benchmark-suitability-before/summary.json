@@ -1,0 +1,21 @@
+{
+  "mode": "seeded-replay",
+  "baseline": {
+    "n": 1,
+    "mean": 6.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate": {
+    "n": 1,
+    "mean": 25.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate_minus_baseline": {
+    "n": 1,
+    "mean": 19.0,
+    "sample_stddev": null,
+    "ci95": null
+  }
+}

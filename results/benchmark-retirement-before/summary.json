@@ -1,0 +1,44 @@
+{
+  "mode": "official-local",
+  "status": "complete",
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": []
+  },
+  "decisions": {
+    "baseline": {
+      "decision_total": 6,
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "candidate": {
+      "decision_total": 140,
+      "died": 3,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    }
+  },
+  "baseline": {
+    "n": 1,
+    "mean": 6.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate": {
+    "n": 1,
+    "mean": 25.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate_minus_baseline": {
+    "n": 1,
+    "mean": 19.0,
+    "sample_stddev": null,
+    "ci95": null
+  }
+}

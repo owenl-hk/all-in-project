@@ -1,0 +1,49 @@
+{
+  "mode": "seeded-replay",
+  "status": "complete",
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "decisions": {
+    "baseline": {
+      "decision_total": 6,
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "candidate": {
+      "decision_total": 6,
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    }
+  },
+  "baseline": {
+    "n": 1,
+    "mean": 6.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate": {
+    "n": 1,
+    "mean": 6.0,
+    "sample_stddev": null,
+    "ci95": null
+  },
+  "candidate_minus_baseline": {
+    "n": 1,
+    "mean": 0.0,
+    "sample_stddev": null,
+    "ci95": null
+  }
+}
