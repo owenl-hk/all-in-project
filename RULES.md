@@ -2,7 +2,7 @@
 
 Source: official starter kit README at <https://github.com/KernlDigital/all-in-kit>, pinned in this repository by the `vendor/all-in-kit` submodule. Verified on 2026-12-09 against upstream commit `5b2b58fe4558e87c3bc6c4835041a9321900a8db`.
 
-These are the only requirements currently treated as verified. Update this file whenever the upstream kit changes or another official source is supplied.
+The kit is the source of the local simulator contract, not proof of the private event server's behavior. See [ENGINEERING_REPORT.md](ENGINEERING_REPORT.md) for source citations, discrepancies with the public event site, and server- or organiser-only rules. Re-audit when upstream changes or another official source is supplied.
 
 ## Event and setup
 
@@ -13,30 +13,30 @@ These are the only requirements currently treated as verified. Update this file 
 
 ## Bot interface
 
-- A bot is one class with an `act(state)` method returning an action.
+- A bot file defines exactly one subclass of `allin.bot.Bot`, constructible with no arguments, whose `act(state)` method returns an `Action`.
 - Legal returned actions are `Action.fold()`, `Action.check()`, `Action.call()` and `Action.raise_to(amount)`.
 - Raise amounts are totals for the current street.
-- The bot may import only the Python standard library, `allin` and `numpy` on the competition server.
+- The kit documents only the Python standard library, `allin` and `numpy` as permitted on the competition server. Local imports are not a check of that allowlist; PokerKit is a simulator dependency, not a permitted bot dependency.
 
 ## Runtime limits
 
-- Each decision receives 1ms of server computing time; a slower decision folds, or checks when checking is free.
-- The bot receives 1 second of computing time to start at each table.
+- Each decision receives 1ms of server computing time as documented by the kit; a slower decision folds, or checks when checking is free. The shared runner also configures a 20ms wall-clock backstop for CPU-timed decisions.
+- The kit documents 1 second of server computing time to start at each table. The runner uses this ceiling only when CPU timing is available; the local launcher uses a 5-second wall-clock startup allowance instead.
 - Large lookup tables should be built beforehand, shipped as files beside the bot, and loaded at import time.
 - A spare copy plays three made-up turns at startup, and the constructor runs twice.
 - If the bot crashes, it restarts for the next hand with memory gone.
-- Three crashes make the bot fold for the rest of that table.
+- Three process deaths retire the bot for the rest of that table: it checks if free and otherwise folds. An ordinary exception in `act` is a decision error and does not itself count as a process death.
 
 ## Game format
 
 - No-limit Texas hold'em.
-- Six bots per table.
+- Six bots per event table per the kit. The local CLI defaults to six and allows non-six lineups via `--against`.
 - Each bot starts with 2,000 chips.
 - Blinds start at 10/20 and increase every 25 hands through: 15/30, 25/50, 50/100, 75/150, 100/200, 150/300, then 200/400.
 - A table ends when one bot has every chip or after 200 hands.
 - Finishing-place points are 40, 25, 15, 10, 6 and 4.
-- Bots still in at hand 200 share remaining places by ICM on their stacks.
-- Standing is average points per table over many tables.
+- Bots still in at hand 200 share remaining places by ICM on their final stacks. Simultaneous knockouts are ordered by starting stacks for that hand; equal stacks split the covered points.
+- Local standings are average points per entry per table. The kit documents average table points for the event; the organiser's public homepage says “Most chips wins.” The final server's scoring and schedule remain unverified.
 - House bots are `tag` (tight-aggressive), `caller` (calls everything) and `random`.
 
 ## Local testing
@@ -44,7 +44,7 @@ These are the only requirements currently treated as verified. Update this file 
 - `uv run allin play my_bot.py` plays 100 tables against house bots.
 - `uv run allin play my_bot.py --against tag,examples/starter_bot.py` selects opponents.
 - `uv run allin play my_bot.py --show 1` prints every hand of table 1.
-- `allin play` applies the same 1ms wall-clock limit locally; occasional timeouts on a busy machine are normal.
+- `allin play` applies a 1ms wall-clock limit to bot files in subprocesses, including request/reply overhead, but not to in-process house bots. Occasional timeouts on a busy machine are normal.
 
 ## Submission
 
