@@ -1,121 +1,194 @@
-"""Check the documented upload shape and static imports of a local bot artifact."""
+"""Local preflight; the private uploader remains authoritative."""
 
 import argparse
-import ast
+import json
+import os
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import warnings
 from zipfile import BadZipFile, ZipFile
 
+from experiments._submission_runtime import source_imports
+
 MIN_PYTHON = (3, 11)
 MAX_ZIP_BYTES = 4_000_000
-ALLOWED_IMPORTS = sys.stdlib_module_names | {"allin", "numpy"}
+SUBPROCESS_TIMEOUT = 5
+RUNTIME_SCRIPT = Path(__file__).resolve().with_name("_submission_runtime.py")
+KIT_SOURCE = RUNTIME_SCRIPT.parents[1] / "vendor/all-in-kit/src"
+PERMITTED_PACKAGES = {"allin", "numpy"}
+
+
+def run_target(executable, mode, *args, source=None, cwd=None):
+    flags = ["-I", "-B"] if mode == "probe" else ["-I", "-S", "-B"]
+    return subprocess.run(
+        [executable, *flags, str(RUNTIME_SCRIPT), mode, *args],
+        input=source,
+        cwd=cwd,
+        capture_output=True,
+        timeout=SUBPROCESS_TIMEOUT,
+    )
+
+
+def probe_runtime(executable):
+    path = shutil.which(executable) if executable else None
+    if path is None:
+        return None
+    path = os.path.abspath(path)
+    try:
+        result = run_target(path, "probe")
+        runtime = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    if runtime is None or tuple(runtime["version"][:2]) < MIN_PYTHON:
+        return None
+    return {**runtime, "executable": path}
+
+
+def default_python311():
+    return sys.executable if sys.version_info[:2] == MIN_PYTHON else "python3.11"
 
 
 def find_python311():
-    if sys.version_info[:2] == MIN_PYTHON:
-        return sys.executable
-    executable = shutil.which("python3.11")
-    if executable:
-        try:
-            result = subprocess.run(
-                [executable, "-I", "-S", "-c", "import sys; print(sys.version_info[:2])"],
-                capture_output=True,
-                check=False,
-            )
-        except OSError:
-            return None
-        if result.returncode == 0 and result.stdout.strip() == b"(3, 11)":
-            return executable
+    runtime = probe_runtime(default_python311())
+    if runtime is not None and tuple(runtime["version"][:2]) == MIN_PYTHON:
+        return runtime["executable"]
     return None
 
 
-def check_source(name, source, bundled, python311):
+def stage_submission(path, directory):
+    if path.suffix == ".py":
+        entry = directory / path.name
+        shutil.copyfile(path, entry)
+        return entry
+    if path.suffix != ".zip":
+        raise ValueError("expected a .py or .zip submission")
+    if path.stat().st_size > MAX_ZIP_BYTES:
+        raise ValueError(f"ZIP exceeds the conservative 4 MB limit ({MAX_ZIP_BYTES} bytes)")
+    with ZipFile(path) as archive:
+        names = [member.filename.rstrip("/") for member in archive.infolist()]
+        if sum(member.filename == "bot.py" for member in archive.infolist()) != 1:
+            raise ValueError("ZIP must contain exactly one bot.py at its top level")
+        if len(names) != len(set(names)):
+            raise ValueError("ZIP contains duplicate paths")
+        for name in names:
+            parts = PurePosixPath(name).parts
+            if not parts or "/".join(parts) != name or ".." in parts or "\\" in name or ":" in name:
+                raise ValueError(f"ZIP contains an unsafe path: {name!r}")
+        archive.extractall(directory)
+    return directory / "bot.py"
+
+
+def check_sources(directory, runtime):
+    paths = sorted(directory.rglob("*.py"))
+    bundled = set()
+    for path in paths:
+        parts = path.relative_to(directory).parts
+        bundled.add(path.stem if len(parts) == 1 else parts[0])
+    stdlib = set(runtime["stdlib"]) if runtime else sys.stdlib_module_names
+    allowed = stdlib | PERMITTED_PACKAGES | bundled
     issues = []
-    if python311 is not None:
-        result = subprocess.run(
-            [python311, "-I", "-S", "-c",
-             'import sys; compile(sys.stdin.buffer.read(), sys.argv[1], "exec")', name],
-            input=source,
-            capture_output=True,
-            check=False,
-        )
-        if result.returncode:
-            detail = result.stderr.decode(errors="replace").strip().splitlines()
-            return [f"{name}: incompatible Python source: {detail[-1] if detail else result.returncode}"]
-    try:
-        tree = ast.parse(source, filename=name, feature_version=MIN_PYTHON)
-        if python311 is None:
-            compile(tree, name, "exec")
-    except (SyntaxError, ValueError, LookupError) as error:
-        return [f"{name}: incompatible Python source: {error}"]
-    allowed = ALLOWED_IMPORTS | bundled
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imports = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.level == 0:
-            imports = [node.module]
+    for path in paths:
+        name = path.relative_to(directory).as_posix()
+        source = path.read_bytes()
+        if runtime:
+            result = run_target(runtime["executable"], "imports", name, source=source)
+            if result.returncode:
+                detail = result.stderr.decode(errors="replace").strip()
+                issues.append(f"{name}: incompatible Python source: {detail or result.returncode}")
+                continue
+            imports = json.loads(result.stdout)
         else:
-            continue
-        for imported in imports:
+            try:
+                imports = source_imports(name, source, feature_version=MIN_PYTHON)
+            except (SyntaxError, ValueError, LookupError) as error:
+                issues.append(f"{name}: incompatible Python source: {error}")
+                continue
+        for line, imported in imports:
             if imported.split(".", 1)[0] not in allowed:
-                issues.append(f"{name}:{node.lineno}: import {imported!r} is not allowed or bundled")
+                issues.append(f"{name}:{line}: import {imported!r} is not allowed or bundled")
     return issues
 
 
+def check_startup(entry, runtime, directory):
+    if runtime is None:
+        return "unverified", "target runtime unavailable"
+    if not runtime["numpy_parent"]:
+        return "unverified", "NumPy is not installed for the target runtime"
+    if not (KIT_SOURCE / "allin/harness.py").is_file():
+        return "unverified", "initialize the pinned vendor/all-in-kit submodule"
+    try:
+        result = run_target(
+            runtime["executable"], "startup", str(KIT_SOURCE), runtime["numpy_parent"], str(entry),
+            source=b'{"type":"start","seed":1}\n', cwd=directory,
+        )
+    except subprocess.TimeoutExpired:
+        return "failed", f"no completed startup within {SUBPROCESS_TIMEOUT} seconds"
+    except OSError as error:
+        return "unverified", f"could not launch target runtime: {error}"
+    try:
+        reply = json.loads(result.stdout)
+    except ValueError:
+        reply = {}
+    if result.returncode == 0 and reply == {"type": "ready"}:
+        return "passed", "pinned harness replied ready"
+    detail = result.stderr.decode(errors="replace").strip()
+    return "failed", detail or reply.get("error") or f"no ready reply (exit {result.returncode})"
+
+
+def inspect_submission(path, runtime, *, startup=False):
+    with TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        try:
+            entry = stage_submission(path, directory)
+        except (OSError, ValueError, BadZipFile, RuntimeError, NotImplementedError) as error:
+            return "failed", [str(error)], ("not run", "submission could not be staged")
+        try:
+            issues = check_sources(directory, runtime)
+            static = "failed" if issues else "passed" if runtime else "unverified"
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            static, issues = "unverified", [f"could not complete the static check: {error}"]
+        boot = check_startup(entry, runtime, directory) if startup else ("not run", "use --startup for trusted artifacts")
+        return static, issues, boot
+
+
 def check_submission(path):
-    if sys.version_info < MIN_PYTHON:
-        return ["run this check with Python 3.11 or later"]
     python311 = find_python311()
-    if python311 is None:
+    runtime = probe_runtime(python311)
+    if runtime is None:
         warnings.warn(
             "python3.11 is unavailable; the syntax check is best-effort and does not verify "
             "Python 3.11 compatibility.",
             stacklevel=2,
         )
-    try:
-        if path.suffix == ".py":
-            return check_source(path.name, path.read_bytes(), set(), python311)
-        if path.suffix != ".zip":
-            return ["expected a .py or .zip submission"]
-        if path.stat().st_size > MAX_ZIP_BYTES:
-            return [f"ZIP exceeds the conservative 4 MB limit ({MAX_ZIP_BYTES} bytes)"]
-        with ZipFile(path) as archive:
-            names = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
-            if names.count("bot.py") != 1:
-                return ["ZIP must contain exactly one bot.py at its top level"]
-            sources = [name for name in names if name.endswith(".py")]
-            if len(sources) != len(set(sources)):
-                return ["ZIP contains duplicate Python source paths"]
-            bundled = set()
-            for name in sources:
-                parts = PurePosixPath(name).parts
-                if len(parts) == 1:
-                    bundled.add(PurePosixPath(name).stem)
-                elif parts[0].isidentifier() and ".." not in parts:
-                    bundled.add(parts[0])
-            return [
-                issue
-                for name in sources
-                for issue in check_source(name, archive.read(name), bundled, python311)
-            ]
-    except (OSError, BadZipFile, RuntimeError, NotImplementedError) as error:
-        return [f"could not read submission: {error}"]
+    return inspect_submission(path, runtime)[1]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("submission", type=Path)
+    parser.add_argument("--python", help="target interpreter (default: Python 3.11)")
+    parser.add_argument("--startup", action="store_true", help="run the pinned harness; trusted artifacts only")
     args = parser.parse_args()
-    issues = check_submission(args.submission)
-    if issues:
-        for issue in issues:
-            print(issue, file=sys.stderr)
+    runtime = probe_runtime(args.python or default_python311())
+    if not args.python and runtime and tuple(runtime["version"][:2]) != MIN_PYTHON:
+        runtime = None
+    print(__doc__)
+    if runtime:
+        version = ".".join(map(str, runtime["version"]))
+        print(f"Target: Python {version} ({runtime['executable']})")
+    else:
+        print(f"Target: unverified ({args.python or 'Python 3.11'} unavailable; static checks are best-effort)")
+    static, issues, (startup, startup_detail) = inspect_submission(args.submission, runtime, startup=args.startup)
+    print(f"Static checks: {static}")
+    for issue in issues:
+        print(f"  {issue}")
+    print(f"Startup: {startup} ({startup_detail})")
+    if "failed" in (static, startup):
         return 1
-    print(f"{args.submission}: passed local format, Python syntax and static import checks")
-    return 0
+    return 2 if "unverified" in (static, startup) else 0
 
 
 if __name__ == "__main__":

@@ -13,10 +13,12 @@ Verified 2026-12-09 against the [pinned official kit, `5b2b58f`](https://github.
 | Illegal or malformed | Calling for free becomes a check without a problem; folding for free becomes a check with `ADJUSTED`. A numeric raise is floored and clamped, or becomes a call/check if no raise is available. Checking against a bet, unknown kinds, nonnumeric raise sizes, non-actions and unreadable replies are `INVALID`: fold if facing a bet, otherwise check. A Python exception in `act` is `ERROR` with the same fallback, not by itself a process death. See `src/allin/hand.py:156–175,215–252`, `src/allin/runner.py:366–374,484–517`, `src/allin/harness.py:185–194`. |
 | Timeouts and crashes | The event documents a 1 ms computing-time decision limit and 1 s computing-time startup. The pinned shared runner also defines a 20 ms decision wall backstop and 5 s startup wall cap. An ordinary timeout is `TIMEOUT` and uses the fold/check fallback; late replies are discarded by ID. A closed or stuck process is a death: the runner gives up for the current hand, starts a fresh process next hand, and retires it after three deaths at the table. The startup harness plays three synthetic states on a spare instance before constructing the live bot. See `README.md:45–52`, `examples/starter_bot.py:32–42`, `src/allin/runner.py:54–69,326–374,434–461,463–545`, `src/allin/hand.py:156–175`, `src/allin/harness.py:143–175`. |
 
-## Packaging and local checks
+## Packaging and startup: local preflight; the private uploader remains authoritative
 
 - The kit declares Python **3.11 or later** (`pyproject.toml:7–11`, `README.md:7`). A submitted bot may import the standard library, `allin` and `numpy` (`README.md:45–50`). PokerKit is a *local kit dependency*, not a permitted bot import (`pyproject.toml:8–11`, `src/allin/harness.py:1–5`).
-- The organizer accepts a standalone `.py` or a ZIP up to 4 MB with top-level `bot.py` (`README.md:54–56`). `experiments.check_submission` checks that shape, uses 4,000,000 bytes as a conservative ZIP limit, and checks absolute static imports in submitted Python files. For authoritative syntax checking, run it under Python 3.11 or put `python3.11` on `PATH`. It warns if no real 3.11 interpreter is available and falls back to a best-effort grammar check. Helpers included in a ZIP can be imported; a standalone file cannot assume a sibling is uploaded. The check does not execute the submission, prove module availability or detect all dynamic imports. Use trusted local artifacts, and follow it with the official local CLI against the entry point for load/start/play coverage.
+- The organizer accepts a standalone `.py` or a ZIP up to 4 MB with top-level `bot.py` (`README.md:54–56`). `experiments.check_submission` uses 4,000,000 bytes as a conservative ZIP limit, compiles the source on the selected interpreter, and checks absolute import roots against that interpreter's standard-library list, bundled modules, `allin` and `numpy`. The default target is Python 3.11; use `--python` to select an interpreter or virtual environment. Static checks do not validate every dotted import, relative import, or dynamic import.
+- Opt in to `--startup` **only for trusted artifacts**. The checker stages just the submitted files, then runs the pinned harness with a five-second wall timeout and Python site packages and user paths excluded. It makes the pinned `allin` package and the target's installed NumPy available without exposing other site packages. PokerKit is deliberately absent even if installed in the selected interpreter's virtual environment. The harness must return `ready` after import, warm-up, and construction. This is not a security sandbox and does not establish that future decisions will succeed or that event timing limits are met.
+- `Static checks` and `Startup` are separate results. An unavailable target is **unverified** (exit 2 when no check failed), not a pass. A startup requested without target NumPy is also unverified. Exit 1 indicates a failed check; exit 0 indicates the requested checks passed. Without `--startup`, the startup result is explicitly `not run`. In a ZIP, `from helpers import VALUE` can work with bundled `helpers.py`, but `from .helpers import VALUE` fails from top-level `bot.py` because the official file loader does not give it a parent package.
 - No changes to project dependencies, the lockfile, or the official kit. The current placeholder does not subclass `Bot`; a static preflight pass on a file alone does not imply the official loader would accept it.
 
 Run from this repository's root:
@@ -25,12 +27,53 @@ Run from this repository's root:
 git submodule update --init -- vendor/all-in-kit
 uv sync --locked
 uv run --no-sync python -B -m unittest discover -s tests -v
-uv run --no-sync python -B -m experiments.check_submission vendor/all-in-kit/examples/starter_bot.py
+uv run --no-sync python -B -m experiments.check_submission vendor/all-in-kit/examples/starter_bot.py \
+  --python .venv/bin/python --startup
 uv run --no-sync python -B -m experiments.decision_timing --iterations 10000 --seed 1
 uv run --no-sync allin play vendor/all-in-kit/examples/starter_bot.py --tables 1 --seed 1
 ```
 
-**Observed:** `Ran 18 tests in 0.068s`, `OK`. Tests cover starter actions, engine normalization and fallback, malformed replies, the real harness pipe boundary, package checks and percentile calculation. The starter file passed local format, Python syntax and static import checks. The seed-1 CLI smoke run produced zero errors, invalid actions, adjustments, timeouts and deaths for the starter, and printed **0.241 ms/decision mean**, **0.3 ms maximum** (CLI display precision). One table is a reliability smoke check, not a strategy or throughput estimate.
+**Observed:** `Ran 29 tests in 3.385s`, `OK` (no skips, with Python 3.11 available). Tests cover starter actions, engine normalization and fallback, malformed replies, the real harness pipe boundary, static import checks, startup and percentile calculation. The original seed-1 CLI smoke run produced zero errors, invalid actions, adjustments, timeouts and deaths for the starter, and printed **0.241 ms/decision mean**, **0.3 ms maximum** (CLI display precision). One table is a reliability smoke check, not a strategy or throughput estimate.
+
+### Startup regressions
+
+Observed on a Python 3.14.10 host targeting Python 3.11.18 with NumPy 2.4.6 installed and PokerKit absent.
+
+| Artifact | Before (`b72b930`) | Static checks now | Startup now |
+| --- | --- | --- | --- |
+| `import compression.zstd` | Passed | Failed: unavailable import root in Python 3.11 | Failed: no module named `compression` |
+| ZIP with `from .helpers import VALUE` | Passed | Passed | Failed: no known parent package |
+| `from allin.scoring import icm` | Passed | Passed | Failed: no module named `pokerkit` |
+| Absolute ZIP sibling import, official starter, NumPy | — | Passed (all three) | Ready (all three) |
+| Unavailable target interpreter | — | Unverified | Unverified |
+
+To reproduce the before/after cases from the repository root:
+
+```sh
+uv python install 3.14.10
+uv venv --python 3.11.18 "$HOME/all-in-preflight-py311"
+uv pip install --python "$HOME/all-in-preflight-py311/bin/python" numpy==2.4.6
+host="$(uv python find 3.14.10)"
+target="$HOME/all-in-preflight-py311/bin/python"
+evidence="$HOME/all-in-preflight-evidence"
+mkdir -p "$evidence"
+PYTHONPATH=tests .venv/bin/python -B -c 'from pathlib import Path; from test_submission_startup import write_cases; import sys; write_cases(Path(sys.argv[1]))' "$evidence"
+for file in compression_bot.py relative.zip scoring_bot.py; do
+  git show b72b930:experiments/check_submission.py |
+    PATH="$(dirname "$target"):$PATH" "$host" -B - "$evidence/$file"
+  printf 'before exit=%s\n' "$?"
+done
+for artifact in "$evidence"/compression_bot.py "$evidence"/relative.zip "$evidence"/scoring_bot.py \
+    "$evidence"/absolute.zip "$evidence"/numpy_bot.py vendor/all-in-kit/examples/starter_bot.py; do
+  "$host" -B -m experiments.check_submission "$artifact" --python "$target" --startup
+  printf 'after exit=%s\n' "$?"
+done
+"$host" -B -m experiments.check_submission vendor/all-in-kit/examples/starter_bot.py \
+  --python "$evidence/missing-python" --startup
+printf 'missing target exit=%s\n' "$?"
+PATH="$(dirname "$target"):$PATH" ALLIN_PREFLIGHT_PYTHON311="$target" \
+  .venv/bin/python -B -m unittest discover -s tests -v
+```
 
 ## Measured direct timing
 
