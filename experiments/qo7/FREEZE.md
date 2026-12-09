@@ -1,6 +1,6 @@
 # Q-O7 frozen design, 9 December 2026
 
-Hold'em kit 5b2b58fe4558e87c3bc6c4835041a9321900a8db. Hand 200 at 200/400. Seats 0,1,2 are BB (hero), SB (opponent), button, starting 4,000 each. Seats 3–5 eliminated. BTN folds before SB acts. Model that fold as card-independent in every model. Its unseen cards are marginalised. All unseen cards share one physical deck. Three equal stacks were chosen to isolate price and range effects.
+Hold'em kit 5b2b58fe4558e87c3bc6c4835041a9321900a8db. Hand 200 at 200/400. Seats 0,1,2 are BB (hero), button, SB (opponent), starting 4,000 each. Seats 3–5 eliminated. BTN folds before SB acts. Model that fold as card-independent in every model. Its unseen cards are marginalised. All unseen cards share one physical deck. Three equal stacks were chosen to isolate price and range effects.
 
 P: hero As Ad. SB open-shoves to 4,000, hero closes for 3,600. Candidate change from starter to opposite legal action. Condition holding distribution on the observed shove. Frozen equally weighted legal combos within each list: KK+ (nit), QQ+ and AK (premium), 77+ ATs+ AJo+ KQs (broader short-stack shove), any two (card-independent stress). Compare the actual held-out policy as an extra separate range.
 
