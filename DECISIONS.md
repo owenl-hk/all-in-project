@@ -2,6 +2,10 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-09 — Phase-one research
+
+Owen authorised the mathematical investigation and an experimental plan. The pre-twist research uses the pinned kit's average points per table as its primary endpoint. The organiser delegates scoring to the participant rules, and the executable scorer implements place awards and a hand-cap settlement. Reopen the endpoint and affected experiments when the twist arrives. Candidate selection and implementation are pending experimental evidence and team review.
+
 ## 2026-12-09 — Pin the pre-twist engineering baseline
 
 **Decision:** Use the pinned official kit and unmodified starter as the known-working local reference. Use mean finishing-place points for local comparisons, without assuming the final event uses the same ranking.
