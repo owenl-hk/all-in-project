@@ -1,0 +1,34 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and tooling
+.venv/
+venv/
+.env/
+uv.lock.tmp
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*_rsa
+secrets.json
+credentials.json
+
+# Local experiment artifacts not meant for review
+*.log
+tmp/

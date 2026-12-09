@@ -1,0 +1,27 @@
+# Shared decisions
+
+Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
+
+## 2026-12-09 — Repository setup only
+
+**Decision:** The repository starts as a coordination scaffold only. No poker strategy, bot architecture or implementation is included.
+
+**Why:** Owen explicitly limited the initial task to repository setup.
+
+**Reopen when:** Owen instructs the team to begin research, architecture or implementation.
+
+## 2026-12-09 — Official kit tracked as a submodule
+
+**Decision:** The official starter kit is pinned as an unmodified git submodule at `vendor/all-in-kit` rather than copied into this repository.
+
+**Why:** This keeps upstream files separate and makes upstream updates explicit, reviewable pin moves.
+
+**Reopen when:** The upstream repository changes its distribution method or the competition organisers instruct teams to use a different update process.
+
+## 2026-12-09 — Branch-based multi-agent collaboration
+
+**Decision:** ChatGPT, Claude and Devin contribute through separate branches and pull requests, with primary file ownership defined in `AGENTS.md`.
+
+**Why:** This preserves a private shared workspace while avoiding conflicting concurrent edits.
+
+**Reopen when:** Owen chooses a different access or review process.
