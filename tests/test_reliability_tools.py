@@ -1,9 +1,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from experiments.check_submission import MAX_ZIP_BYTES, check_submission
+from experiments.check_submission import MAX_ZIP_BYTES, check_submission, find_python311
 from experiments.decision_timing import summarize
 
 
@@ -37,6 +38,20 @@ class SubmissionTests(unittest.TestCase):
         path = self.root / "entry.py"
         path.write_text("type Chips = int\n", encoding="utf-8")
         self.assertIn("incompatible Python source", check_submission(path)[0])
+
+    def test_python_311_rejects_f_string_reusing_quotes(self):
+        if find_python311() is None:
+            self.skipTest("python3.11 is not available")
+        path = self.root / "entry.py"
+        path.write_text('label = f"{ "chips" }"\n', encoding="utf-8")
+        self.assertIn("incompatible Python source", check_submission(path)[0])
+
+    def test_warns_when_authoritative_syntax_check_is_unavailable(self):
+        path = self.root / "entry.py"
+        path.write_text("import math\n", encoding="utf-8")
+        with patch("experiments.check_submission.find_python311", return_value=None):
+            with self.assertWarnsRegex(UserWarning, "does not verify Python 3.11 compatibility"):
+                self.assertEqual(check_submission(path), [])
 
     def test_zip_checks_bundled_sources(self):
         files = {"bot.py": "import helper", "helper.py": "from allin.bot import Action",

@@ -3,7 +3,10 @@
 import argparse
 import ast
 from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
 import sys
+import warnings
 from zipfile import BadZipFile, ZipFile
 
 MIN_PYTHON = (3, 11)
@@ -11,11 +14,41 @@ MAX_ZIP_BYTES = 4_000_000
 ALLOWED_IMPORTS = sys.stdlib_module_names | {"allin", "numpy"}
 
 
-def check_source(name, source, bundled):
+def find_python311():
+    if sys.version_info[:2] == MIN_PYTHON:
+        return sys.executable
+    executable = shutil.which("python3.11")
+    if executable:
+        try:
+            result = subprocess.run(
+                [executable, "-I", "-S", "-c", "import sys; print(sys.version_info[:2])"],
+                capture_output=True,
+                check=False,
+            )
+        except OSError:
+            return None
+        if result.returncode == 0 and result.stdout.strip() == b"(3, 11)":
+            return executable
+    return None
+
+
+def check_source(name, source, bundled, python311):
     issues = []
+    if python311 is not None:
+        result = subprocess.run(
+            [python311, "-I", "-S", "-c",
+             'import sys; compile(sys.stdin.buffer.read(), sys.argv[1], "exec")', name],
+            input=source,
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode:
+            detail = result.stderr.decode(errors="replace").strip().splitlines()
+            return [f"{name}: incompatible Python source: {detail[-1] if detail else result.returncode}"]
     try:
         tree = ast.parse(source, filename=name, feature_version=MIN_PYTHON)
-        compile(tree, name, "exec")
+        if python311 is None:
+            compile(tree, name, "exec")
     except (SyntaxError, ValueError, LookupError) as error:
         return [f"{name}: incompatible Python source: {error}"]
     allowed = ALLOWED_IMPORTS | bundled
@@ -35,9 +68,16 @@ def check_source(name, source, bundled):
 def check_submission(path):
     if sys.version_info < MIN_PYTHON:
         return ["run this check with Python 3.11 or later"]
+    python311 = find_python311()
+    if python311 is None:
+        warnings.warn(
+            "python3.11 is unavailable; the syntax check is best-effort and does not verify "
+            "Python 3.11 compatibility.",
+            stacklevel=2,
+        )
     try:
         if path.suffix == ".py":
-            return check_source(path.name, path.read_bytes(), set())
+            return check_source(path.name, path.read_bytes(), set(), python311)
         if path.suffix != ".zip":
             return ["expected a .py or .zip submission"]
         if path.stat().st_size > MAX_ZIP_BYTES:
@@ -59,7 +99,7 @@ def check_submission(path):
             return [
                 issue
                 for name in sources
-                for issue in check_source(name, archive.read(name), bundled)
+                for issue in check_source(name, archive.read(name), bundled, python311)
             ]
     except (OSError, BadZipFile, RuntimeError, NotImplementedError) as error:
         return [f"could not read submission: {error}"]
