@@ -1,0 +1,4 @@
+Run: complete (seeded-replay)
+baseline: 6 mean points; 6 decisions; 0 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 0 deaths
+candidate: 25 mean points; 140 decisions; 140 errors, 0 invalid actions, 0 adjustments, 0 timeouts, 0 deaths
+Comparison suitability: COMPROMISED (candidate error=140); scores include fallback actions
