@@ -194,3 +194,80 @@ requests under its wall-clock rules; the report does not identify which
 request or what caused it to go unanswered. Neither official run is
 clean strength evidence, and neither proves timing readiness. Treat the
 candidate as reviewable, not promoted.
+
+## Investigation: seed 20261212, table 6, hand 89
+
+**Cause unresolved.** The original challenger `stuck` death did not
+recur in the [fixed budget](evidence/stuck-investigation/protocol.md):
+three candidate runs interleaved with three serial starter controls.
+Each ran seed 20261212 from table 1 through table 6, with no concurrent
+benchmark or project workload. The recorded one-minute load at the
+start of the attempts ranged from 0.00 to 0.154.
+
+The raw [attempts, tables, traces, and environment](evidence/stuck-investigation/run/)
+retain every run. All six completed the same target table seed
+`11264824444235247995` with the compared bot in seat 3. Errors,
+invalid and adjusted actions, and deaths were zero in every run.
+
+| Pair | Instrumentation | Arm | Decisions | Timeouts | p50/p95/p99/max kit wall (µs) | Meets proposed local gate |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 1 | None | Challenger | 1091 | 24 | 194/274/1071/3990 | No |
+| 1 | None | Starter | 1010 | 1 | 190/261/325/1077 | No |
+| 2 | IPC + process clock | Challenger | 1181 | 7 | 207/273/555/2307 | No |
+| 2 | IPC + process clock | Starter | 1010 | 5 | 212/288/666/3145 | No |
+| 3 | IPC + process clock | Challenger | 1143 | 3 | 216/277/387/4475 | No |
+| 3 | IPC + process clock | Starter | 1010 | 1 | 207/276/463/14603 | No |
+
+Both traced challenger runs reached a preflop request on hand 89 of
+table 6 and returned a fold with no kit problem. From pre-write to
+parsed reply the wall/child-process CPU intervals were about
+152/95 µs in pair 2 and 177/114 µs in pair 3. This is the same
+hand number and seat, not proof of an identical decision state:
+timeouts can change the action history and the old log lacks the state.
+All traced requests had parsed replies. The 24 traced table subprocesses
+were sleeping and had no return code before normal kit cleanup, which
+killed and reaped them (return code −9); no trace hit the stuck predicate.
+
+| Pair / arm | Send-to-parse wall p50/p95/p99 (µs) | Child process CPU p50/p95/p99 (µs) |
+| --- | ---: | ---: |
+| 2 / Challenger | 172/225/485 | 106/145/214 |
+| 2 / Starter | 177/240/531 | 110/153/205 |
+| 3 / Challenger | 180/230/324 | 111/151/197 |
+| 3 / Starter | 173/231/361 | 107/147/204 |
+
+The runner enforces the local limit with wall time. The traces separately
+read cumulative Linux child CPU at the request and reply probes; these
+intervals include harness work, do not isolate `act()`, and do not change
+the runner clock. For example, one pair-3 challenger request took
+5,390 µs wall but added 394 µs child CPU; a pair-3 starter request took
+15,092 µs wall and added 248 µs child CPU. Elapsed IPC time is not a
+server CPU measurement.
+
+In the original table, all nine challenger timeouts came before hand
+89. The death has a recorded 3,871 µs decision wall time, which
+identifies the runner's post-exchange stuck check: it resets the timing
+to zero before its initial stuck check and only fills it after the
+exchange on this path. The local predicate fires for ten pending requests
+or an oldest pending request at least 250 ms old. The original table
+logged neither pending request IDs nor their age, so it cannot distinguish
+those branches or explain why replies were outstanding. No successful
+repeat resolves that missing evidence, and no local result establishes
+server readiness.
+
+No production file changed. The repeat matched the archived official
+manifest's bot bundles, benchmark and kit hashes, CPython 3.11.16,
+platform, event structure and limits. The official runner consumes bot
+files, not ZIPs. The preserved [preflight ZIP](evidence/stuck-investigation/72d70a1-preflight.zip)
+has SHA-256 `b57c75cd848d9f27499e58db466c641d910ecda4e1f664ddb81339b009dc39bd`
+and consists of root-level `bot.py` (8,071 bytes) and `event.toml`
+(184 bytes), both byte-identical to the executed candidate bundle.
+The environment record also gives member hashes, the interpreter
+binary hash, and dependency versions.
+
+The command used for the fixed budget (choose a new output path if
+reproducing the investigation):
+
+```sh
+.venv/bin/python -B -m challenger.validation.stuck_investigation \
+  challenger/evidence/stuck-investigation/run
+```
