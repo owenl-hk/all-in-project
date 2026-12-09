@@ -1,6 +1,7 @@
 """Measure warmed, in-process bot decisions on the pinned kit's fixed states."""
 
 import argparse
+from contextlib import redirect_stdout
 import gc
 import json
 import math
@@ -9,6 +10,7 @@ from pathlib import Path
 import platform
 import random
 import statistics
+import sys
 from time import get_clock_info, perf_counter_ns
 
 from allin.harness import warm_up_states
@@ -80,7 +82,9 @@ def main():
     args = parser.parse_args()
     if args.iterations < 1:
         parser.error("--iterations must be at least 1")
-    print(json.dumps(measure(args.bot, args.iterations, args.seed), indent=2))
+    with redirect_stdout(sys.stderr):
+        report = measure(args.bot, args.iterations, args.seed)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

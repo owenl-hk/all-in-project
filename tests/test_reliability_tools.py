@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -80,3 +83,33 @@ class DecisionTimingTests(unittest.TestCase):
             "max_us": 2000.0,
             "over_1ms": 1,
         })
+
+    def test_cli_sends_bot_prints_to_stderr_and_keeps_stdout_json(self):
+        source = """\
+from allin.bot import Action, Bot
+
+print("loading bot")
+
+class LoggingBot(Bot):
+    def __init__(self):
+        print("constructing bot")
+
+    def act(self, state):
+        print("making decision")
+        return Action.call()
+"""
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "logging_bot.py"
+            path.write_text(source, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", "experiments.decision_timing",
+                 str(path), "--iterations", "2"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["overall"]["count"], 6)
+        self.assertEqual(result.stderr.splitlines().count("loading bot"), 1)
+        self.assertEqual(result.stderr.splitlines().count("constructing bot"), 2)
+        self.assertEqual(result.stderr.splitlines().count("making decision"), 9)

@@ -34,7 +34,7 @@ uv run --no-sync allin play vendor/all-in-kit/examples/starter_bot.py --tables 1
 
 ## Measured direct timing
 
-One run on Linux `6.8.0-1060-aws` x86_64 (glibc 2.35), Intel Xeon Processor, 4 logical CPUs, CPython 3.12.16, kit 2026.12.4. The script measures elapsed wall time around each direct `act` call with `perf_counter_ns` (`CLOCK_MONOTONIC`). It warms a spare instance, then cycles the same three kit states on a fresh instance, 10,000 times with Python random seed 1. p50 is the median; p95 is nearest rank.
+One run on Linux `6.8.0-1060-aws` x86_64 (glibc 2.35), Intel Xeon Processor, 4 logical CPUs, CPython 3.12.16, kit 2026.12.4. The script measures elapsed wall time around each direct `act` call with `perf_counter_ns` (`CLOCK_MONOTONIC`). It warms a spare instance, then cycles the same three kit states on a fresh instance, 10,000 times with Python random seed 1. p50 is the median; p95 is nearest rank. The timing CLI sends Python prints from the bot to stderr so stdout contains only the JSON report.
 
 | State | Samples | p50 (µs) | p95 (µs) | Max (µs) | Above 1 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
