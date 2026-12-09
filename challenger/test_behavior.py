@@ -126,3 +126,29 @@ class RiverStraightTests(unittest.TestCase):
         ):
             with self.subTest(board=board):
                 self.assert_river_action(board, hero, opponent, Action.fold(), (0, 4000))
+
+
+class PostedBlindTests(unittest.TestCase):
+    def test_effective_depth_counts_big_blind_and_limp_once_each(self):
+        for limper, hero, target in ((3600, 3600, 800), (3600, 3200, 3200), (3200, 3600, 3200)):
+            with self.subTest(limper=limper, hero=hero):
+                seen = []
+
+                def big_blind(state):
+                    if state.street == "preflop" and not seen:
+                        seen.append(state)
+                        return bot.ChallengerBot().act(state)
+                    return Action.call()
+
+                hand = scripted_hand(
+                    (limper, 7600 - limper - hero, hero, 400),
+                    ("Jc Td", "5c 3c", "As Kh", "8d 7d"), "2c 9h Qd 4s 6h",
+                    (lambda _: Action.call(), lambda _: Action.fold(),
+                     big_blind, lambda _: Action.fold()),
+                )
+                self.assertEqual(hand.problems, ())
+                state, = seen
+                self.assertEqual((state.bets[0], state.bets[2], state.stacks[0], state.stacks[2]),
+                                 (400, 400, limper - 400, hero - 400))
+                self.assertEqual(next(move.action for move in hand.moves if move.seat == 2),
+                                 Action.raise_to(target))

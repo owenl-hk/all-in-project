@@ -121,7 +121,7 @@ def _starter(state):
 
 def _preflop(state, opponents, stack, price):
     bb = state.big_blind
-    effective = min(stack, max(state.stacks[i] + state.bets[i] for i in opponents))
+    effective = min(stack + state.bets[state.seat], max(state.stacks[i] + state.bets[i] for i in opponents))
     seat_count = len(state.in_hand)
     position = (state.seat - state.button) % seat_count
     late = position == 0 or not any(
@@ -137,7 +137,7 @@ def _preflop(state, opponents, stack, price):
     if not raised:
         if score >= open_threshold:
             if effective <= 8 * bb and score >= open_threshold + 1:
-                return _raise_to(state, state.bets[state.seat] + effective)
+                return _raise_to(state, effective)
             return _raise_to(state, (2 if effective <= 12 * bb else 3) * bb)
         if score >= open_threshold - 2 and price <= 0.19:
             return _passive(state)
