@@ -91,3 +91,38 @@ class CoveredCallTests(unittest.TestCase):
         unsupported = replace(state, pot=1200, stacks=(200, 2600))
         self.assertIsNone(bot._covered_call_pot(unsupported, [1]))
         self.assertEqual(bot.ChallengerBot().act(unsupported), Action.fold())
+
+
+class RiverStraightTests(unittest.TestCase):
+    def assert_river_action(self, board, hero_hole, opponent_hole, action, showdown_stacks):
+        seen = []
+
+        def hero(state):
+            if state.street == "river":
+                seen.append(state)
+            return Action.call()
+
+        hand = scripted_hand(
+            (2000, 2000), (hero_hole, opponent_hole), board,
+            (hero, lambda s: Action.raise_to(1600) if s.street == "river" else Action.call()),
+        )
+        self.assertEqual(hand.problems, ())
+        self.assertEqual(hand.final_stacks, showdown_stacks)
+        state, = seen
+        self.assertEqual((state.hole_cards, state.board, state.to_call),
+                         (tuple(hero_hole.split()), tuple(board.split()), 1600))
+        self.assertEqual(bot.ChallengerBot().act(state), action)
+
+    def test_ace_improves_king_high_board_to_unbeatable_straight(self):
+        self.assert_river_action("9c Th Js Qd Kc", "As 2d", "Ts 7d", Action.call(), (4000, 0))
+
+    def test_board_only_tie_is_not_confused_with_an_improvement(self):
+        self.assert_river_action("9c Th Js Qd Kc", "8s 2d", "7s 3d", Action.fold(), (2000, 2000))
+
+    def test_improved_straight_that_can_lose_to_higher_straight_or_flush(self):
+        for board, hero, opponent in (
+            ("8c 9h Ts Jd Qc", "Ks 2d", "As Kh"),
+            ("9c Tc Jc Qd Kh", "As 2d", "3c 7c"),
+        ):
+            with self.subTest(board=board):
+                self.assert_river_action(board, hero, opponent, Action.fold(), (0, 4000))

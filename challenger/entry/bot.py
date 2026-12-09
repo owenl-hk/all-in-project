@@ -179,8 +179,32 @@ def _postflop_strength(state):
     return 0
 
 
+def _unbeatable_straight_over_board(state):
+    board = state.board
+    if any(sum(card[1] == suit for card in board) >= 3 for suit in "cdhs"):
+        return False
+    board_ranks = 0
+    for card in board:
+        board_ranks |= _CARD_BITS[card][1]
+    if board_ranks.bit_count() != 5 or not _has_straight(board_ranks):
+        return False
+    hero_ranks = board_ranks
+    for card in state.hole_cards:
+        hero_ranks |= _CARD_BITS[card][1]
+    board_ranks |= board_ranks >> 13
+    hero_ranks |= hero_ranks >> 13
+    for low in range(9, -1, -1):
+        run = 0b11111 << low
+        # Two opponent hole cards can complete any run with three board ranks.
+        if (board_ranks & run).bit_count() >= 3:
+            return hero_ranks & run == run and board_ranks & run != run
+    return False
+
+
 def _postflop(state, opponents, stack, price, metric):
     strength = _postflop_strength(state)
+    if strength == 0 and state.to_call and state.street == "river" and _unbeatable_straight_over_board(state):
+        return Action.call()
     if strength == 4 or (strength == 3 and not state.to_call):
         size = state.pot * (2 if strength == 4 else 1) // 3
         if not state.to_call or price <= 0.28:
