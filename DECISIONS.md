@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-09 — Pin the pre-twist engineering baseline
+
+**Decision:** Use the pinned official kit and unmodified starter as the known-working local reference. Use mean finishing-place points for local comparisons, without assuming the final event uses the same ranking.
+
+**Why:** [The engineering audit](ENGINEERING_REPORT.md) reproduced the official run and identified a conflict between the simulator's points and the organiser homepage's chip-count wording.
+
+**Reopen when:** The organiser confirms final scoring, the event-day twist changes any rule, or the kit pin changes.
+
 ## 2026-12-09 — Repository setup only
 
 **Decision:** The repository starts as a coordination scaffold only. No poker strategy, bot architecture or implementation is included.
