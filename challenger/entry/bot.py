@@ -121,7 +121,7 @@ def _starter(state):
 
 def _preflop(state, opponents, stack, price):
     bb = state.big_blind
-    effective = min(stack, max(state.stacks[i] + state.bets[i] for i in opponents))
+    effective = min(stack + state.bets[state.seat], max(state.stacks[i] + state.bets[i] for i in opponents))
     seat_count = len(state.in_hand)
     position = (state.seat - state.button) % seat_count
     late = position == 0 or not any(
@@ -137,7 +137,7 @@ def _preflop(state, opponents, stack, price):
     if not raised:
         if score >= open_threshold:
             if effective <= 8 * bb and score >= open_threshold + 1:
-                return _raise_to(state, state.bets[state.seat] + effective)
+                return _raise_to(state, effective)
             return _raise_to(state, (2 if effective <= 12 * bb else 3) * bb)
         if score >= open_threshold - 2 and price <= 0.19:
             return _passive(state)
@@ -179,8 +179,32 @@ def _postflop_strength(state):
     return 0
 
 
+def _unbeatable_straight_over_board(state):
+    board = state.board
+    if any(sum(card[1] == suit for card in board) >= 3 for suit in "cdhs"):
+        return False
+    board_ranks = 0
+    for card in board:
+        board_ranks |= _CARD_BITS[card][1]
+    if board_ranks.bit_count() != 5 or not _has_straight(board_ranks):
+        return False
+    hero_ranks = board_ranks
+    for card in state.hole_cards:
+        hero_ranks |= _CARD_BITS[card][1]
+    board_ranks |= board_ranks >> 13
+    hero_ranks |= hero_ranks >> 13
+    for low in range(9, -1, -1):
+        run = 0b11111 << low
+        # Two opponent hole cards can complete any run with three board ranks.
+        if (board_ranks & run).bit_count() >= 3:
+            return hero_ranks & run == run and board_ranks & run != run
+    return False
+
+
 def _postflop(state, opponents, stack, price, metric):
     strength = _postflop_strength(state)
+    if strength == 0 and state.to_call and state.street == "river" and _unbeatable_straight_over_board(state):
+        return Action.call()
     if strength == 4 or (strength == 3 and not state.to_call):
         size = state.pot * (2 if strength == 4 else 1) // 3
         if not state.to_call or price <= 0.28:
@@ -194,6 +218,17 @@ def _postflop(state, opponents, stack, price, metric):
         if price <= limit:
             return Action.call()
     return _give_up(state)
+
+
+def _covered_call_pot(state, opponents):
+    street_cap = state.bets[state.seat] + state.to_call
+    collected = state.pot - sum(state.bets)
+    if collected < 0 or not opponents or max(state.bets[i] for i in opponents) < street_cap:
+        return None
+    # In the pinned no-ante game a player with chips left has matched every
+    # completed street, so no collected layer excludes them. Keep folded
+    # contributions up to the cap, but leave newly formed side pots out.
+    return collected + sum(min(bet, street_cap) for bet in state.bets) + state.to_call
 
 
 class ChallengerBot(Bot):
@@ -216,7 +251,13 @@ class ChallengerBot(Bot):
             raise ValueError("unsupported game state")
         opponents = [i for i, active in enumerate(state.in_hand) if active and i != state.seat]
         stack = state.stacks[state.seat]
-        price = state.to_call / (state.pot + state.to_call)
+        if state.to_call and state.to_call == stack:
+            contestable = _covered_call_pot(state, opponents)
+            if contestable is None:
+                return _give_up(state)
+            price = state.to_call / contestable
+        else:
+            price = state.to_call / (state.pot + state.to_call)
         if state.street == "preflop":
             return _preflop(state, opponents, stack, price)
         return _postflop(state, opponents, stack, price, metric)

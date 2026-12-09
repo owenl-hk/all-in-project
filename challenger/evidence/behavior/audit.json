@@ -1,0 +1,390 @@
+{
+  "by_source": {
+    "baseline/20261217": {
+      "states": {
+        "preflop": 1238,
+        "flop": 214,
+        "turn": 68,
+        "river": 62
+      },
+      "disagreements": {
+        "preflop": 5,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "45602b5ebcf833fb48c5eb1a40e1f57cac34215f3a54f70ac2b2956fe2826de4",
+        "c23f51ffc42a961438ec4c937623d0507ae26eae6355e4b8bd3c8fb61f5cf0f4",
+        "8cdfd092e521e63fe26a8ec338f1eeede207111728e02c018e598601e3325e58",
+        "b801c9b973f757406f1e663a9d4f8a08135b2b5473ec2c696a3a2b8cb844dd8d",
+        "dd58fd8b48390b7008a3d2f43e531385ecb6c951fef5002a035b22ca6111310e",
+        "ef178c66b37b1f24ebf5f2a778c74927945b59cd99090a1a8b088c421d8ba92e",
+        "98c54d21b3aa5a39645ce21532709ffe6786d4391bdb92260ad14feb4353f03b",
+        "f4eecaacea69f074407865f4291b142c4f72b025a9334cde1bb04dec935f86f4",
+        "41c957f5bc5adb8ca58005d7acb8887121482a8ef71caedb030b24c1cab3b4ec",
+        "48562e8d0c2d0e02e8648939b8941fd7de80acad862f8a5ad1a4b1255da6cc64",
+        "ecd80288aa60b4327113e19e8e6e39f84cd43d21c82952ed8d2553f99e30a7d3",
+        "d55407eec368eb5589ea3b6fec6dce2977902690eeeb8ab652966ccb14b8d335"
+      ]
+    },
+    "baseline/20261218": {
+      "states": {
+        "preflop": 1628,
+        "flop": 371,
+        "turn": 176,
+        "river": 171
+      },
+      "disagreements": {
+        "preflop": 5,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "3bcd5de9e85d77f7207b0a2598504f234f6ff6e3debe8fa7b62182d35aff4625",
+        "d3d30952b86aa06fe2ab757f09b3a4411fcd0f817f0244176a98ec665a9eac9e",
+        "376f7b683811d0dc02b86c863ab30d594afdfa0c6a97a5b10d70e26113e76692",
+        "1871bb59e11c60e32c23edeab4bc40d98825d7c756d1438ba858cc8bae5f95f1",
+        "8f6a3ed1c1622591f44a7acf025172b0911f71114b7da00ac27c0174fcc8b984",
+        "f844d5952a6cd52a6532f3b656d9db9e58018af4fea80e67933d7358475a3985",
+        "399d0662f499d73bc1d7f6418cedf6aaf7c665478ce716510de210d149c9cb5b",
+        "eb6f85f39aed75ddfb33d0a44706eeffb9ceb517c2f8b8590be7d3ecee66006d",
+        "15886ea292b378b02e8b0e828dd808d30e3e2c86633400d0bbb8bcb852bf91be",
+        "12d023b09af017662094e3a703ade6080042c015c61910ee5ae64b196f1877b6",
+        "9a9d2358e749409d2de56dc40a6cdf1731d4b1bedf6df25d22de6321fc6107df",
+        "e774db2f9efb99c9c7822796aa6ac32edfa51a88f47e0be365bdfa698ff4037d"
+      ]
+    },
+    "baseline/20261219": {
+      "states": {
+        "preflop": 1573,
+        "flop": 287,
+        "turn": 78,
+        "river": 56
+      },
+      "disagreements": {
+        "preflop": 12,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "5458b03c6658dd1d1d8add4f237b75d7d1468fe8dd614b18e8456e8afade21c6",
+        "f385252c6e3fb7299cce946fc711add45329a51a1bd395dd6b448107b1dbcffc",
+        "c9475f11cfd9373a10c5315ab5ac1d2a0273b8929d57327a3bdd952cfdad24a4",
+        "0b5cdac23107cbd73c9307ad5988e360fa65eceabdef4d9a96ae4ac95fb58078",
+        "bba700224874d03c054bdbee33edff9b362296b9efe01fbfddb6700e9038f908",
+        "3dd803abcf8fa8f8e8801b158844cde60f33cb30f3e008b7618cb570f53867c4",
+        "01031b68d0a905573f24a8ad781dd806bd98fcf87f9233d5375533333de249ec",
+        "df2b007031ca2d36c4778614d8d4dfe14c4bf3b90afeeb038f3cae905e2b14a1",
+        "174426f470d1f5df85cf1b612a6e87473a5c479d7e5c091d75666a2baf000bb8",
+        "8b0d2f41f48462acc7b52498cdfc8a3ec6c52e28df3ff1bfba331df07f5b5ab6",
+        "c4954b527b4c5603d81e014a81688a358eb858462600d735c1e9a44c7cb77b3b",
+        "99db8af0f735b4b07b8d90d789857dd591f61d8e88311d123531a1a01278b9c1"
+      ]
+    },
+    "baseline/20261220": {
+      "states": {
+        "preflop": 1583,
+        "flop": 348,
+        "turn": 180,
+        "river": 155
+      },
+      "disagreements": {
+        "preflop": 7,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "93c60e3b08c0729973fb619f9790b35f39b7f79f0679dbbfdaae097f35410c49",
+        "27d9ba8fe8dcd3f91458d2df07444d5fdd2515bd919e3879f6be9a6f34cfb30b",
+        "daecde0dff872e915c425c3fc7136c2b0fb11652c125787742dc405fa9cfabd9",
+        "50317768992e9b93ce1e106d5ad00b03e3ac22de54728e8b61ca8cf5dbe56e3e",
+        "f32efdd7c7f10286949607acee180135a32a9be89cee94e542a4786581ed92e3",
+        "c981b09f46c4736e7612fc3e9f4532909d767e6e491c69436c4bcea21b42aa81",
+        "9d9e38c5f96068b92018c7ea7e3b000fa6c6ead4c75c7550c33be7a1822f76d8",
+        "567017f5f2f980247dcc94587ce8c22268880bdfced7c561d054d89480f40e07",
+        "079939c6956db5a1932ceda07f28425b402bb95e61f004b4efca2b2e90df6eee",
+        "dce973d2ceda6e5c32c01630c3990dd6d952910efc6b5c943cf807f11c762843",
+        "36134fe4d9b850bccdddc01502d57d648a7709a9564a666389c17366449b4b6d",
+        "fc2b7305499ce2591be1e681dc629e1594c91663f435de5e8277121b30764fea"
+      ]
+    },
+    "candidate/20261217": {
+      "states": {
+        "preflop": 1238,
+        "flop": 214,
+        "turn": 68,
+        "river": 62
+      },
+      "disagreements": {
+        "preflop": 5,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "59a0643db68a6b3644eef2fa6052269ee73a09b0122871f493bf7fd5b9a42fa5",
+        "cfed85da0f17a370ee1e7fa78d2fd3286b79814e4273abda6ce4574c0f73e266",
+        "8cdfd092e521e63fe26a8ec338f1eeede207111728e02c018e598601e3325e58",
+        "b801c9b973f757406f1e663a9d4f8a08135b2b5473ec2c696a3a2b8cb844dd8d",
+        "6927dfacf32f10447a069fca84df7a3b0fb1e3d3a8f68f6dfd0627e8048f4d29",
+        "ef178c66b37b1f24ebf5f2a778c74927945b59cd99090a1a8b088c421d8ba92e",
+        "98c54d21b3aa5a39645ce21532709ffe6786d4391bdb92260ad14feb4353f03b",
+        "f4eecaacea69f074407865f4291b142c4f72b025a9334cde1bb04dec935f86f4",
+        "de7182fc763b5e67020344175f588198fb0689b4a692c8e6b6767e1819c06f65",
+        "70e751adda6c324cb077d4978a5909d943e958faf53836015fe465f0e5cf9312",
+        "ecd80288aa60b4327113e19e8e6e39f84cd43d21c82952ed8d2553f99e30a7d3",
+        "d55407eec368eb5589ea3b6fec6dce2977902690eeeb8ab652966ccb14b8d335"
+      ]
+    },
+    "candidate/20261218": {
+      "states": {
+        "preflop": 1628,
+        "flop": 371,
+        "turn": 176,
+        "river": 171
+      },
+      "disagreements": {
+        "preflop": 5,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "3bcd5de9e85d77f7207b0a2598504f234f6ff6e3debe8fa7b62182d35aff4625",
+        "d3d30952b86aa06fe2ab757f09b3a4411fcd0f817f0244176a98ec665a9eac9e",
+        "376f7b683811d0dc02b86c863ab30d594afdfa0c6a97a5b10d70e26113e76692",
+        "dc1b2181f45d94db6d1475c4474733b821b0c3426a8436c33d9c03f4b75d1728",
+        "8f6a3ed1c1622591f44a7acf025172b0911f71114b7da00ac27c0174fcc8b984",
+        "f844d5952a6cd52a6532f3b656d9db9e58018af4fea80e67933d7358475a3985",
+        "34822631bf38ebe7945a155bc34ad35f35de2d83be04d9440ec3abc14b6c396c",
+        "6cdeb87a558b8997b2493932a256a638b321bf7d09545e205883cfa827edb1a5",
+        "42a4a904fb87544d081c73bc9e90184f9356eb2e68fab5a533f8ebfddbb07c98",
+        "12d023b09af017662094e3a703ade6080042c015c61910ee5ae64b196f1877b6",
+        "9a9d2358e749409d2de56dc40a6cdf1731d4b1bedf6df25d22de6321fc6107df",
+        "e774db2f9efb99c9c7822796aa6ac32edfa51a88f47e0be365bdfa698ff4037d"
+      ]
+    },
+    "candidate/20261219": {
+      "states": {
+        "preflop": 1573,
+        "flop": 287,
+        "turn": 78,
+        "river": 56
+      },
+      "disagreements": {
+        "preflop": 12,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "5458b03c6658dd1d1d8add4f237b75d7d1468fe8dd614b18e8456e8afade21c6",
+        "37001582cdf708517e52d03df3eff27ab96599fc0bea419620c1b8775655b30f",
+        "c9475f11cfd9373a10c5315ab5ac1d2a0273b8929d57327a3bdd952cfdad24a4",
+        "095c45813076322215b165b90fe86cbc4ddd48ad4fb7a73592cfaf2e5ae0ed13",
+        "bba700224874d03c054bdbee33edff9b362296b9efe01fbfddb6700e9038f908",
+        "6ff3ebb1704e5946906721ded1b4047ec4b3fe0d04fa8454444952c687248da9",
+        "01031b68d0a905573f24a8ad781dd806bd98fcf87f9233d5375533333de249ec",
+        "8cdb46e67b14627686a5b674b9da01cacab455acdf005e63dedc6bf42a8c8729",
+        "174426f470d1f5df85cf1b612a6e87473a5c479d7e5c091d75666a2baf000bb8",
+        "71605fa19c47e78943d545c6c6102214c72b0543099092341812e16b6facbc56",
+        "60f20011cdb18047551c70dd38f4e1c4bf89ec6bcac3134b45c48f016617fbb0",
+        "99db8af0f735b4b07b8d90d789857dd591f61d8e88311d123531a1a01278b9c1"
+      ]
+    },
+    "candidate/20261220": {
+      "states": {
+        "preflop": 1614,
+        "flop": 352,
+        "turn": 181,
+        "river": 156
+      },
+      "disagreements": {
+        "preflop": 7,
+        "flop": 0,
+        "turn": 0,
+        "river": 0
+      },
+      "verified_table_fingerprints": [
+        "93c60e3b08c0729973fb619f9790b35f39b7f79f0679dbbfdaae097f35410c49",
+        "27d9ba8fe8dcd3f91458d2df07444d5fdd2515bd919e3879f6be9a6f34cfb30b",
+        "daecde0dff872e915c425c3fc7136c2b0fb11652c125787742dc405fa9cfabd9",
+        "8de1e28074ff6645caeb32db7e6dde6006461ae041fb770844968c442182866f",
+        "f32efdd7c7f10286949607acee180135a32a9be89cee94e542a4786581ed92e3",
+        "c981b09f46c4736e7612fc3e9f4532909d767e6e491c69436c4bcea21b42aa81",
+        "9d9e38c5f96068b92018c7ea7e3b000fa6c6ead4c75c7550c33be7a1822f76d8",
+        "19137ec7e1c5cdf6aadf36b36f862e145ad6046a2752f131cd489fafc5d468bc",
+        "7d7f6bcac45e0ca5d6fec4f6f345371cfd59e16d8898010974491e74c24b58c2",
+        "0b88b50fac5b1ab4ce5cf8ee75bb8fdc96c7947fe5f6d4e380b9ecf199ad8253",
+        "98300e4cb3d56617517131497d2217c0dc4bf2548ab701bc4aefd302de96392d",
+        "fc2b7305499ce2591be1e681dc629e1594c91663f435de5e8277121b30764fea"
+      ]
+    }
+  },
+  "internal_health": {
+    "baseline_on_baseline/20261217": {
+      "decisions": 1582,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_baseline/20261217": {
+      "decisions": 1582,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_baseline/20261218": {
+      "decisions": 2346,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_baseline/20261218": {
+      "decisions": 2346,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_baseline/20261219": {
+      "decisions": 1994,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_baseline/20261219": {
+      "decisions": 1994,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_baseline/20261220": {
+      "decisions": 2266,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_baseline/20261220": {
+      "decisions": 2266,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_candidate/20261217": {
+      "decisions": 1582,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_candidate/20261217": {
+      "decisions": 1582,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_candidate/20261218": {
+      "decisions": 2346,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_candidate/20261218": {
+      "decisions": 2346,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_candidate/20261219": {
+      "decisions": 1994,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_candidate/20261219": {
+      "decisions": 1994,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "baseline_on_candidate/20261220": {
+      "decisions": 2303,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "candidate_on_candidate/20261220": {
+      "decisions": 2303,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    }
+  }
+}
