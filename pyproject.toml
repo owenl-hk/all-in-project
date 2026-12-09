@@ -1,0 +1,15 @@
+[project]
+name = "all-in-project"
+version = "0.1.0"
+description = "Team workspace for the All In Liverpool Poker AI Competition"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "allin",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+allin = { path = "vendor/all-in-kit", editable = true }

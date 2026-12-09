@@ -1,0 +1,4 @@
+[submodule "vendor/all-in-kit"]
+	path = vendor/all-in-kit
+	url = https://github.com/KernlDigital/all-in-kit.git
+	branch = main
