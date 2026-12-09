@@ -99,3 +99,8 @@ Source: <https://poker.kernldigital.com/rules> ("Official rules", last updated 4
   - The protocol has only `start` and `act` requests. A bot receives no end-of-table message, and each table's processes are killed when it ends (`harness.py:164–185`, `local.py:155`, `runner.py:376–387`).
   - The local runner keeps at most 65,536 bytes of a process's prints and stderr, and marks anything beyond as cut (`runner.py:66`, `runner.py:203–208`). The server's cap is unknown (ARCHITECTURE.md Q-O5).
   - Bot stderr is captured only when the launcher is created with `output="capture"`. `play_match`'s default launcher inherits it (`runner.py:286–291`, `local.py:144`).
+- Added 2026-12-09 for ARCHITECTURE.md §6.8 (last-decision telemetry) and §12 (E1):
+  - The harness sends a decision's reply only after `act` returns, so anything the bot flushes to stderr inside `act` is written before the engine sees the decision (`harness.py:185–194`).
+  - The local runner drains a process's stderr in a reader thread while it runs. Killing a process reaps it and joins that reader, which reads to end of file, and a dead process's output is kept. `play_match` reaps each table's processes when its `sandboxed` block ends, before calling `progress` (`runner.py:99–100,120,191–201,254–263,559,563–574`; `local.py:155–161`).
+  - The spare instance plays three warm-up states, all with `hand_number=1`, and the harness ignores anything they raise (`harness.py:95,143–149,169`).
+  - `hand_number` counts from 1 at each table, and a table stops after `Structure.max_hands` hands, 200 at the pin. `GameState` has no field for the cap (`bot.py:63`, `table.py:29,52`).

@@ -62,7 +62,8 @@ Why this shape, in one line each:
   - Each table starts a fresh process, so all opponent modelling is per table and built from small samples.
 - **Time is short.** About 48 hours remain until lock-in, plus a 105-minute twist window. The design must be simple and parameterised, and every milestone must be submittable.
 - **Evidence decides the build order.** The official starter is the fallback entry and the reference arm.
-  - The first strategy experiment, E1, compares chip and point utility for late all-in decisions, with everything else held identical.
+  - The first strategy experiment, E1, compares chip and point utility on one kind of decision only: an all-in call that closes the action on the capped final hand (hand 200 at the pin), where every outcome's points are exact. Everything else is held identical.
+  - Such decisions are rare, so E1's full-table result is expected to be too sparse to promote anything. A sparse result is classed as unresolved, and the starter stays.
   - Each later milestone starts only when its stated evidence is in ([§12](#12-implementation-milestones-and-twist-runbook)).
 
 **Top risks, highest first:**
@@ -364,15 +365,15 @@ Each decision lists the alternatives considered, the trade-offs, the choice made
 - **Scope.** It is computed over the survivors only, with payouts `POINTS[:survivors]`. Places for busted seats are fixed, and simultaneous busts are ordered by start-of-hand stack, as in `scoring.py:37–66`.
 - **Averaging.** An action's value is the probability-weighted average of U over that action's outcome vectors: fold, win, tie and loss, or one vector per joint multiway result. It is never U of the average stack vector, because U is not linear with three or more survivors ([§6.5](#65-evaluator-odds-outcomes-utility), `RESEARCH.md`).
 - **Where points apply is an experiment, not an assumption.**
-  - E1 ([§12](#12-implementation-milestones-and-twist-runbook)) compares point utility inside a pre-declared late window against chip utility, for all-in decisions only.
-  - Applying point utility to every all-in decision is a diagnostic on development pools, because terminal ICM applied early can misprice future blinds and skill (`RESEARCH.md`).
-  - Until E1 decides, chips are the default outside the late window.
+  - E1 ([§12](#12-implementation-milestones-and-twist-runbook)) compares point and chip utility only on all-in calls that close the action on the cap hand. The end-of-hand stacks there are final, so each outcome's point value is the official score.
+  - Before the cap, terminal ICM only approximates continuation value (`RESEARCH.md`). HQ's matched continuation study ([`results/LATE_CALL_STUDY.md`](results/LATE_CALL_STUDY.md), PR #7) found it picked the wrong action one hand before the cap, in a close spot where the shover held the button. Distance to the cap alone did not show when the approximation works. Point utility before the cap is therefore a separate hypothesis (E4), not part of E1.
+  - Chips are the default for every all-in decision outside E1's scope.
 - **Small pots** use chip EV, because U is locally linear there.
 - **Heads-up**, U reduces to chip EV exactly.
-- **Configuration** selects `utility ∈ {icm, chips}`, the late window and the payout vector. That covers the "most chips" reading and any scoring twist.
+- **Configuration** selects `utility ∈ {icm, chips}`, E1's cap-call utility and the payout vector. That covers the "most chips" reading and any scoring twist.
 - **Future Game Simulation** is kept as an **offline** tool for validating charts (Q1).
 
-**Reopen if** Q1 shows plain ICM misranks push/fold decisions in more than 5% of spots, or E1 resolves against the late window.
+**Reopen if** Q1 shows plain ICM misranks push/fold decisions in more than 5% of spots, E1 resolves against point utility at the cap, or a matched continuation study supports point utility before it (E4).
 
 ### AD-4. Hand evaluation
 
@@ -537,7 +538,7 @@ GameState ──► bot.TeamBot.act ── guard: try/except, circuit breakers, 
                  ├─ aip_adapter    View ← cards, positions, betting replay, invariant checks     │
                  │                   └─ Unsupported ────────────────────────────► aip_tier0 ─────┤
                  ├─ aip_opponents  observe(View): per-seat counts (instance state only)          │
-                 ├─ aip_engine     regime ∈ {deep, shallow, pushfold}, plus a terminal modifier  │
+                 ├─ aip_engine     regime ∈ {deep, shallow, pushfold}, plus a cap-hand modifier  │
                  │     baseline:   aip_preflop | aip_pushfold | aip_postflop  (tables only)      │
                  │     refine:     aip_equity (win, tie, lose) → aip_outcomes (stack vectors)    │
                  │                 → aip_icm (U per vector), opponent tweaks                     │
@@ -545,7 +546,7 @@ GameState ──► bot.TeamBot.act ── guard: try/except, circuit breakers, 
                  └─ aip_actions    Intent ──► legal integer Action (never INVALID / ADJUSTED) ◄──┘
 ```
 
-- **Terminal modifier.** It covers the last N hands before the cap, where the hand cap's exact ICM changes decisions (Q11). E1 tests it first ([§12](#12-implementation-milestones-and-twist-runbook)).
+- **Cap-hand modifier.** On the cap hand the end-of-hand stacks are final, so point utility is the official score, not an approximation. E1 applies it only to all-in calls that close the action ([§12](#12-implementation-milestones-and-twist-runbook)). Earlier hands are E4's question (Q11).
 - **Telemetry.** Every caught exception, fallback decision, disabled module, budget skip and approximation is counted in instance state and exported for benchmarks ([§6.8](#68-decision-telemetry)).
 
 ### 5.2 Modules
@@ -741,7 +742,7 @@ Every function takes and returns plain integers or arrays, never `GameState`. Ea
   | U-2 applies, but no joint source: `mc_joint` not admitted by the clock, the equity stage disabled by its breaker, or a contesting seat without a range | `no_joint` | Bounded valuation (below) |
   | More than 32 distinct vectors, the largest ICM batch measured (M6: 46 µs) | `too_many` | Bounded valuation |
 
-  - **Baseline action.** This is the engine's baseline stage ([§5.1](#51-decision-pipeline)). Until preflop charts are promoted (E4 in [§12](#12-implementation-milestones-and-twist-runbook)), it is Tier 0, the starter's rule.
+  - **Baseline action.** This is the engine's baseline stage ([§5.1](#51-decision-pipeline)). Until preflop charts are promoted (E5 in [§12](#12-implementation-milestones-and-twist-runbook)), it is Tier 0, the starter's rule.
   - **Bounded valuation.** Take hero's field `Odds` against the contesting opponents (`preflop_field_odds`, or the cheapest available estimate). Build three hero-pessimistic vectors:
     - win: hero takes every pot it is eligible for, alone;
     - tie: hero takes the smallest tie share, as if every contesting player split;
@@ -796,51 +797,83 @@ Contract: with zero observations, every estimate equals its prior. The model is 
 **The problem.** The guard catches every exception in our own code and still returns a legal action. So the kit records nothing for a guarded failure: no `ERROR`, no `INVALID`, no death.
 - `benchmark.py`'s `comparison_suitability` reads only the kit's counts. It would therefore call a run "suitable" even when our engine failed on every decision and Tier 0 played the whole table.
 - The bot has to report its own failures.
+- A report must not wait for a later decision, because a table can end after any decision without warning. c1508ab wrote faults and disabled modules at once, but everything else only in the next hand's delta. An unsupported-state or invariant fallback, or a benchmark-mode skip, in a process's last hand was therefore lost, while the process's `hello` made its telemetry look complete.
 
 ```python
 class Telemetry:                                   # instance state, one per TeamBot; stdlib only
     def answered(self, tier: int | str, cause: str) -> None   # per decision: which level answered, and why
-    def fault(self, stage: str, exc: BaseException, hand: int) -> None   # caught exception; emits at once
-    def disabled(self, module: str, hand: int) -> None         # a circuit breaker tripped; emits at once
-    def note(self, key: str) -> None                           # expected events: "skip.<stage>", "approx.<reason>"
+    def fault(self, stage: str, exc: BaseException, hand: int) -> None   # caught exception
+    def disabled(self, module: str, hand: int) -> None         # a circuit breaker tripped
+    def note(self, key: str) -> None                           # "skip.<stage>", "approx.<reason>", "census.…", "allin_call.…"
+    def e1(self, record: dict) -> None                         # one E1 decision record (§12)
     def snapshot(self) -> dict[str, int]                       # cumulative counts, for in-process runners
-    def flush(self, hand: int) -> None                         # at the first act of a new hand: one delta line
+    def flush(self, hand: int) -> None                         # one delta line (see "When lines are written")
 ```
 
-**Counters and their classes.**
+Before it returns, every recording method writes any line that the rules below require at once. So `act` never returns with a flagging event still unwritten.
 
-| Key | Meaning | Class |
-| --- | --- | --- |
-| `decisions`; `tier.2`, `tier.1`, `tier.0`, `tier.literal` | Decisions, and the level that produced each final action | Information |
-| `fault.<stage>.<ExceptionType>` | An exception caught by the guard, with its stage | **Unexpected failure** |
-| `disabled.<module>` | A circuit breaker disabled a module for the instance ([§11](#11-failure-modes-and-fallback-behaviour) F1) | **Unexpected failure** |
-| `fallback.<cause>` | A decision answered below its intended tier, for one of these causes: `exception`, `disabled`, `unsupported` (adapter), `degraded` (data missing) or `invariant` (outcome conservation, action postcondition) | **Unexpected failure** |
-| `degraded` | Started without valid data ([AD-10](#ad-10-missing-or-corrupt-data-at-startup)) | **Unexpected failure** |
-| `skip.<stage>`; `fallback.slow` | Clock admission skipped an optional stage; slow mode ran the mandatory path only ([AD-2](#ad-2-time-control)) | **Expected budget skip** in competition mode. In benchmark mode `admit` is always true ([§6.4](#64-clock)), so any skip is an unexpected failure. |
-| `approx.<reason>` | Rule U-3 fallbacks (`inexact`, `no_joint`, `too_many`); the single-caller approximation (A5) | **Expected approximation**: reported, never a flag |
+**Counters and their classes.** A key **flags** if it changes a run's verdict. The first occurrence of each flagging key is written at once.
+
+| Key | Meaning | Class | Flags |
+| --- | --- | --- | --- |
+| `decisions`; `tier.2`, `tier.1`, `tier.0`, `tier.literal` | Decisions, and the level that produced each final action | Information | No |
+| `census.<street>.<band>` | Every decision, by street and effective-BB band (≤12, 12–25, >25) | Information | No |
+| `allin_call.<street>.<reason>` | Every decision facing an all-in call ([§12](#12-implementation-milestones-and-twist-runbook) E1, condition 1), by `eligible` or the first E1 condition that fails | Information | No |
+| `e1.eligible`, `e1.disagree.<chips choice>` | E1-eligible decisions, and those where the chip and point choices differ; each also writes an `e1` record | Information | No |
+| `fault.<stage>.<ExceptionType>` | An exception caught by the guard, with its stage | **Unexpected failure** | Unsuitable |
+| `disabled.<module>` | A circuit breaker disabled a module for the instance ([§11](#11-failure-modes-and-fallback-behaviour) F1) | **Unexpected failure** | Unsuitable |
+| `fallback.<cause>` | A decision answered below its intended tier, for one of these causes: `exception`, `disabled`, `unsupported` (adapter), `degraded` (data missing) or `invariant` (outcome conservation, action postcondition) | **Unexpected failure** | Unsuitable |
+| `degraded` | Started without valid data ([AD-10](#ad-10-missing-or-corrupt-data-at-startup)); carried in `hello` | **Unexpected failure** | Unsuitable |
+| `skip.<stage>`; `fallback.slow` | Clock admission skipped an optional stage; slow mode ran the mandatory path only ([AD-2](#ad-2-time-control)) | **Expected budget skip** in competition mode. In benchmark mode `admit` is always true ([§6.4](#64-clock)), so any skip is an unexpected failure. | Budget-affected; unsuitable in benchmark mode |
+| `approx.<reason>` | Rule U-3 fallbacks (`inexact`, `no_joint`, `too_many`); the single-caller approximation (A5) | **Expected approximation**: reported, never a flag | No |
 
 **Export.**
 
-- **In-process.** Runners that construct the bot read `bot.telemetry.snapshot()` after the table.
-- **Subprocess.** The bot writes lines to stderr, the harness's channel for prints. Each line is the prefix `AIPT1 ` followed by compact JSON. The bot never writes files or opens sockets (rules §5.1).
-  - **`hello`.** Written once by every instance at construction, with the build's version, mode (`competition` or `benchmark`) and degraded flag. The spare instance's lines count too: its three warm-up turns are real code paths.
-  - **`fault` and `disabled`.** Written at once, at most 50 per process. Beyond the cap, they appear only as counts.
-  - **`delta`.** Counter increments since the instance's last line, written at the first `act` of each new hand, and only if something changed.
-- **What can be lost.** The runner kills each process at table end without a message: the protocol has only `start` and `act`.
-  - Faults and disabled modules are written immediately, so they are exact.
-  - The last hand's expected counts may be lost, so `skip` and `approx` totals are lower bounds.
-- **Size.** Lines stay under 200 bytes. A 200-hand table then stays well under the 64 KiB of output the kit keeps per process (`runner.py:66`).
-- **Cost.** A counter update is a dict increment, estimated ≤2 µs. An emitted line is one flushed `print` inside `act`, at most once per hand plus rare faults. It is charged, and T3 measures it.
+- **In-process.** Runners that construct the bot read `bot.telemetry.snapshot()` after the table. Nothing is lost on this path.
+- **Subprocess.** The bot writes lines to stderr, the harness's channel for prints. Each line is the prefix `AIPT1 ` followed by compact JSON, with the instance's line sequence number `n`, counting from 0 at `hello`. The bot never writes files or opens sockets (rules §5.1).
+
+**When lines are written.**
+
+| Line | When |
+| --- | --- |
+| `hello` | Once per instance, at construction: telemetry version, build version, mode (`competition` or `benchmark`) and degraded flag. The spare instance's lines count too: its three warm-up turns are real code paths. |
+| `fault`, `disabled`, `flag` | **At once.** The first occurrence of each flagging key in an instance writes one line, inside the `act` call that caused it, flushed before `act` returns. Later occurrences of the same key are only counted, and travel in deltas. After 50 immediate lines an instance writes one `capped` line and then only counts. By then the run is already flagged, so the cap cannot hide a verdict; it only makes counts per issue kind lower bounds. |
+| `e1` | **At once.** One record per E1-eligible decision, before `act` returns. These decisions happen only on the cap hand, so a next-hand delta would never carry them. |
+| `delta` | Counter increments since the instance's last line: at the first `act` of each new hand, and after every `act` on the cap hand. Written only if something changed. |
+
+**Why a line written inside `act` survives the end of the table.**
+
+- The harness sends the reply only after `act` returns (`harness.py:185–194`). A line flushed inside `act` is therefore in the stderr pipe before the engine sees the decision.
+- The kit drains stderr in a reader thread while the bot runs. `kill()` reaps the process and joins that reader, which reads to end of file. A dead process's output is kept (`runner.py:99–100,120,191–201,254–263,559`).
+- If a process is killed mid-`act`, before its line is written, the kit itself sees a timeout or death.
+- The runner must read `output()` only after the table's processes are reaped. `play_match` reaps them when its `sandboxed` block ends, before it calls `progress` (`local.py:155–161`, `runner.py:563–574`).
+
+**What can still be lost.** Only non-flagging counts from an instance's last hand, when that hand is not the cap hand:
+
+- the hand our bot busts on;
+- the last hand of a table that ends early, with one player left;
+- the hand in which a process died, which the kit reports anyway;
+- the spare's three warm-up acts. They are all hand 1 (`harness.py:95,143–149`), so under c1508ab the spare never wrote a delta.
+
+Those counts are reported as lower bounds. The in-process runner's counts are exact.
+
+**Write failures.** If writing a line raises in benchmark mode, the guard lets the exception leave `act`. The kit then records an `ERROR`, and the run is unsuitable through the kit's own counts. In competition mode the failure is swallowed and play continues.
+
+**Size and cost.**
+
+- **Size.** Lines stay under 200 bytes. The worst case per process is about 315 lines, about 63,000 bytes: two `hello`s, 51 immediate lines for each instance, 199 next-hand deltas, the cap hand's deltas and one `e1` record. That fits within the 65,536 bytes the kit keeps per process (`runner.py:66`). A clean table writes about 200 lines. If the cap is ever exceeded, the cut marker makes the run unsuitable.
+- **Cost.** A counter update is a dict increment, estimated ≤2 µs. An emitted line is one flushed `print` inside `act`. It happens about once per hand, after each decision on the cap hand, and on failure paths. It is charged, and T3 measures it.
 
 **Benchmark integration.** This is a requirement for Devin's `benchmark.py`, which keeps its current fields and points.
 
 1. **Capture stderr.** Launch bots through a launcher that wraps `LocalLauncher(output="capture")` and keeps every `BotProcess` it starts, restarts included.
    - `play_match`'s default launcher inherits stderr, so today nothing is captured (`local.py:144`, `runner.py:286–291`).
-   - Read each process's `output()` after its table.
+   - Read each process's `output()` only after its table's processes are reaped: in `play_match`'s `progress` callback, or after it returns. Never read it during the table.
    - Stage each instrumented entrant's bot directory at its own path, so every process can be attributed to one entrant.
-2. **Decide whether an arm is instrumented.** It is if its `bot.py` declares `AIP_TELEMETRY = 1`.
+2. **Decide whether an arm is instrumented, and whether its evidence is complete.** An arm is instrumented if its `bot.py` declares `AIP_TELEMETRY = 1`.
    - An instrumented arm with a process that wrote no `hello` gets the issue `telemetry_missing`.
    - If the kit's "output cut" marker appears, the issue is `telemetry_cut`.
+   - Evidence the runner cannot confirm is complete gets `telemetry_unverified`. That covers a malformed `AIPT1` line, a gap in an instance's sequence numbers, and an unknown telemetry version.
    - An arm without the marker, such as the starter, is reported as "not instrumented" and raises no issue.
 3. **Extend the per-arm `decisions` diagnostics** with `bot_telemetry`, holding:
    - instrumented or not;
@@ -849,15 +882,16 @@ class Telemetry:                                   # instance state, one per Tea
    - fallback decisions by cause and by answering tier;
    - degraded starts;
    - budget skips by stage;
-   - approximations by reason.
-4. **Add issue kinds to `comparison_suitability.issues`:**
+   - approximations by reason;
+   - the census, the `allin_call` counts and the `e1` records.
+4. **Add issue kinds to `comparison_suitability.issues`.** The first immediate line of a flagging key is enough to raise its kind, so no bot-reported kind depends on a later hand:
    - `guarded_exception`, `module_disabled` and `fault_fallback`;
    - `degraded_start` and `unsupported_state`;
    - `budget_skip_in_benchmark_mode`;
-   - `telemetry_missing` and `telemetry_cut`.
+   - `telemetry_missing`, `telemetry_cut` and `telemetry_unverified`.
 
    `suitable` stays false while any issue exists. The console prints `COMPROMISED`, naming the bot-reported kinds beside the kit's.
-5. **Flag budget skips separately.** Add `budget_affected` and `budget_skips_by_arm` beside `timing_affected`, set when a competition-mode arm skipped stages.
+5. **Flag budget skips separately.** Add `budget_affected` and `budget_skips_by_arm` beside `timing_affected`, set when a competition-mode arm skipped stages. Competition-mode skips also write their first occurrence at once, so this flag is complete too.
    - The console prints `BUDGET-AFFECTED`.
    - This is not a fault: it is how the entry behaves under the clock. But it is not clean strategy evidence.
 6. **Never change official points.** Every flag is reported beside the points.
@@ -980,15 +1014,16 @@ Sizes are estimates. The target is ≤2.5 MB, leaving headroom for twist-day add
 These are frozen dataclasses. Only defaults that need validation are shown.
 
 ```python
-EventConfig(payouts=(40, 25, 15, 10, 6, 4), utility="icm", hand_cap=200, starting_stack=2000,
+EventConfig(payouts=(40, 25, 15, 10, 6, 4), utility="icm", starting_stack=2000,
+            hand_cap=200,                     # Structure.max_hands; GameState has no cap field (table.py:29)
             blind_levels=((10, 20), …, (200, 400)), hands_per_level=25)
 TimeConfig(charged_target_us=500, mandatory_dev_us=150, stage_max_dev_us=120,
            harness_a_us=13.0, harness_b_us_per_move=1.3,   # M1 fit 11.7 + 0.95·h is a lower bound (§2)
            slow_mode_ratio=3.0)
-StrategyConfig(pushfold_max_bb=12.0, shallow_max_bb=25.0, terminal_hands=10, mc_chunk=64,
+StrategyConfig(pushfold_max_bb=12.0, shallow_max_bb=25.0, mc_chunk=64,
                mc_max_samples_hu=256, min_behind_fraction=0.25, prior_strength=12,
-               late_window_hands=25,          # E1: point utility for all-ins in the last N hands (176-200 at 25)
-               allin_utility_late="icm", allin_utility_early="chips", max_outcome_vectors=32, …)
+               cap_call_utility="chips",      # E1: decides closing all-in calls on the cap hand; "icm" in arm L
+               allin_utility="chips", max_outcome_vectors=32, …)   # allin_utility: every other all-in (E2)
 MODE = "competition"   # "benchmark": fixed sample counts, no deadline; "debug": asserts and stderr logs
 ```
 
@@ -1052,7 +1087,7 @@ How validation works for every row:
 | A1 | Exact ICM on current stacks is an adequate proxy for expected final points before the cap. Horizon effects (hands left, rising blinds) are second order except in the last ~10 hands or below ~3 BB. | AD-3, all all-in decisions | Systematic misplays when blinds rise | Compare ICM with simulated expected points (Monte Carlo of the rest of the table under a fixed population strategy) on sampled configurations. Accept if push/fold decisions agree in ≥95% of spots; otherwise deliver a correction term. | ChatGPT, Devin |
 | A2 | With two survivors, maximising chip EV per decision maximises expected points | AD-3, heads-up | Over-tight heads-up play | Proof sketch: terminal points are linear in chips, but a skill edge and the cap could make survival chip-nonlinear. State the conditions. | ChatGPT |
 | A3 | Regime boundaries: push/fold at ≤12 BB, shallow at ≤25 BB effective, with no antes and these payouts | AD-6 | Leaks in the most common spots (M8) | EV of open-raise versus shove versus fold by depth and position against Nash-like responses. Accept the boundary where EV(raise) − EV(shove) changes sign, ±2 BB. | ChatGPT |
-| A4 | The U-3 bounded valuation for multiway or side-pot all-ins chooses the same action as the exact joint-outcome valuation (U-2) in ≥95% of sampled spots. Its disagreements cost ≤0.5 points on average. | §6.5, AD-5 | Mis-called multiway all-ins | Compare against exact joint enumeration on sampled river spots, and large-n joint Monte Carlo earlier, valuing both with the official scorer. Report the trigger frequency from E1 telemetry. | ChatGPT, Devin |
+| A4 | The U-3 bounded valuation for multiway or side-pot all-ins chooses the same action as the exact joint-outcome valuation (U-2) in ≥95% of sampled spots. Its disagreements cost ≤0.5 points on average. | §6.5, AD-5 | Mis-called multiway all-ins | Compare against exact joint enumeration on sampled river spots, and large-n joint Monte Carlo earlier, valuing both with the official scorer. Report the trigger frequency from the census (`allin_call.*.multiway`) and from `approx.no_joint` once E2 runs. | ChatGPT, Devin |
 | A5 | The single-caller approximation in shove EV (overcalls ignored) changes the decision in ≤5% of spots at these depths | AD-6 | Shoves into multiway calls | Compare with an exact multiway-call tree on sampled spots | ChatGPT |
 | A6 | Opponents' calling and shoving ranges are percentile bands of one strength ordering (monotone strategies) | AD-6, AD-8 | Misreads random and maniac bots | Needs a "non-monotone" archetype that detection triggers. Check against house `random`. | ChatGPT |
 | A7 | Which strength ordering to use: heads-up equity against random, against 3 random, or by Nash shove/call | §7.4 | Range bands of the wrong shape | Sensitivity of push/fold EV to the ordering | ChatGPT |
@@ -1086,6 +1121,7 @@ Each tier gates a milestone ([§12](#12-implementation-milestones-and-twist-runb
 | ICM | Matches `allin.scoring.icm` to 1e-9 on 10,000 random tables with 2–6 survivors, including ties and tiny stacks. Bust ordering matches `scoring.place_points`, including `RESEARCH.md`'s simultaneous-bust oracle (35, 30, 15, 8, 8, 4). |
 | Outcome builder (U-1, U-2) | Pots, eligibility, splits, odd chips and uncalled returns match `allin.hand.play_hand` on every showdown of 10,000 recorded hands with side pots and ties. Every vector conserves chips. Busts are ordered as `place_points` orders them. |
 | **Hand-200 regression** | The [§6.5](#65-evaluator-odds-outcomes-utility) spot, built as a `GameState` and driven through `adapt` → `pots_of` → `outcomes_two_player` → `value`. Checks: the four vectors; the four values to 1e-6 against the official scorer; A folds and B calls; in chips mode both call. The test fails if anything upstream of U collapses win and tie into one equity. |
+| **E1 eligibility and cap-call fixtures** | The [§12](#12-implementation-milestones-and-twist-runbook) predicate on built `GameState`s. **Eligible:** the hand-200 spot and the three PR #7 spots in E1's fixture table. **The cap comes from configuration:** the spot at hand 150 is eligible when `hand_cap` is set to 150. **Each negative case gives its reason:** the same spot at `hand_cap − 1` (`not_cap`); an all-in with another seat still to act, and an all-in already called by a seat with chips behind (both `not_closing`); a short all-in plus a caller (`multiway`); `View.exact` false (`inexact`); a turn all-in (`no_odds`). **Not counted:** a bet that leaves the bettor one chip behind, and hero's own shove. **Values:** on the eligible spots, every branch value matches the official scorer to 1e-6. L picks the scorer's better action; C follows the chip edge. |
 | Fallback (U-3) | Each trigger produces its reason code, at most 16 bounded vectors, and an `approx` count rather than a fault |
 | Action builder | For 100,000 random (state, intent) pairs drawn from real engine states, `allin.hand.legalise` returns no note |
 | Adapter | Against `HandRecord`s from real `play_table` runs: positions, blinds, `committed` and `start_stacks` exact in ≥99.9% of states; `exact = False` only with multiple all-ins |
@@ -1135,6 +1171,11 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
     - the guard must return the Tier 0 action;
     - the circuit breaker must trip after k failures;
     - telemetry must record `fault.<stage>.<type>`, `disabled.<module>` and `fallback.exception`, while the kit records no `ERROR`.
+  - **Last-decision telemetry.** This is the regression for the gap HQ found in c1508ab ([§6.8](#68-decision-telemetry)).
+    - **Unit.** For each flagging kind, record it as the instance's final event, with no later `act` or `flush`. The captured stream must hold its line.
+    - **Harness.** Start `python -I -B -m allin.harness` on a bot that flags only on a state whose hand number is neither 1 (the warm-ups) nor its configured cap, for example hand 7.
+      - Send `start` and one `act` with that state, read the reply, and kill the process.
+      - The captured stderr must hold the flag line after the second `hello`, carrying hand 7. A line from the spare's warm-up therefore cannot satisfy the test.
   - **Bad data.** Delete or corrupt the data file. The bot must start in degraded mode and stay legal.
   - **Memory.** Peak resident memory ≤150 MB.
   - **Startup cost.** Startup CPU ≤250 ms on 3.11 (machine A) and within the Linux budget, measured as a cold `python -I -B -m allin.harness` start with a `start` request.
@@ -1165,7 +1206,7 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
   - Pool weights are pre-declared: P3 40%, P0 20%, P1 20%, P2 20%. **One P3 family is held out from all tuning** and used only for confirmation.
 - **Run suitability.** A run is fit for promotion only if every compared arm is clean on two sources: the kit's diagnostics and the bot's own telemetry ([§6.8](#68-decision-telemetry)).
   - **Kit diagnostics** (already in `benchmark.py`): no `ERROR`, `INVALID` or death.
-  - **Bot telemetry:** no caught exception, disabled module, fault fallback, degraded start, unsupported state, budget skip in benchmark mode, or missing or cut telemetry.
+  - **Bot telemetry:** no caught exception, disabled module, fault fallback, degraded start, unsupported state, budget skip in benchmark mode, or missing, cut or unverified telemetry.
   - **Official points are kept unchanged** in every case. Unsuitable runs are reported as `COMPROMISED`.
   - **Budget-affected runs** (competition-mode skips) are compliance evidence, not strength evidence.
   - **Approximation counts** are reported per arm and never flag a run.
@@ -1177,6 +1218,23 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
     - official points are recorded unchanged.
   - **`benchmark-guarded-clean/`.** The same guard and telemetry around the starter's rule, which never raises. It must be `suitable`, instrumented, with zero faults. This proves the check gives no false positive.
   - **`benchmark-telemetry-silent/`.** It declares `AIP_TELEMETRY = 1` but writes nothing, so it must be unsuitable with `telemetry_missing`.
+  - **`benchmark-last-decision-only/`.** This is the end-to-end regression for the last-decision gap. It is instrumented and plays the starter's rule cleanly, so its `hello` and every earlier hand are clean. It records one flagging event only on its last `act` of the table, then returns a legal action.
+    - **Setup: the table ends without warning.** The table runs on a short `Structure` whose `max_hands` is below the fixture's configured `hand_cap`. From the bot's side, the last hand is therefore not the cap hand, and no cap-hand delta follows it. This is the case immediate writes exist for: a table ending early, or a bust hand.
+      - The seat must stay alive to the table's last hand, for example against passive opponents.
+      - The event must fall on the process's last `act`, for example by folding at the seat's first decision of the last hand.
+      - The test confirms both from the kit's hand records.
+    - **Variants:** `fallback.unsupported`, `fallback.invariant`, a benchmark-mode `skip`, and a caught exception.
+    - **Acceptance, for each variant:**
+      - the kit's `ERROR`, `INVALID`, `ADJUSTED` and death counts are 0;
+      - `hello` is present;
+      - `suitable` is false, with the variant's issue kind;
+      - official points are unchanged.
+    - **Cap-hand variant.** The same table runs to the fixture's configured cap, and the event falls on its last `act` there. This covers the cap-hand delta and the `e1` path. It must be unsuitable too.
+    - **Spare-only variant.** Only the first instance built in the process records the event, so it happens only in the spare's warm-up. It must be unsuitable too.
+    - **Clean variant.** An `approx` event on the last `act` must stay suitable.
+    - **Proof the fixture detects the gap.** Devin runs it once with c1508ab's export exactly: faults and disabled modules written at once, everything else only at the first `act` of a new hand, and no cap-hand deltas.
+      - Under that export, every non-exception variant, cap-hand and spare-only included, must wrongly report `suitable`.
+      - Under this design, every flagging variant must report `unsuitable`.
   - **Existing fixtures.** `benchmark-broken/` (an uncaught raise) keeps its current kit-detected `COMPROMISED` result, and the starter stays "not instrumented" and suitable.
 - **Promotion rule.** This adopts `RESEARCH.md`'s methodology.
   - Pre-declare the question, δ, the seeds and the sample size.
@@ -1250,7 +1308,7 @@ Gate: on every variant, the bot is legal, never crashes, and makes sensible regi
 | F13 | Opponent model misled | Non-monotone or adaptive opponents | Archetype detector | Shrinkage; the exploit size is bounded by configuration | T6 P3 |
 | F14 | Wrong objective (chips, not points) | Scoring ambiguity | Owen confirms (Q-O1) | `utility = "chips"` switch, tested in T7 | T7 |
 | F15 | Outcome vectors unavailable or too many | Multiway spot without a joint source, more than 32 vectors | Outcome builder (U-3 triggers) | Bounded valuation, counted as `approx.<reason>` | T1 fallback; A4 |
-| F16 | Telemetry lost or silent | Export bug, output cap | `benchmark.py` finds no `hello`, or the kit's cut marker | Run marked unsuitable (`telemetry_missing` or `telemetry_cut`). Competition play is unaffected. | §10.6 silent fixture |
+| F16 | Telemetry lost, silent or incomplete | Export bug, output cap, a table that ends straight after a flagging event | `benchmark.py` finds no `hello`, the kit's cut marker, a malformed line or a gap in sequence numbers | Flagging events are written inside `act`, so the end of a table cannot hide them. The run is marked unsuitable (`telemetry_missing`, `telemetry_cut` or `telemetry_unverified`). In benchmark mode a failed write raises to the kit. Competition play is unaffected. | T4 last-decision tests; §10.6 silent and last-decision fixtures |
 
 ---
 
@@ -1267,52 +1325,93 @@ A strategy change replaces the entry only if it beats the current entry under th
 
 | Step | Window | Scope | Exit gate |
 | --- | --- | --- | --- |
-| **M0: safety, telemetry, reference** | Wed evening | `runtime/` layout, `bot.py` guard, `aip_telemetry`, adapter and betting replay, action builder, clock (no calibration yet), Tier 0 (the starter's rule), GC and thread setup, `build_submission.py`. Devin: the `benchmark.py` telemetry integration and the three fixtures ([§6.8](#68-decision-telemetry), [§10.6](#106-strength-benchmarks-t6)). The unmodified starter is copied into `submissions/` as the fallback entry. | T0; T1 (adapter, action builder); T2 (including the Tier 0 identity test); T4 (fault injection, restart); T5. The telemetry fixtures give the required verdicts. |
-| **M1: what E1 needs, nothing more** | Thu morning | `aip_eval`, preflop win and tie tables, `river_odds`, `aip_outcomes` (U-1, the U-2 vector builder, U-3), `aip_icm`, calibration, the E1 all-in module and its arms. No joint source: `mc_joint` waits for E2. | T1 (evaluator exhaustive, ICM, tables, outcome builder, **hand-200 regression**, simultaneous-bust oracle, fallback); T3 on machine A and Linux |
-| **E1: late all-in utility** | Thu midday | The first strategy experiment, below | §10.6 promotion rule |
+| **M0: safety, telemetry, reference** | Wed evening | `runtime/` layout, `bot.py` guard, `aip_telemetry`, adapter and betting replay, action builder, clock (no calibration yet), Tier 0 (the starter's rule), GC and thread setup, `build_submission.py`. Devin: the `benchmark.py` telemetry integration and the four telemetry fixtures, including the last-decision-only fixture ([§6.8](#68-decision-telemetry), [§10.6](#106-strength-benchmarks-t6)). The unmodified starter is copied into `submissions/` as the fallback entry. | T0; T1 (adapter, action builder); T2 (including the Tier 0 identity test); T4 (fault injection, restart, last-decision telemetry); T5. The telemetry fixtures give the required verdicts. |
+| **M1: what E1 needs, nothing more** | Thu morning | `aip_eval`, preflop win and tie tables, `river_odds`, `aip_outcomes` (U-1, and the U-3 checks that route a spot away from it), `aip_icm`, calibration, the census, and the E1 cap-call module with its eligibility predicate, records and arms. No joint source and no U-2 builder: they wait for E3. | T1 (evaluator exhaustive, ICM, tables, outcome builder, **hand-200 regression**, **E1 eligibility and cap-call fixtures**, simultaneous-bust oracle, fallback); T3 on machine A and Linux |
+| **E1: closing all-in calls on the cap hand** | Thu midday | The first strategy experiment, below | §10.6 promotion rule, with E1's sparse-result rule |
 | **Conditional steps** | Thu afternoon and evening | Only those whose entry evidence holds (table below) | §10.6, each against the current entry |
 | **Freeze and rehearse** | Thu night to Fri 14:00 | Tuning through configuration only. T7 rehearsals. Build the starter, the current entry and its Tier 0 single file into `submissions/`. Time a runbook dry run. | All gates green on 3.11 Linux; artefacts hashed; dry run ≤30 minutes |
 
-**E1. Late all-in utility comparison.** This is `RESEARCH.md`'s first challenger and experiment 3. The question and the window are pre-declared before any run.
+**E1. Point against chip utility for closing all-in calls on the cap hand.** This is `RESEARCH.md`'s first challenger and experiment 3, cut down to the spot HQ's matched continuation study recommends ([`results/LATE_CALL_STUDY.md`](results/LATE_CALL_STUDY.md), PR #7). On the cap hand the settlement is exact, and an earlier window is a different hypothesis. The question, the eligibility rule, the seeds and the sample size are pre-declared before any run.
 
-- **Question.** Hold everything else identical: base policy, ranges, showdown odds, outcome vectors, sizes and fallback. Does valuing all-in decisions in official points inside a late window raise mean points per table, compared with valuing them in chips?
-- **Arms.** Every arm except R shares one build and differs only in configuration.
+- **Question.** Hold everything else identical. On all-in calls that close the action on the cap hand, does choosing between fold and call by official points raise mean points per table, compared with choosing by chips?
+- **Eligible decisions.** A decision is eligible only if every condition below holds.
+  - When condition 1 holds but a later one fails, the first failing condition is counted as its reason (`allin_call.<street>.<reason>`, [§6.8](#68-decision-telemetry)) at every hand. The census for A4 and E2–E4 therefore comes from the same predicate.
+  - An ineligible decision is played by Tier 0, the starter's rule, in every arm.
 
-  | Arm | All-in decisions valued in | Role |
+  | # | Condition | Reason if it fails |
+  | --- | --- | --- |
+  | 1 | **All-in call.** Hero faces `to_call > 0`, and either the bet hero faces was made all in or calling puts hero all in | Not counted: not an all-in call |
+  | 2 | **Closes the action.** After the call, no seat can act again in the hand: no other seat is left to act on this street, and at most one seat still in the hand has chips behind | `not_closing` |
+  | 3 | **Exact pots.** Contributions and pots are known: `View.exact` | `inexact` |
+  | 4 | **Two-player settlement.** Exactly one opponent can win chips hero is eligible for, so rule U-1 gives the fold, win, tie and loss vectors ([§6.5](#65-evaluator-odds-outcomes-utility)). There is no U-3 fallback in E1. | `multiway` |
+  | 5 | **An odds source exists in M1.** The preflop win and tie tables or exact river odds. Flop and turn have none until E3. | `no_odds` |
+  | 6 | **Cap hand.** `hand_number == EventConfig.hand_cap`, which mirrors `Structure.max_hands`, 200 at the pin (`bot.py:63`, `table.py:29,52`). `GameState` has no cap field, so the cap comes from configuration. It is checked last, so before the cap the census still separates the other reasons, and `not_cap` counts spots that would be eligible on the cap hand. | `not_cap` |
+
+  - **Candidate actions** are exactly fold and call, in every arm.
+  - **What is exact.** The cap hand's end-of-hand stacks are final, so each vector's point value is the official score: `scoring.place_points`, with ICM over survivors and same-hand busts ordered by start stack. The win, tie and loss probabilities are still estimates. They come from fixed percentile-band range priors in configuration and the same odds source in every arm. As in the study, a choice is exact *conditional on those probabilities*.
+  - **At most one per table.** After an eligible call or fold nobody can bet again in that hand, and the cap hand is the last.
+- **Arms.** C and L are one build and differ only in `cap_call_utility`.
+
+  | Arm | Eligible decisions decided by | Role |
   | --- | --- | --- |
   | R | The official starter, unmodified | Reference and fallback entry |
-  | C | Chips everywhere (`utility="chips"` over the §6.5 outcome vectors) | Control: the simpler arm, kept if L does not pass |
-  | L | Points (`utility="icm"`) in the last `late_window_hands` hands (`hand_number > hand_cap − late_window_hands`); chips otherwise | Candidate |
-  | I | Points everywhere | Diagnostic on development pools only, never promoted, because terminal ICM applied early misprices skill and future blinds (`RESEARCH.md`) |
+  | C | Chips over the §6.5 vectors (`cap_call_utility="chips"`) | Control |
+  | L | Official points over the same vectors (`cap_call_utility="icm"`) | Candidate |
 
-- **Decisions the experiment covers.** All non-all-in decisions in C, L and I use the starter's rule (Tier 0), so the base policy is the reference itself. The all-in decisions it covers, identical in C, L and I, are:
-  - preflop shove-or-fold at ≤ `pushfold_max_bb`;
-  - preflop calls of an all-in, or of a bet that leaves less than 1 BB behind;
-  - river calls of an all-in.
+  - **Identical elsewhere.** Every other decision in C and L is played by Tier 0, the starter's rule.
+  - **Identical work.** On an eligible decision, both arms compute the chip value, the point value and the Tier 0 action, so their work, timing and telemetry match. Configuration picks which value decides.
+  - **Fallback.** A fault on an eligible decision falls back to Tier 0, is counted, and makes the run unsuitable ([§6.8](#68-decision-telemetry)). The starter stays the fallback entry.
+  - **Dropped from v1.2:** arm I (points on every all-in), the 25-hand window, and preflop shoves and calls before the cap. Those are E4 and E2.
+- **Records.** Each eligible decision writes one `e1` record at once ([§6.8](#68-decision-telemetry)), holding:
+  - hand, seat, street, survivors and effective BB;
+  - the win, tie and loss probabilities;
+  - the chip and point values of fold and call;
+  - each utility's choice, the Tier 0 choice, and the action played.
 
-  Ranges are fixed percentile-band priors from configuration, the same in every arm. Odds come from the preflop win and tie tables and exact river odds.
-- **Not covered.** Flop and turn all-in decisions stay with the starter's rule in every arm until budgeted Monte Carlo exists, and are counted as such.
-- **Multiway spots.** M1 has no joint source, so multiway and side-pot all-ins take U-3 `no_joint`, the bounded valuation, in every arm. They are counted. That count feeds A4 and E2's entry gate.
-- **Window.** `late_window_hands = 25`, so hands 176–200, the final blind level. It is declared in configuration before the run. If Q11 proposes another N, that is a new pre-declared run, not a tweak.
-- **Evidence.** All five are reported, whatever the verdict:
-  1. **Affected decisions.** In benchmark mode, every covered decision evaluates both utilities on the same outcome vectors. Disagreements are counted by hands left, survivors and effective BB.
-  2. **Terminal regret.** L must have zero regret on the hand-200 fixture and on a set of last-hand fixtures valued by the official scorer. C's regret on the same fixtures is reported.
-  3. **Paired official points.** The primary comparison is L against C under the §10.6 rule. C and L against R are secondary.
-  4. **Finish distribution.** First places against busts, to check whether avoiding busts gives up too many wins (`RESEARCH.md` experiment 3).
-  5. **Suitability.** Every run is suitable ([§10.6](#106-strength-benchmarks-t6)). The winner then gets one compliance run through `benchmark.py` in official-local mode.
+  The runner adds the table seed and the arm. An **actual disagreement** is a record whose chip and point choices differ.
+- **Pairing check.** C, L and R all play the starter's rule until an eligible decision, and the starter draws no random numbers (`examples/starter_bot.py`). Paired tables are therefore identical move for move up to that decision, and it ends all betting in the last hand. So:
+  - C's and L's records for the same table seed must match in everything except the action played.
+  - A paired table without an actual disagreement must give C and L identical points. So must C and R, where C played the Tier 0 choice.
+  - Any violation means the arms differ somewhere else, for example through the `random` module that in-process tables share with house bots. The run is then unsuitable (`e1_pairing_broken`).
+- **Fixtures for the exact control.** L must choose the scorer's better action on each, given the stated probabilities. C's regret is reported. Values are recomputed with the official scorer.
+  - **The hand-200 regression** ([§6.5](#65-evaluator-odds-outcomes-utility)): fold 25.755109. L folds A and calls B; C calls both.
+  - **PR #7's hand-200 column.** All three players put in 400 preflop, then the shover moves in on the river and the third player folds. The fold value is 25.785714 in the balanced spots, which is a different spot from the regression's.
+
+    | Stacks before the hand (hero / shover / third) | Win / tie / loss | Call − fold, points | Call − fold, chips | L | C |
+    | --- | --- | ---: | ---: | --- | --- |
+    | 4,000 / 4,000 / 4,000 | 48 / 2 / 50% | −0.703 | +516 | Fold | Call |
+    | 5,600 / 5,600 / 800 | 48 / 2 / 50% | −3.840 | +484 | Fold | Call |
+    | 4,000 / 4,000 / 4,000 | 51 / 2 / 47% | −0.088 | +768 | Fold | Call |
+
+- **Evidence.** All of these are reported, whatever the verdict:
+  1. **Eligible decisions and actual disagreements**, per arm and pool, by survivors and effective BB, with the exclusion counts by reason.
+  2. **The exact control** on the fixtures above.
+  3. **Paired official points.** L − C is primary; C − R and L − R are secondary. The mean difference per actual disagreement is a diagnostic, not a criterion.
+  4. **Finish distribution** on disagreement tables: places, and busts at the cap.
+  5. **Suitability.** Every run must be suitable ([§10.6](#106-strength-benchmarks-t6)), including the pairing check. The winner, if any, gets one compliance run through `benchmark.py` in official-local mode.
+- **Sparse results are unresolved.** Only tables with an actual disagreement can differ, so the mean difference per table is f × g. Here f is the share of tables with a disagreement, and g the mean point difference on them.
+  - **Disagreements need three or more survivors at the cap.** With two, points are linear in chips, so C and L agree (AD-3). f has not been measured; E1 measures it.
+  - **Pre-declared rule.** If fewer than K_min paired tables contain an actual disagreement, the full-table result is **unresolved (sparse)**, whatever its estimate. The proposal is K_min = 30, to be fixed in `DECISIONS.md` before the run. Otherwise the §10.6 rule applies unchanged, with δ = 0.5 points per table.
+  - **What δ demands.** At the fixtures' gaps (0.088 to 3.84 points), meeting δ needs a disagreement on at least 13% of tables, even at the largest gap.
+  - **What noise demands.** Each disagreement is a showdown gamble. At the balanced 48% spot, L − C per disagreement has mean +0.70 and standard deviation 10.2 points. Excluding zero at 95% would take about 800 disagreements.
+  - **Expected verdict: unresolved, and the starter stays the entry.** E1's value is then:
+    - a fault-free, correctly paired build;
+    - the exact control;
+    - the census that gates E2–E4.
 - **Verdict.**
-  - L replaces C only under the promotion rule. Otherwise C, the simpler one, stays.
-  - The better of C or L replaces the starter as the entry only if it also passes the promotion rule against R.
-  - If neither passes, the starter remains the entry, and later steps compare against it.
+  - Any unsuitable run gives no verdict; it is fixed and rerun.
+  - **If unresolved, sparse or not,** the incumbent stays. Eligible decisions keep the starter's rule in later builds, like every other decision the entry has not changed. Q-O7 asks whether HQ wants a decision-level rule for these exact spots instead.
+  - L replaces C only under the promotion rule. The better of C or L replaces the starter as the entry only if it also passes the promotion rule against R.
 
-**Conditional steps.** Each changes one thing against the current entry, is pre-declared, and is judged by §10.6. An unresolved comparison keeps the incumbent.
+**Conditional steps.** Each changes one thing against the current entry, is pre-declared, and is judged by §10.6. An unresolved comparison keeps the incumbent. The census in E1's runs comes from the starter's play, because C and L play Tier 0 everywhere else.
 
 | Step | Enters only if | Comparison |
 | --- | --- | --- |
-| E2. Flop and turn all-ins: budgeted heads-up and joint Monte Carlo (`RESEARCH.md` experiment 4) | E1 has a verdict, and E1 telemetry shows that flop and turn all-ins plus `approx.no_joint` multiway all-ins make up ≥10% of all-in decisions | Equity error against decision error and point regret, then paired points against the current entry |
-| E3. Wider point utility: always-points, or a horizon-adjusted utility (Q1, Q11) | L beat C, and the I diagnostic shows its extra disagreements outside the window gain points on development pools | Paired points against L, with the held-out family |
-| E4. Deep and shallow preflop charts, postflop one-street sizing (AD-6, AD-7) | E1's per-regime diagnostics show the entry losing chips in the ≥25 BB regime against P0 or P3 | Paired points against the current entry |
-| E5. Opponent model (AD-8) | A11 and A12 pass on house-bot simulations, and E4 has been promoted | Paired points against the current entry, including the held-out family |
+| E2. All-in decisions outside E1's scope, valued in chips over the §6.5 vectors: preflop shove-or-fold at ≤ `pushfold_max_bb`, and preflop and river calls of an all-in (v1.2's E1 scope, without the window) | E1's runs were suitable, so the build and its telemetry are verified. E1's census also shows preflop decisions at ≤ `pushfold_max_bb` are ≥10% of the entry's decisions in the pool-weighted mix. | Paired points against the current entry |
+| E3. Flop and turn all-ins: budgeted heads-up and joint Monte Carlo, with the U-2 builder (`RESEARCH.md` experiment 4) | E2 has a verdict, and the census shows that flop and turn all-in calls plus multiway spots (`allin_call.*.multiway`, or `approx.no_joint` once E2 runs) make up ≥10% of decisions facing an all-in call | Equity error against decision error and point regret, then paired points against the current entry |
+| E4. Point utility before the cap: horizon-adjusted or continuation-based (Q1, Q11) | *Proposed gate, for HQ.* A pre-declared matched continuation study, using the method of `results/LATE_CALL_STUDY.md`, finds a class of spots where point utility picks the better action, with paired intervals excluding zero in every variant. The class is defined by hands left, button position and opponent policy, not by distance to the cap alone. E1 must also not have resolved against L. | Paired points against the current entry, with the held-out family, plus the study's spots as fixtures |
+| E5. Deep and shallow preflop charts, postflop one-street sizing (AD-6, AD-7) | The per-regime diagnostics of E1's and E2's runs show the entry losing chips in the ≥25 BB regime against P0 or P3 | Paired points against the current entry |
+| E6. Opponent model (AD-8) | A11 and A12 pass on house-bot simulations, and E5 has been promoted | Paired points against the current entry, including the held-out family |
 
 **Twist runbook, Friday.**
 
@@ -1370,7 +1469,7 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
    - Do we need a horizon correction, and in which spots?
    - Verify A2, the heads-up linearity.
    - *Acceptance:* the A1 criterion.
-   - *Feeds:* E3, and the E1 window if the answer arrives before E1 runs ([§12](#12-implementation-milestones-and-twist-runbook)).
+   - *Feeds:* E4 ([§12](#12-implementation-milestones-and-twist-runbook)).
 3. **Q3. Regime boundaries.** At what effective depth (no antes) should the bot switch from raise-or-fold to shove-or-fold, and where do 3-bet shoves start? *Acceptance:* A3.
 4. **Q6. Opponent inference from censored, showdown-free observations.**
    - Which statistics are estimable without bias?
@@ -1383,8 +1482,8 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
    - *Acceptance:* A4 and A9.
 6. **Q11. The hand-cap endgame.**
    - Strategy in the last N hands, given the terminal ICM: when should a big stack fold out, and how should a short stack gamble?
-   - How large is N? E1 pre-declares N = 25, and a better-founded N becomes a new pre-declared run.
-   - *Acceptance:* paired benchmark on tables that reach hand 175 or later.
+   - Does point utility help before the cap at all, and where? E1 covers only the cap hand, where points are exact. HQ's matched continuation study found that the better action one hand before the cap depended on button position, and near the threshold possibly on opponent policy. A window defined only by hands left is therefore not enough ([`results/LATE_CALL_STUDY.md`](results/LATE_CALL_STUDY.md)).
+   - *Acceptance:* a pre-declared matched continuation study, then a paired benchmark (E4).
 7. **Q8. Minimal bet-size set and one-street EV sizing** (A10).
 8. **Q7. Strength ordering for range bands** (A7).
 9. **Q9. Safe exploitation bounds.** How far to deviate from the defaults as a function of evidence, against an unknown and possibly adaptive field.
@@ -1405,6 +1504,9 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
   - Is 4 MB counted as 4,000,000 bytes or 4,194,304?
 - **Q-O5. Practice.** The pack says a public board runs until 17:30. Does it show per-table results, timeouts and errors? Can teams see their own bot's logs or stderr?
 - **Q-O6. Event-night fast path.** Do you approve testing the twisted kit from a fresh clone outside the repository between 16:15 and 18:00, and moving the pin through a reviewed pull request only after lock-in? Will you be the one who uploads, from your own laptop ([§12](#12-implementation-milestones-and-twist-runbook))?
+- **Q-O7. E1's adoption rule.** E1's full-table result will probably be unresolved, because eligible decisions are rare and each one is a showdown gamble ([§12](#12-implementation-milestones-and-twist-runbook)). Under §10.6 the starter's rule then keeps deciding these spots, even though point utility is exact there given the odds.
+  - Does HQ want a decision-level rule for exact cap-hand decisions instead? One possibility: zero regret on the exact fixtures, suitable and correctly paired runs, and no loss on disagreement tables.
+  - Until HQ says so, §10.6 applies unchanged.
 - **Owen.** Please confirm that implementation may start (AGENTS.md rule 1) and that Devin implements under `runtime/`.
 
 ### 13.3 For Devin: engineering measurements
@@ -1413,7 +1515,7 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
 - **Q-D2. Threads.** Confirm on Linux whether numpy's import starts BLAS threads, and whether they consume CPU while idle (compare `process_time` with `thread_time`).
 - **Q-D3. Data load.** Measure `.npz` load time, compressed versus uncompressed, at 2.5 MB.
 - **Q-D4. Pairing.** Measure the pairing correlation ρ for the paired benchmark, so §10.6 can size runs.
-- **Q-D5. Telemetry in `benchmark.py`.** Implement the [§6.8](#68-decision-telemetry) integration and the three [§10.6](#106-strength-benchmarks-t6) fixtures. Confirm that the capturing launcher adds no measurable CPU to the bot's charged time.
+- **Q-D5. Telemetry in `benchmark.py`.** Implement the [§6.8](#68-decision-telemetry) integration and the four [§10.6](#106-strength-benchmarks-t6) fixtures, including `benchmark-last-decision-only/` and its check against c1508ab-style deltas. Confirm that the capturing launcher adds no measurable CPU to the bot's charged time.
 
 ### 13.4 Answers to `RESEARCH.md`'s questions for Claude
 
@@ -1477,8 +1579,8 @@ These are drafted here as proposals for HQ review. Owen or Devin moves accepted 
 2. **Utility.**
    - **Showdown odds.** They keep win, tie and loss separate.
    - **Valuation.** Every all-in decision is valued as the probability-weighted utility of its outcome stack vectors ([§6.5](#65-evaluator-odds-outcomes-utility)). Multiway and side-pot spots that can't be resolved take a bounded fallback, which is counted.
-   - **Point utility.** It is exact Malmuth–Harville ICM through the subset dynamic programme, switchable to chips. Where points replace chips is decided by E1.
-   - *Reopen on* Q-O1, Q1 or E1.
+   - **Point utility.** It is exact Malmuth–Harville ICM through the subset dynamic programme, switchable to chips. E1 tests it against chips only on closing all-in calls on the cap hand, where it is the official score. Point utility before the cap is a separate hypothesis (E4).
+   - *Reopen on* Q-O1, Q1, Q-O7, E1 or E4.
 3. **Time control.** A CPU-time anytime deadline (charged target 500 µs), the mandatory path ≤150 µs on machine A, startup calibration, and fixed-count benchmark mode. *Reopen on* Linux measurements (Q-D1) or practice evidence.
 4. **Packaging.** `runtime/` is the flat image of the upload zip: `aip_` modules and `.npz` data with a manifest. Degrade rather than crash on bad data. Tier 0 also ships as a single file. *Reopen on* Q-O4.
 5. **Adoption rule.** Research results, including ChatGPT's and this document's, are adopted only after an independent recomputation and a non-losing paired benchmark.
@@ -1491,8 +1593,14 @@ These are drafted here as proposals for HQ review. Owen or Devin moves accepted 
    - budget skips;
    - approximations.
 
-   Counts are readable in-process and exported as `AIPT1` stderr lines. Any fault makes a benchmark run unsuitable for promotion, and official points are never altered ([§6.8](#68-decision-telemetry)).
-9. **Build order.** The official starter is the fallback entry, the reference arm and Tier 0's rule. The first strategy experiment is E1, the late all-in utility comparison. Every later step enters only on its stated evidence ([§12](#12-implementation-milestones-and-twist-runbook)).
+   Counts are readable in-process and exported as `AIPT1` stderr lines.
+   - The first occurrence of every event that flags a run is written inside the `act` call that caused it, so the end of a table cannot hide it.
+   - Evidence the runner cannot confirm is complete is unverified.
+   - Any fault, or unverified telemetry, makes a benchmark run unsuitable for promotion. Official points are never altered ([§6.8](#68-decision-telemetry)).
+9. **Build order.** The official starter is the fallback entry, the reference arm and Tier 0's rule.
+   - The first strategy experiment is E1: point against chip utility for all-in calls that close the action on the cap hand, with arms identical elsewhere.
+   - A sparse full-table result is unresolved, and the incumbent stays (Q-O7).
+   - Every later step enters only on its stated evidence ([§12](#12-implementation-milestones-and-twist-runbook)).
 
 ---
 
@@ -1520,3 +1628,15 @@ These are drafted here as proposals for HQ review. Owen or Devin moves accepted 
   - **Timing scripts.** Fixed both, as Devin's review asked: process CPU clock, nonzero exits naming the failed workload, the kit path passed as an argument.
   - **Measurements.** Re-measured M1–M4 three times on each interpreter, with the raw output and machine record in `results/architecture-spikes-20261209/`. Most figures are lower than v1's. The exception is 3.11's `gc.collect()`, at 887–902 µs against 853.
   - **Milestones.** Restructured §12 around E1, with the starter as the reference, the fallback entry and Tier 0's rule. Later steps are conditional on evidence.
+- **2026-12-09, v1.3** (HQ review of `c1508ab`).
+  - **E1 narrowed** to all-in calls that close the action on the cap hand (`hand_number == hand_cap`, 200 at the pin), with exact two-player settlement branches, as HQ's matched continuation study recommends ([`results/LATE_CALL_STUDY.md`](results/LATE_CALL_STUDY.md), PR #7, merged here from `main`).
+    - **Eligibility:** a six-condition predicate, with the reasons for exclusion counted at every hand.
+    - **Arms and pairing:** arm I and the 25-hand window are dropped. C and L play Tier 0 everywhere else and do identical work. E1 adds a pairing check.
+    - **Records and fixtures:** E1 records go out at once. PR #7's three hand-200 spots, recomputed with the official scorer, join the exact control.
+    - **Sparse rule:** a sparse full-table result is unresolved, with the expected verdict stated (Q-O7).
+  - **Conditional steps renumbered.** v1.2's E2–E5 are now E3–E6. The new E2 takes the all-in decisions v1.2's E1 covered before the cap. E4, point utility before the cap, now enters on matched continuation evidence, not on L beating C.
+  - **Last-decision telemetry gap closed.**
+    - The first occurrence of every flagging event, and every E1 record, is written inside `act`. This rests on the kit's reply order and its stderr reader.
+    - Sequence numbers and `telemetry_unverified` cover incomplete evidence, and in benchmark mode a failed write raises to the kit.
+    - New regressions: T4 last-decision tests and the `benchmark-last-decision-only/` fixture, which must catch c1508ab's behaviour ([§6.8](#68-decision-telemetry), [§10.6](#106-strength-benchmarks-t6)).
+  - **RULES.md.** Added the kit facts these rely on: reply order, stderr draining and reaping, the spare's hand-1 warm-up, and the hand cap.
