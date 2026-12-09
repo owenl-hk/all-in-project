@@ -1,0 +1,67 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from experiments.check_submission import MAX_ZIP_BYTES, check_submission
+from experiments.decision_timing import summarize
+
+
+class SubmissionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def make_zip(self, **files):
+        path = self.root / "bot.zip"
+        with ZipFile(path, "w") as archive:
+            for name, source in files.items():
+                archive.writestr(name, source)
+        return path
+
+    def test_single_file_allows_documented_libraries(self):
+        path = self.root / "entry.py"
+        path.write_text("import math, numpy\nfrom allin.bot import Action\n", encoding="utf-8")
+        self.assertEqual(check_submission(path), [])
+
+    def test_single_file_rejects_other_packages_and_unshipped_helpers(self):
+        path = self.root / "entry.py"
+        path.write_text("import pokerkit\nimport helper\n", encoding="utf-8")
+        issues = check_submission(path)
+        self.assertEqual(len(issues), 2)
+        self.assertIn("'pokerkit'", issues[0])
+        self.assertIn("'helper'", issues[1])
+
+    def test_rejects_python_312_only_syntax(self):
+        path = self.root / "entry.py"
+        path.write_text("type Chips = int\n", encoding="utf-8")
+        self.assertIn("incompatible Python source", check_submission(path)[0])
+
+    def test_zip_checks_bundled_sources(self):
+        files = {"bot.py": "import helper", "helper.py": "from allin.bot import Action",
+                 "lookup.bin": b"\x00"}
+        self.assertEqual(check_submission(self.make_zip(**files)), [])
+        files["helper.py"] = "from requests import get"
+        self.assertIn("helper.py:1: import 'requests'", check_submission(self.make_zip(**files))[0])
+
+    def test_zip_requires_top_level_bot(self):
+        self.assertIn("at its top level", check_submission(self.make_zip(**{"src/bot.py": ""}))[0])
+
+    def test_zip_size_limit(self):
+        path = self.make_zip(**{"bot.py": ""})
+        with path.open("r+b") as file:
+            file.truncate(MAX_ZIP_BYTES + 1)
+        self.assertIn("exceeds", check_submission(path)[0])
+
+
+class DecisionTimingTests(unittest.TestCase):
+    def test_summary_uses_microseconds_and_nearest_rank_p95(self):
+        samples = [2_000_000, 1_000_000, *range(18_000, 0, -1000)]
+        self.assertEqual(summarize(samples), {
+            "count": 20,
+            "p50_us": 10.5,
+            "p95_us": 1000.0,
+            "max_us": 2000.0,
+            "over_1ms": 1,
+        })
