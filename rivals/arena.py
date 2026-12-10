@@ -17,11 +17,12 @@ def job(a):
     cls = {n: load_bot_class(Path(BOTS[n])) for n in names if n in BOTS}
     hidden = Counter()  # exceptions a bot catches itself, which the kit never sees
     for n, c in cls.items():
-        if hasattr(c, "decide"):
-            def wrapped(self, st, real=c.decide, n=n):
-                try: return real(self, st)
-                except Exception as e: hidden[n, "hidden " + type(e).__name__ + ": " + str(e)[:60]] += 1; raise
-            c.decide = wrapped
+        for method in ("decide", "_decide", "_observe"):
+            if hasattr(c, method):
+                def wrapped(self, st, real=getattr(c, method), n=n):
+                    try: return real(self, st)
+                    except Exception as e: hidden[n, "hidden " + type(e).__name__ + ": " + str(e)[:60]] += 1; raise
+                setattr(c, method, wrapped)
     line = [Entrant(n, (lambda _, c=cls[n]: c()) if n in BOTS else HOUSE_BOTS[n], house=True) for n in names]
     out = []
     for t in play_match(line, tables, seed).tables:

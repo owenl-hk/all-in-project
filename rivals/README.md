@@ -8,6 +8,39 @@ approved for competition entry. Owen decides that on Friday.
 | --- | --- | --- | --- |
 | `chatgpt-astra/bot.py` | ChatGPT 6.2 Astra (medium), sent by Owen | 10 Dec 2026 | `782da0d6…e87540` |
 | `claude-opus/bot.py` | Claude Opus (xhigh), sent by Owen in two parts and joined | 10 Dec 2026 | `a85543e2…b9a68f` |
+| `devin-2/bot.py` | A second Devin session, sent by Owen; three wrapped lines rejoined | 10 Dec 2026 | `7acc5b61…a0982f` |
+
+## Four-way contest: Claude Opus still leads
+
+| Line-up | Tables | Opus | ChatGPT | Devin 2 | Ours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All four, starter, tag | 1,500 | **23.51** | 17.67 | 18.78 | 14.97 |
+| Two each of Opus, ChatGPT, Devin 2 | 1,500 | **20.38** | 14.80 | 14.81 | |
+| Three Opus, three Devin 2 | 1,000 | **19.60** | | 13.74 | |
+| Three ChatGPT, three Devin 2 | 1,000 | | 16.54 | 16.80 | |
+| One Opus among five Devin 2 | 400 | **19.12** | | 16.18 | |
+| One Devin 2 among five Opus | 400 | 17.82 | | 10.88 | |
+
+Opus − Devin 2 is +4.74 [3.41, 6.03] with all four and +5.86 [5.15, 6.58] three against three.
+ChatGPT and Devin 2 can't be separated: −0.01 [−0.63, 0.62] with two each, and −0.26 [−0.97, 0.43]
+three against three. Alone in the three weaker fields, Devin 2 scored 33.77, 36.82 and 29.01.
+
+**Repeatability.** Devin 2 uses unseeded random numbers, and Opus does less work after a slow
+decision. Their tables therefore don't replay exactly. With Opus's timer frozen, the original and
+Devin's fast-start version at `4bc21fd` gave identical results on 600 of 600 tables.
+
+**Three hole cards, no bot changed** (200 tables each against house bots, `three-card-kit.patch`):
+
+| Bot | Points | What happened |
+| --- | ---: | --- |
+| Opus | 24.54 | `decide` failed on every decision, so it gave up every hand. The kit reported no error. |
+| ChatGPT | 25.05 | 19,086 errors, reported by the kit |
+| Devin 2 | 29.52 | No error, but it ignores the third card preflop |
+| Ours | 20.34 | Silently played the starter's rule on every decision |
+| Starter | 20.34 | Works, because the patch updates the kit's `chen` |
+
+Opus and ChatGPT outscored the starter there while giving up most or all hands, because the house
+bots knock each other out. So a good score against house bots doesn't show that a bot works.
 
 ## Three-way contest: Claude Opus leads
 

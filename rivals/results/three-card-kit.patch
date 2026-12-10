@@ -1,0 +1,89 @@
+diff --git a/examples/starter_bot.py b/examples/starter_bot.py
+index 1796c57..4ee8ede 100644
+--- a/examples/starter_bot.py
++++ b/examples/starter_bot.py
+@@ -6,7 +6,7 @@ Play it against the house bots with:
+ 
+ What your bot sees on its turn (`state`). Tuples are indexed by seat:
+ 
+-    state.hole_cards     your two cards, e.g. ("As", "Td")
++    state.hole_cards     your three cards, e.g. ("As", "Td", "7c")
+     state.board          the community cards so far
+     state.street         "preflop", "flop", "turn" or "river"
+     state.seat           your seat
+diff --git a/src/allin/bot.py b/src/allin/bot.py
+index 35a0b69..112ec33 100644
+--- a/src/allin/bot.py
++++ b/src/allin/bot.py
+@@ -63,7 +63,7 @@ class GameState:
+     hand_number: int  # counts from 1 at each table
+     blind_level: int  # counts from 1, as in the published blind schedule
+     seat: int  # the acting bot's seat
+-    hole_cards: tuple[str, ...]  # e.g. ("As", "Td")
++    hole_cards: tuple[str, ...]  # three tonight, e.g. ("As", "Td", "7c")
+     board: tuple[str, ...]
+     street: str  # "preflop", "flop", "turn" or "river"
+     button: int
+diff --git a/src/allin/cards.py b/src/allin/cards.py
+index 566d548..21fdfb7 100644
+--- a/src/allin/cards.py
++++ b/src/allin/cards.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import math
+ from collections import Counter
+ from collections.abc import Sequence
++from itertools import combinations
+ 
+ RANKS = "23456789TJQKA"
+ 
+@@ -44,7 +45,10 @@ def category(cards: Sequence[str]) -> int:
+ 
+ def chen(hole: Sequence[str]) -> int:
+     """Bill Chen's quick score for two hole cards: 20 for a pair of aces, down to
+-    about -1 for the worst hands. Around 10 or more is a strong starting hand."""
++    about -1 for the worst hands. Around 10 or more is a strong starting hand.
++    With more than two cards, this is the score of the best two."""
++    if len(hole) > 2:
++        return max(chen(pair) for pair in combinations(hole, 2))
+     high, low = sorted((rank(card) for card in hole), reverse=True)
+     score = {14: 10, 13: 8, 12: 7, 11: 6}.get(high, high / 2)
+     if high == low:
+diff --git a/src/allin/hand.py b/src/allin/hand.py
+index c158962..6d86e97 100644
+--- a/src/allin/hand.py
++++ b/src/allin/hand.py
+@@ -35,6 +35,12 @@ AUTOMATIONS = (
+ )
+ 
+ 
++class ThreeCardHoldem(NoLimitTexasHoldem):
++    """Tonight's game: three hole cards each, best five cards from any of the eight."""
++
++    hole_dealing_count = 3
++
++
+ ERROR = "error"  # the bot raised an exception
+ INVALID = "invalid"  # the reply made no sense here, so the bot folded or checked
+ ADJUSTED = "adjusted"  # the reply was changed, keeping what the bot meant
+@@ -115,7 +121,7 @@ def play_hand(
+     def by_seat(values, sitting_out):
+         return tuple(values[player[seat]] if seat in player else sitting_out for seat in range(seats))
+ 
+-    state = NoLimitTexasHoldem.create_state(
++    state = ThreeCardHoldem.create_state(
+         AUTOMATIONS, True, 0, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
+     )
+     state.deck_cards = deque(shuffled_deck(seed))
+diff --git a/src/allin/harness.py b/src/allin/harness.py
+index 1f8289b..7ec5d1f 100644
+--- a/src/allin/harness.py
++++ b/src/allin/harness.py
+@@ -92,7 +92,7 @@ def warm_up_states() -> tuple[GameState, ...]:
+         Move("turn", 3, Action.check()),
+         Move("river", 2, Action.check()),
+     )
+-    common = dict(hand_number=1, blind_level=1, seat=3, hole_cards=("As", "Kd"), button=0)
++    common = dict(hand_number=1, blind_level=1, seat=3, hole_cards=("As", "Kd", "Qs"), button=0)
+     blinds = dict(small_blind=10, big_blind=20)
+     return (
+         GameState(
