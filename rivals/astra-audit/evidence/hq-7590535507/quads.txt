@@ -1,0 +1,26 @@
+Kit: /home/ubuntu/repos/opus-fast/vendor/all-in-kit/src/allin/__init__.py
+Winners agree on 1353 of 1378 showdowns.
+  board 4d 2h 6d Ah 4h
+    5s 2c  ended with 9980  we say two-pair (4158)
+    4s 4c  ended with 9980  we say quads (7341)
+    5c 6s  ended with 9980  we say two-pair (4235)
+    5d 3c  ended with 9980  we say straight (5854)
+    6c 6h  ended with 9980  we say full-house (7190)
+    5h 3h  ended with 10100  we say straight-flush (7296)
+  board 4d 8d 8s 6d 8h
+    5d 7d  ended with 10100  we say straight-flush (7299)
+    4h 6c  ended with 9980  we say full-house (7216)
+    7h 6h  ended with 9980  we say full-house (7216)
+    2s 8c  ended with 9980  we say quads (7382)
+    3h 4c  ended with 9980  we say full-house (7214)
+    2c 3c  ended with 9980  we say trips (5399)
+  board 4s 8s 8c 7s 6d
+    4h 7c  ended with 9980  we say two-pair (4361)
+    6c 5h  ended with 9980  we say straight (5856)
+    6h 4d  ended with 9980  we say two-pair (4350)
+    5c 7h  ended with 9980  we say straight (5856)
+    6s 5s  ended with 10100  we say straight-flush (7299)
+    8h 8d  ended with 9980  we say quads (7383)
+FAILED: do not use odds built with these rules yet.
+  - the kit paid different winners
+exit=1

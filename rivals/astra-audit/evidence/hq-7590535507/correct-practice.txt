@@ -1,0 +1,4 @@
+Kit: /home/ubuntu/repos/three-card-practice-kit/src/allin/__init__.py
+Winners agree on 1358 of 1358 showdowns.
+PASSED: the kit agreed on every deal, including each neighbouring pair of hand types.
+exit=0

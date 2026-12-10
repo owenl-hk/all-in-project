@@ -1,0 +1,6 @@
+https://github.com/KernlDigital/all-in-kit.git
+5b2b58fe4558e87c3bc6c4835041a9321900a8db	HEAD
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+98f06d44d54e64ef8ad4c4e77f59127fdaa9752d
+4b4baea0998ddf4a73a20b1d7a30362e8efae509
+{"default_branch":"main","private":false}

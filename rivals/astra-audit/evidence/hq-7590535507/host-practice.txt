@@ -1,0 +1,6 @@
+Linux x86_64
+ 15:12:16 up  3:33,  0 users,  load average: 1.07, 1.02, 2.12
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 4  0      0 28727352  46624 2930696    0    0    22    63  140  309 14  1 83  0  1
+ 1  0      0 28726492  46628 2930712    0    0     4     0 1804  876 10  0 87  0  3

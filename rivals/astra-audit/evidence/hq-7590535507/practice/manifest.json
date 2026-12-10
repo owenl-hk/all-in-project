@@ -1,0 +1,63 @@
+{
+  "kit_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "practice_patch_sha256": "0bf5d519b3934f02a3749f4dab5f2c4791a375030fd6d7db429eefa675f995f8",
+  "kit_path": "/home/ubuntu/repos/three-card-practice-kit",
+  "harness": {
+    "path": "rivals/astra-audit/postflop_followup.py",
+    "sha256": "8edbf3b2fa6af633e12bb80d7ef51d3f515345c6435459996d0b24d3430338f2"
+  },
+  "corpus": {
+    "path": "/home/ubuntu/repos/three-card-practice-runs/qualification-v3-board/states.jsonl.gz",
+    "sha256": "a79eb8a50f93a378d1888d7c64673632b377e283cac6ab49c75e33cc056fc4dd"
+  },
+  "bots": {
+    "version-3": {
+      "path": "/home/ubuntu/repos/hq-followup-7590535507/version3/bot.py",
+      "bundle_sha256": "9869a2381a4b74ea56a8f9d81872fb096dc64ae598ec51521be4f2a60e9beacb",
+      "entry_point": "bot.py",
+      "files": {
+        "board-ranks.npz": "2ac16ca3f646e54dec0f0d88a035d7c537f8e8aca5ea04c397ad157c670cd3c6",
+        "bot.py": "09bdabacfd2d8d9b4ddca317b2cd2b90da8a64f6088898d7eb92cc646cf07c3d",
+        "three-card.npz": "7e166c44e1faf5d0a501afb48da1779365b490d1c2189a11b5cbfed927f0ad8e",
+        "three_card_eval.py": "97a0cf3540a1cae8d5985c1154b22bb52663e23ec4df653d42710998400251df"
+      }
+    },
+    "devin-2": {
+      "path": "/home/ubuntu/repos/hq-followup-7590535507/devin2/bot.py",
+      "bundle_sha256": "0a0eeef6b4c01a22fb7209ef4ec3882dcc0b6d429d4be923e5ef52d8e38c787c",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "7acc5b615bdd197b25ef9ee9f1512a219d0efb1fffd890f33fa027991fa0982f"
+      }
+    },
+    "starter": {
+      "path": "/home/ubuntu/repos/three-card-practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "15c6418bcd3e89f50889b4e7c92713adc3241680b991e54aa4cc86c45c69aa5f",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "6c5c834d538990c84d790d97e43ab320a3e9953e437471d1a1364321c9fa4ef1"
+      }
+    }
+  },
+  "passes": 3,
+  "states_per_pass": 16467,
+  "streams": 140,
+  "python": "3.11.18 (main, Nov 19 2026, 01:16:57) [GCC 11.4.0]",
+  "start_load": [
+    1.14453125,
+    1.0322265625,
+    2.119140625
+  ],
+  "started_at_utc": "2026-12-10T15:12:18.023380+00:00",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "openblas_threads": "1"
+}

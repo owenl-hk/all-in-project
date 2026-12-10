@@ -1,0 +1,62 @@
+{
+  "kit_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "practice_patch_sha256": null,
+  "kit_path": "/home/ubuntu/repos/opus-fast/vendor/all-in-kit",
+  "harness": {
+    "path": "rivals/astra-audit/postflop_followup.py",
+    "sha256": "8edbf3b2fa6af633e12bb80d7ef51d3f515345c6435459996d0b24d3430338f2"
+  },
+  "corpus": {
+    "path": "rivals/astra-audit/evidence/opus-step1/opus-states.jsonl.gz",
+    "sha256": "12e0e829b763bf2ef975ce60e32d411f159cb56e65859864326d9d04d5626660"
+  },
+  "bots": {
+    "part-a": {
+      "path": "/home/ubuntu/repos/hq-followup-7590535507/part-a/bot.py",
+      "bundle_sha256": "15eec9bbbe3ddd6e0fe3b0a77182d77d1f24cce83ea6a1651ab2320802a67448",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "bf6272492b0005db438a06272131b04eb1bc403a4dc6e4db0c2332ea7175989f",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "fallback": {
+      "path": "/home/ubuntu/repos/hq-followup-7590535507/fallback/bot.py",
+      "bundle_sha256": "0298c2ba7fc7b76db993c02d50d6a37fa364c3f66c2fecf302e598dcd535780c",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "e7861ef03b7ece77991886c2d37bd0eb1b90a91e45f04fcd9dbc89f62be75ba8",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "starter": {
+      "path": "/home/ubuntu/repos/opus-fast/vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    }
+  },
+  "passes": 3,
+  "states_per_pass": 13948,
+  "streams": 1,
+  "python": "3.11.18 (main, Nov 19 2026, 01:16:57) [GCC 11.4.0]",
+  "start_load": [
+    1.36083984375,
+    1.119140625,
+    1.978515625
+  ],
+  "started_at_utc": "2026-12-10T15:14:54.656128+00:00",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "openblas_threads": "1"
+}

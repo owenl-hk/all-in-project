@@ -1,0 +1,14 @@
+Target: ('As', '2c', '3d', '4s', '9d') (('Qc', 'Td'), ('5s', '7h'), ('5c', '8h'), ('Ac', 'Kh'), ('Ad', 'Qh'), ('Kc', 'Jd')) (9980, 10040, 10040, 9980, 9980, 9980) vs (9980, 10100, 9980, 9980, 9980, 9980)
+Kit: /home/ubuntu/repos/opus-fast/vendor/all-in-kit/src/allin/__init__.py
+Winners agree on 1356 of 1357 showdowns.
+  board As 2c 3d 4s 9d
+    Qc Td  ended with 9980  we say high (1072)
+    5s 7h  ended with 10100  we say straight (5853)
+    5c 8h  ended with 9980  we say straight (5853)
+    Ac Kh  ended with 9980  we say pair (4105)
+    Ad Qh  ended with 9980  we say pair (4060)
+    Kc Jd  ended with 9980  we say high (1220)
+Wheel suit tiebreaks reached by checker: 1
+FAILED: do not use odds built with these rules yet.
+  - the kit paid different winners
+exit=1

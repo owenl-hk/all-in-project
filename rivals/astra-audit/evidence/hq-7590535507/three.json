@@ -1,0 +1,32 @@
+{
+  "game": {
+    "hole": 3,
+    "board": 5,
+    "use": [],
+    "ranks": "23456789TJQKA",
+    "remove": [],
+    "wild": [],
+    "jokers": 0,
+    "order": "high pair two-pair trips straight flush full-house quads straight-flush five-kind",
+    "lowest": false
+  },
+  "deals": 400000,
+  "players": 15,
+  "seed": 1,
+  "starting_hands": 1755,
+  "seconds": 2.2,
+  "standard_error": {
+    "0.04": 0.0117,
+    "0.08": 0.0083,
+    "0.13": 0.0065,
+    "0.2": 0.0052,
+    "0.3": 0.0043,
+    "0.42": 0.0036,
+    "0.56": 0.0031,
+    "0.75": 0.0027,
+    "1.0": 0.0023
+  },
+  "fewest_samples": 377,
+  "sha256": "ae53a59723e8507890fd9d20ba133ea22195336f98c4cba36d547f39f0c7d967",
+  "bytes": 677064
+}

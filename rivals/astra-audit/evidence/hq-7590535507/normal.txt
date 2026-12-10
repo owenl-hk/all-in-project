@@ -1,0 +1,4 @@
+Kit: /home/ubuntu/repos/opus-fast/vendor/all-in-kit/src/allin/__init__.py
+Winners agree on 1357 of 1357 showdowns.
+PASSED: the kit agreed on every deal, including each neighbouring pair of hand types.
+exit=0

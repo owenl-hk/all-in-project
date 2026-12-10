@@ -1,0 +1,7 @@
+FAILED: do not use odds built with these rules yet.
+  - rare hands were NOT tested, because the kit's deck couldn't be arranged (ValueError('forced arrangement failure'))
+  - these never met, so check them by hand: full-house over flush
+  - never dealt, so check them by hand: quads, straight-flush
+Kit: /home/ubuntu/repos/opus-fast/vendor/all-in-kit/src/allin/__init__.py
+Winners agree on 100 of 100 showdowns.
+exit=1

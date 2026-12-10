@@ -1,0 +1,2 @@
+fresh decide returned 275
+fresh act on request 100 Action(kind='raise', amount=275)

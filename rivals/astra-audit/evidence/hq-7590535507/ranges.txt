@@ -1,0 +1,5 @@
+AA-only range with Ac blocked: AA draws, first/second opponent: [42, 0] of 42
+Returned equity: 0.0 first deal: [[48, 45], [49, 50], [10, 46]]
+{"removed": [], "wild": [], "classes": [167, 167]}
+{"removed": ["Qc"], "wild": [], "classes": [352, 388]}
+{"removed": [], "wild": ["Js"], "classes": [364, 389]}

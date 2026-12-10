@@ -1,0 +1,17 @@
+{
+  "version-3": {
+    "postflop": 6849,
+    "over_1ms": 63,
+    "share_over_1ms": 0.009198423127463863
+  },
+  "devin-2": {
+    "postflop": 6849,
+    "over_1ms": 25,
+    "share_over_1ms": 0.0036501679077237553
+  },
+  "starter": {
+    "postflop": 6849,
+    "over_1ms": 12,
+    "share_over_1ms": 0.0017520805957074025
+  }
+}

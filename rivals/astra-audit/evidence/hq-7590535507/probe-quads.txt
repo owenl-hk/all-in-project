@@ -1,0 +1,27 @@
+('9s', 'Ts', 'Js', '9c', '2d') (('7h', '3s'), ('9h', '9d'), ('Qs', 'Ks'), ('Ac', 'Kd'), ('Ad', 'Qh'), ('6c', '5c')) (9980, 9980, 10100, 9980, 9980, 9980)
+Kit: /home/ubuntu/repos/opus-fast/vendor/all-in-kit/src/allin/__init__.py
+Winners agree on 212 of 238 showdowns.
+  board 9s Ts Js 9c 2d
+    7h 3s  ended with 9980  we say pair (2899)
+    9h 9d  ended with 9980  we say quads (7398)
+    Qs Ks  ended with 10100  we say straight-flush (7304)
+    Ac Kd  ended with 9980  we say pair (3035)
+    Ad Qh  ended with 9980  we say pair (3026)
+    6c 5c  ended with 9980  we say pair (2898)
+  board 7d 6d 8d 8h 4d
+    9d 4c  ended with 9980  we say flush (5914)
+    4s 5d  ended with 10100  we say straight-flush (7299)
+    5h 5s  ended with 9980  we say straight (5856)
+    7c 4h  ended with 9980  we say two-pair (4361)
+    8c 8s  ended with 9980  we say quads (7383)
+    9s 7s  ended with 9980  we say two-pair (4362)
+  board Kd Jh Kh Qh 9h
+    Qs Jc  ended with 9980  we say two-pair (4861)
+    Ts Tc  ended with 9980  we say straight (5861)
+    Kc Ks  ended with 9980  we say quads (7448)
+    9c Th  ended with 10100  we say straight-flush (7304)
+    9s Js  ended with 9980  we say two-pair (4850)
+    9d Jd  ended with 9980  we say two-pair (4850)
+FAILED: do not use odds built with these rules yet.
+  - the kit paid different winners
+exit=1
