@@ -32,3 +32,8 @@ sum and per-suit masks instead of expanding it across run-outs, uses a
 bit mask for already-known cards, and shares the run-out column lookup
 between blocker counts and score masking. It retains Part A's run-out
 samples and its last-column masking behavior.
+
+`../claude-opus-fast-c-eight/` starts at Part A's existing minimum of
+eight run-outs, rather than reducing to it after slow turns. It uses the
+same evaluation as `claude-opus-fast-c-work` and does not change bet
+sizes. This variant can change actions, even with frozen clocks.

@@ -2,7 +2,9 @@ import importlib.util
 from pathlib import Path
 import random
 import unittest
+from unittest.mock import patch
 
+from allin.harness import warm_up_states
 import numpy as np
 
 
@@ -31,3 +33,11 @@ class OpusFastCTest(unittest.TestCase):
                     for candidate in candidates:
                         for left, right in zip(expected, candidate.study(hole, board, width)):
                             np.testing.assert_array_equal(left, right)
+
+    def test_eight_runout_variant_uses_cap_from_first_flop(self):
+        variant = load_variant("claude-opus-fast-c-eight")
+        bot = variant.RangeBot()
+        with patch.object(variant, "study", wraps=variant.study) as study:
+            for state in warm_up_states():
+                bot.act(state)
+        self.assertEqual([call.args[2] for call in study.call_args_list], [8, 8])
