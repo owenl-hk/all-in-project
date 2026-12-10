@@ -1,0 +1,1373 @@
+{
+  "kit": "/home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/__init__.py",
+  "ante": 0,
+  "engine_decisions": {
+    "engine-2-seats": 74,
+    "engine-3-seats": 20,
+    "engine-4-seats": 4,
+    "engine-5-seats": 13,
+    "below-blind-or-ante": 3,
+    "side-pots": 1,
+    "short-hero": 10,
+    "short-blind": 3,
+    "cap": 1
+  },
+  "engine_results": {
+    "engine-2-seats": {
+      "hands": 20,
+      "problems": []
+    },
+    "engine-3-seats": {
+      "hands": 6,
+      "problems": []
+    },
+    "engine-4-seats": {
+      "hands": 1,
+      "problems": []
+    },
+    "engine-5-seats": {
+      "hands": 45,
+      "problems": []
+    },
+    "below-blind-or-ante": {
+      "starting_stacks": [
+        7,
+        5,
+        3,
+        2000,
+        2000
+      ],
+      "final_stacks": [
+        0,
+        0,
+        3,
+        2000,
+        2012
+      ],
+      "moves": [
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 4,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        }
+      ],
+      "problems": []
+    },
+    "side-pots": {
+      "starting_stacks": [
+        2000,
+        5,
+        13,
+        27
+      ],
+      "final_stacks": [
+        1973,
+        0,
+        44,
+        28
+      ],
+      "moves": [
+        {
+          "street": "preflop",
+          "seat": 1,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "raise",
+            "amount": 27
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 0,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        }
+      ],
+      "problems": []
+    },
+    "short-hero": {
+      "starting_stacks": [
+        7,
+        2000,
+        2000,
+        2000
+      ],
+      "final_stacks": [
+        7,
+        2047,
+        1953,
+        2000
+      ],
+      "moves": [
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 0,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 1,
+          "action": {
+            "kind": "raise",
+            "amount": 47
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "flop",
+          "seat": 1,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        },
+        {
+          "street": "flop",
+          "seat": 2,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        },
+        {
+          "street": "turn",
+          "seat": 1,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        },
+        {
+          "street": "turn",
+          "seat": 2,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        },
+        {
+          "street": "river",
+          "seat": 1,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        },
+        {
+          "street": "river",
+          "seat": 2,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        }
+      ],
+      "problems": []
+    },
+    "short-blind": {
+      "starting_stacks": [
+        7,
+        2000,
+        2000,
+        2000
+      ],
+      "final_stacks": [
+        14,
+        1993,
+        2000,
+        2000
+      ],
+      "moves": [
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "fold",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 1,
+          "action": {
+            "kind": "check",
+            "amount": 0
+          }
+        }
+      ],
+      "problems": []
+    },
+    "cap": {
+      "starting_stacks": [
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "final_stacks": [
+        0,
+        0,
+        0,
+        8000
+      ],
+      "moves": [
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 0,
+          "action": {
+            "kind": "raise",
+            "amount": 2000
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 1,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 2,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        },
+        {
+          "street": "preflop",
+          "seat": 3,
+          "action": {
+            "kind": "call",
+            "amount": 0
+          }
+        }
+      ],
+      "problems": []
+    }
+  },
+  "direct_actions": {
+    "constructed-call-only": {
+      "kind": "call",
+      "amount": 0
+    },
+    "constructed-check-only": {
+      "kind": "check",
+      "amount": 0
+    },
+    "constructed-cap": {
+      "kind": "raise",
+      "amount": 290
+    },
+    "engine-2-seats": {
+      "kind": "raise",
+      "amount": 47
+    },
+    "restart": {
+      "kind": "check",
+      "amount": 0
+    },
+    "engine-3-seats": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "engine-4-seats": {
+      "kind": "raise",
+      "amount": 47
+    },
+    "engine-5-seats": {
+      "kind": "raise",
+      "amount": 47
+    },
+    "below-blind-or-ante": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "call-only": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "multiple-live-all-ins": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "hero-below-bb": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "side-pots": {
+      "kind": "call",
+      "amount": 0
+    },
+    "short-hero": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "short-blind": {
+      "kind": "fold",
+      "amount": 0
+    },
+    "check-only": {
+      "kind": "check",
+      "amount": 0
+    },
+    "cap": {
+      "kind": "raise",
+      "amount": 2000
+    },
+    "cap-hand": {
+      "kind": "raise",
+      "amount": 2000
+    }
+  },
+  "restart_harness_reply": {
+    "id": 1,
+    "kind": "check",
+    "amount": 0
+  },
+  "continuous_restart_action": {
+    "kind": "check",
+    "amount": 0
+  },
+  "states": {
+    "constructed-call-only": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 3,
+      "hole_cards": [
+        "As",
+        "Kd"
+      ],
+      "board": [
+        "Kh",
+        "7c",
+        "2d"
+      ],
+      "street": "flop",
+      "button": 0,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 210,
+      "stacks": [
+        2000,
+        1990,
+        1860,
+        1940,
+        2000,
+        2000
+      ],
+      "bets": [
+        0,
+        0,
+        80,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "to_call": 80,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": [
+        [
+          "preflop",
+          3,
+          "raise",
+          60
+        ],
+        [
+          "preflop",
+          4,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          5,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          0,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          1,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "flop",
+          2,
+          "raise",
+          80
+        ]
+      ]
+    },
+    "constructed-check-only": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 3,
+      "hole_cards": [
+        "As",
+        "Kd"
+      ],
+      "board": [
+        "Kh",
+        "7c",
+        "2d",
+        "9s",
+        "4h"
+      ],
+      "street": "river",
+      "button": 0,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 290,
+      "stacks": [
+        2000,
+        1990,
+        1860,
+        1860,
+        2000,
+        2000
+      ],
+      "bets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "to_call": 0,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": [
+        [
+          "preflop",
+          3,
+          "raise",
+          60
+        ],
+        [
+          "preflop",
+          4,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          5,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          0,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          1,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "flop",
+          2,
+          "raise",
+          80
+        ],
+        [
+          "flop",
+          3,
+          "call",
+          0
+        ],
+        [
+          "turn",
+          2,
+          "check",
+          0
+        ],
+        [
+          "turn",
+          3,
+          "check",
+          0
+        ],
+        [
+          "river",
+          2,
+          "check",
+          0
+        ]
+      ]
+    },
+    "constructed-cap": {
+      "hand_number": 200,
+      "blind_level": 1,
+      "seat": 3,
+      "hole_cards": [
+        "As",
+        "Kd"
+      ],
+      "board": [
+        "Kh",
+        "7c",
+        "2d",
+        "9s",
+        "4h"
+      ],
+      "street": "river",
+      "button": 0,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 290,
+      "stacks": [
+        2000,
+        1990,
+        1860,
+        1860,
+        2000,
+        2000
+      ],
+      "bets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "to_call": 0,
+      "min_raise_to": 20,
+      "max_raise_to": 1860,
+      "history": [
+        [
+          "preflop",
+          3,
+          "raise",
+          60
+        ],
+        [
+          "preflop",
+          4,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          5,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          0,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          1,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "flop",
+          2,
+          "raise",
+          80
+        ],
+        [
+          "flop",
+          3,
+          "call",
+          0
+        ],
+        [
+          "turn",
+          2,
+          "check",
+          0
+        ],
+        [
+          "turn",
+          3,
+          "check",
+          0
+        ],
+        [
+          "river",
+          2,
+          "check",
+          0
+        ]
+      ]
+    },
+    "engine-2-seats": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "7c",
+        "Qc"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 0,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 30,
+      "stacks": [
+        1990,
+        1980
+      ],
+      "bets": [
+        10,
+        20
+      ],
+      "in_hand": [
+        true,
+        true
+      ],
+      "to_call": 10,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": []
+    },
+    "restart": {
+      "hand_number": 2,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "4c",
+        "9h"
+      ],
+      "board": [
+        "6c",
+        "As",
+        "2c"
+      ],
+      "street": "flop",
+      "button": 1,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 40,
+      "stacks": [
+        3045,
+        915
+      ],
+      "bets": [
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true
+      ],
+      "to_call": 0,
+      "min_raise_to": 20,
+      "max_raise_to": 3045,
+      "history": [
+        [
+          "preflop",
+          1,
+          "call",
+          0
+        ],
+        [
+          "preflop",
+          0,
+          "check",
+          0
+        ]
+      ]
+    },
+    "engine-3-seats": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "8c",
+        "3d"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 2,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 50,
+      "stacks": [
+        1990,
+        1980,
+        1980
+      ],
+      "bets": [
+        10,
+        20,
+        20
+      ],
+      "in_hand": [
+        true,
+        true,
+        true
+      ],
+      "to_call": 10,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": [
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ]
+      ]
+    },
+    "engine-4-seats": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "Ac",
+        "6s"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 1,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 30,
+      "stacks": [
+        2000,
+        2000,
+        1990,
+        1980
+      ],
+      "bets": [
+        0,
+        0,
+        10,
+        20
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 20,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": []
+    },
+    "engine-5-seats": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "Ks",
+        "8c"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 2,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 30,
+      "stacks": [
+        2000,
+        2000,
+        2000,
+        1990,
+        1980
+      ],
+      "bets": [
+        0,
+        0,
+        0,
+        10,
+        20
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 20,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": []
+    },
+    "below-blind-or-ante": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 2,
+      "hole_cards": [
+        "9h",
+        "3s"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 4,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 12,
+      "stacks": [
+        0,
+        0,
+        3,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        5,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 3,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": []
+    },
+    "call-only": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 2,
+      "hole_cards": [
+        "9h",
+        "3s"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 4,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 12,
+      "stacks": [
+        0,
+        0,
+        3,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        5,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 3,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": []
+    },
+    "multiple-live-all-ins": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 2,
+      "hole_cards": [
+        "9h",
+        "3s"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 4,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 12,
+      "stacks": [
+        0,
+        0,
+        3,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        5,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 3,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": []
+    },
+    "hero-below-bb": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 2,
+      "hole_cards": [
+        "9h",
+        "3s"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 4,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 12,
+      "stacks": [
+        0,
+        0,
+        3,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        5,
+        0,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 3,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": []
+    },
+    "side-pots": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 0,
+      "hole_cards": [
+        "7d",
+        "9d"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 2,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 65,
+      "stacks": [
+        1980,
+        0,
+        0,
+        0
+      ],
+      "bets": [
+        20,
+        5,
+        13,
+        27
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 7,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": [
+        [
+          "preflop",
+          1,
+          "call",
+          0
+        ],
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "preflop",
+          3,
+          "raise",
+          27
+        ]
+      ]
+    },
+    "short-hero": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 3,
+      "hole_cards": [
+        "9h",
+        "2c"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 0,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 30,
+      "stacks": [
+        7,
+        1990,
+        1980,
+        2000
+      ],
+      "bets": [
+        0,
+        10,
+        20,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 20,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": []
+    },
+    "short-blind": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 2,
+      "hole_cards": [
+        "9h",
+        "2c"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 3,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 27,
+      "stacks": [
+        0,
+        1980,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        20,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 20,
+      "min_raise_to": 40,
+      "max_raise_to": 2000,
+      "history": []
+    },
+    "check-only": {
+      "hand_number": 1,
+      "blind_level": 1,
+      "seat": 1,
+      "hole_cards": [
+        "7d",
+        "9d"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 3,
+      "small_blind": 10,
+      "big_blind": 20,
+      "pot": 27,
+      "stacks": [
+        0,
+        1980,
+        2000,
+        2000
+      ],
+      "bets": [
+        7,
+        20,
+        0,
+        0
+      ],
+      "in_hand": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "to_call": 0,
+      "min_raise_to": null,
+      "max_raise_to": null,
+      "history": [
+        [
+          "preflop",
+          2,
+          "fold",
+          0
+        ],
+        [
+          "preflop",
+          3,
+          "fold",
+          0
+        ]
+      ]
+    },
+    "cap": {
+      "hand_number": 200,
+      "blind_level": 8,
+      "seat": 0,
+      "hole_cards": [
+        "3c",
+        "Kc"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 3,
+      "small_blind": 200,
+      "big_blind": 400,
+      "pot": 1400,
+      "stacks": [
+        1800,
+        1600,
+        1600,
+        1600
+      ],
+      "bets": [
+        200,
+        400,
+        400,
+        400
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 200,
+      "min_raise_to": 800,
+      "max_raise_to": 2000,
+      "history": [
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "preflop",
+          3,
+          "call",
+          0
+        ]
+      ]
+    },
+    "cap-hand": {
+      "hand_number": 200,
+      "blind_level": 8,
+      "seat": 0,
+      "hole_cards": [
+        "3c",
+        "Kc"
+      ],
+      "board": [],
+      "street": "preflop",
+      "button": 3,
+      "small_blind": 200,
+      "big_blind": 400,
+      "pot": 1400,
+      "stacks": [
+        1800,
+        1600,
+        1600,
+        1600
+      ],
+      "bets": [
+        200,
+        400,
+        400,
+        400
+      ],
+      "in_hand": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "to_call": 200,
+      "min_raise_to": 800,
+      "max_raise_to": 2000,
+      "history": [
+        [
+          "preflop",
+          2,
+          "call",
+          0
+        ],
+        [
+          "preflop",
+          3,
+          "call",
+          0
+        ]
+      ]
+    }
+  },
+  "faults": []
+}
