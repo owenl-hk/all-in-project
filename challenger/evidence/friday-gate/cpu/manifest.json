@@ -1,0 +1,51 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "13bc8d89a768fa20e42fcc9e54e3e9778ef62391",
+  "project_dirty": false,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "c24c240ca6ff98a5179449e6c217e2c1091339d8d5e161ab946aa08d9785974c"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "corpus": {
+    "path": "challenger/evidence/follow-up/challenger-decision-states.jsonl.gz",
+    "sha256": "4b7d0baa2e9c87366babaae8615a848c7e774640f9f78aac7e933bc187e010ab"
+  },
+  "bots": {
+    "baseline": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    "candidate": {
+      "path": "challenger/entry/bot.py",
+      "bundle_sha256": "14db80f7390789713ae35ea3bf184ddd9c872554ff4b182f7e3390355ebf7dda",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "8e8a6b6523ad5093493e2c000540a664ff483558e42f54567a308ac5dc06d444",
+        "event.toml": "0e347f72ad14226d80963005e9a32fab2612b4bf27183c72c25d1c20b3a7628f"
+      }
+    }
+  },
+  "states": 28507,
+  "passes": 3,
+  "measurement": "child process CPU, before send to after reply",
+  "started_at_utc": "2026-12-10T00:46:20.122391+00:00",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}
