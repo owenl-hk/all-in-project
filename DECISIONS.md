@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-10 — Friday's first upload is the official starter
+
+**Decision:** Owen confirmed that the official starter goes in first as the safety upload. If HQ has not named a file by 16:35 on Friday, Owen uploads the starter without waiting. A tested better bot can replace it until the 18:00 lock. This does not approve entering the challenger, which Owen decides on Friday.
+
+**Why:** A working entry is in place early, so an unfinished adaptation or an unavailable HQ cannot leave the team without one.
+
+**Reopen when:** The organisers change the upload rules or schedule, or the updated starter fails its smoke test.
+
 ## 2026-12-09 — Pair benchmark arms through the pinned official simulator
 
 **Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table. Keep official local limits as the default; use separately labelled `seeded-replay` with relaxed wall-clock limits only to check outcomes.

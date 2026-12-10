@@ -33,6 +33,7 @@ Devin or Claude can run these blocks on the venue laptop. Each block is a subshe
   test "$(git branch --show-current)" = main || { echo "STOP: $desk/team is not on main"; exit 1; }
   git pull --ff-only
   git submodule update --init
+  test -z "$(git -C vendor/all-in-kit status --porcelain)" || { echo "STOP: the kit has local changes"; exit 1; }
   uv sync --locked --python 3.11
   .venv/bin/python -B -m experiments.check_submission vendor/all-in-kit/examples/starter_bot.py --startup
   echo "READY: $desk/team at $(git rev-parse --short HEAD)"
@@ -76,6 +77,7 @@ Read the full diff and release instructions first. In particular, inspect the of
   read -r old arrow new < "$run/kit-revisions"
   test "$old" = "$(git rev-parse HEAD:"$kit")"
   git -C "$kit" checkout --detach "$new"
+  test -z "$(git -C "$kit" status --porcelain)" || { echo "STOP: the kit has local changes, so its starter may not be the organisers'"; exit 1; }
   uv sync --python 3.11 --reinstall-package allin
   .venv/bin/python -c 'import allin; from pathlib import Path; assert Path(allin.__file__).resolve().is_relative_to(Path("vendor/all-in-kit/src").resolve())'
   starter="$desk/team/$kit/examples/starter_bot.py"
@@ -137,13 +139,15 @@ WRITTEN = {
     "cap, three left on 6000/4000/2000": (31, 82 / 3, 65 / 3, 10, 6, 4),
 }
 # Per table: the hand each seat went out on, its stack at the start of that hand, final stacks.
+# The knock-outs are on hands 2-6 so they fit a much shorter hand cap.
+assert WRITTEN_CAP >= 6, "these five tables need a cap of at least 6 hands"
 N = None
 FINISHES = (
-    ((N, 50, 40, 30, 20, 10), (N, 2500, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
-    ((N, 50, 50, 30, 20, 10), (N, 3000, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
-    ((N, 50, 50, 30, 20, 10), (N, 2500, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
-    ((N, N, 40, 30, 20, 10), (N, N, 2500, 2500, 2500, 2500), (9000, 3000, 0, 0, 0, 0)),
-    ((N, N, N, 30, 20, 10), (N, N, N, 2500, 2500, 2500), (6000, 4000, 2000, 0, 0, 0)),
+    ((N, 6, 5, 4, 3, 2), (N, 2500, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
+    ((N, 6, 6, 4, 3, 2), (N, 3000, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
+    ((N, 6, 6, 4, 3, 2), (N, 2500, 2500, 2500, 2500, 2500), (12000, 0, 0, 0, 0, 0)),
+    ((N, N, 5, 4, 3, 2), (N, N, 2500, 2500, 2500, 2500), (9000, 3000, 0, 0, 0, 0)),
+    ((N, N, N, 4, 3, 2), (N, N, N, 2500, 2500, 2500), (6000, 4000, 2000, 0, 0, 0)),
 )
 
 
