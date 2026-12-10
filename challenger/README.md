@@ -51,8 +51,11 @@ uv run --no-sync python -B -m challenger.validation.friday_check challenger/entr
   --python python3.11 --output "$HOME/friday-challenger.zip"
 ```
 
-Use a new ZIP path outside the bot directory. The command checks the profile
-against the loaded kit, prints the archive SHA-256, runs the Python 3.11 startup
+Use a new ZIP path outside the bot directory. The command lists loaded kit
+source differences from the submodule pin and fails when any
+`EVENT_STRUCTURE` field differs from the recorded snapshot. It checks the profile
+against the loaded kit but does not check the written scoring rule (#11).
+It prints the archive SHA-256, runs the Python 3.11 startup
 preflight on that ZIP, and plays 20 in-process tables from its extracted files.
 Any kit problem or internal starter fallback fails the check. This is a local
 readiness check, not a server timing, upload or entry approval.

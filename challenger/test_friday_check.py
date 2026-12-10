@@ -1,7 +1,8 @@
 import contextlib
-from dataclasses import replace
+from dataclasses import make_dataclass, replace
 import io
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -15,6 +16,33 @@ ENTRY = Path(__file__).resolve().parent / "entry"
 
 
 class FridayCheckTests(unittest.TestCase):
+    def test_structure_reports_changed_added_and_missing_fields(self):
+        values = dict(friday_check.STRUCTURE_SNAPSHOT)
+        values["hands_per_level"] = 30
+        values["ante_bb_divisor"] = 2
+        del values["max_hands"]
+        structure = make_dataclass("ChangedStructure", values)(**values)
+        with self.assertRaises(ValueError) as raised:
+            friday_check.check_structure(structure)
+        message = str(raised.exception)
+        self.assertIn("hands_per_level: expected 25, loaded 30", message)
+        self.assertIn("ante_bb_divisor: unexpected field (loaded 2)", message)
+        self.assertIn("max_hands: missing field (expected 200)", message)
+
+    def test_kit_source_differences_report_live_files_against_pin(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "src"
+            copytree(friday_check.KIT / "src", source)
+            (source / "allin/scoring.py").write_text("# modified\n")
+            (source / "allin/house.py").unlink()
+            (source / "allin/new_rule.py").touch()
+            _, differences = friday_check.kit_source_differences(source)
+        self.assertEqual(differences, [
+            ("src/allin/house.py", "missing"),
+            ("src/allin/new_rule.py", "added"),
+            ("src/allin/scoring.py", "modified"),
+        ])
+
     def test_silent_starter_fallback_fails_command_even_with_clean_kit(self):
         load = friday_check.load_bot_class
 

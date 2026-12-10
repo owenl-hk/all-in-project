@@ -1,8 +1,10 @@
 """Build and verify a trusted challenger bundle against the loaded kit."""
 
 import argparse
+from dataclasses import asdict
 import hashlib
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import tomllib
@@ -16,12 +18,60 @@ from allin.local import Entrant, play_match
 from allin.table import EVENT_STRUCTURE
 
 from experiments import check_submission
-from experiments.benchmark import bot_identity
+from experiments.benchmark import KIT, ROOT, bot_identity, git
 
 
 TABLES = 20
 SEED = 20261305
 OPPONENTS = ("tag", "tag", "caller", "caller", "random")
+STRUCTURE_SNAPSHOT = {
+    "starting_stack": 2000,
+    "blind_levels": (
+        (10, 20), (15, 30), (25, 50), (50, 100),
+        (75, 150), (100, 200), (150, 300), (200, 400),
+    ),
+    "hands_per_level": 25,
+    "max_hands": 200,
+}
+
+
+def same(actual, target):
+    if type(actual) is not type(target):
+        return False
+    if isinstance(target, (list, tuple)):
+        return len(actual) == len(target) and all(same(a, b) for a, b in zip(actual, target))
+    return actual == target
+
+
+def check_structure(structure):
+    actual = asdict(structure)
+    differences = []
+    for name in sorted(actual.keys() | STRUCTURE_SNAPSHOT.keys()):
+        if name not in STRUCTURE_SNAPSHOT:
+            differences.append(f"{name}: unexpected field (loaded {actual[name]!r})")
+        elif name not in actual:
+            differences.append(f"{name}: missing field (expected {STRUCTURE_SNAPSHOT[name]!r})")
+        elif not same(actual[name], STRUCTURE_SNAPSHOT[name]):
+            differences.append(f"{name}: expected {STRUCTURE_SNAPSHOT[name]!r}, loaded {actual[name]!r}")
+    if differences:
+        raise ValueError("EVENT_STRUCTURE does not match the recorded snapshot:\n  " + "\n  ".join(differences))
+
+
+def kit_source_differences(loaded_src):
+    pin = git(ROOT, "rev-parse", "HEAD:vendor/all-in-kit")
+    pinned_files = set(git(KIT, "ls-tree", "-r", "--name-only", pin, "--", "src").splitlines())
+    loaded_files = {
+        "src/" + path.relative_to(loaded_src).as_posix()
+        for path in loaded_src.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    differences = [(name, "added") for name in loaded_files - pinned_files]
+    differences.extend((name, "missing") for name in pinned_files - loaded_files)
+    for name in pinned_files & loaded_files:
+        expected = subprocess.check_output(("git", "-C", str(KIT), "show", f"{pin}:{name}"))
+        if (loaded_src.parent / name).read_bytes() != expected:
+            differences.append((name, "modified"))
+    return pin, sorted(differences)
 
 
 def check_profile(directory, structure):
@@ -33,13 +83,6 @@ def check_profile(directory, structure):
         "blind_levels": [list(level) for level in structure.blind_levels],
         "scoring_metric": "table_points",
     }
-
-    def same(actual, target):
-        if type(actual) is not type(target):
-            return False
-        if isinstance(target, list):
-            return len(actual) == len(target) and all(same(a, b) for a, b in zip(actual, target))
-        return actual == target
 
     mismatches = [
         f"{key}: event.toml={profile.get(key)!r}; kit={value!r}"
@@ -133,7 +176,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     directory = args.bot_directory.resolve()
     archive = args.output.resolve()
+    print("This command does NOT check the written scoring rule (see #11).", flush=True)
     try:
+        pin, differences = kit_source_differences(Path(allin.__file__).resolve().parent.parent)
+        print(f"Kit source differences from pin {pin}:", flush=True)
+        for name, status in differences:
+            print(f"  {status}: {name}", flush=True)
+        if not differences:
+            print("  none", flush=True)
+        check_structure(EVENT_STRUCTURE)
+        print("EVENT_STRUCTURE: matches recorded snapshot", flush=True)
         check_profile(directory, EVENT_STRUCTURE)
         print("Profile: matches loaded kit", flush=True)
         digest = build_bundle(directory, archive)
@@ -145,7 +197,7 @@ def main(argv=None):
             if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
                 raise ValueError("upload ZIP changed during startup check")
             check_tables(entry)
-    except (BotLoadError, OSError, RuntimeError, ValueError) as error:
+    except (BotLoadError, OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     print("PASS: Friday readiness checks (local)")

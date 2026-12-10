@@ -1,0 +1,7 @@
+This command does NOT check the written scoring rule (see #11).
+Kit source differences from pin 5b2b58fe4558e87c3bc6c4835041a9321900a8db:
+  modified: src/allin/hand.py
+  modified: src/allin/table.py
+FAIL: EVENT_STRUCTURE does not match the recorded snapshot:
+  ante_bb_divisor: unexpected field (loaded 2)
+Exit: 1
