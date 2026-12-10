@@ -10,6 +10,37 @@ approved for competition entry. Owen decides that on Friday.
 | `claude-opus/bot.py` | Claude Opus (xhigh), sent by Owen in two parts and joined | 10 Dec 2026 | `a85543e2…b9a68f` |
 | `devin-2/bot.py` | A second Devin session, sent by Owen; three wrapped lines rejoined | 10 Dec 2026 | `7acc5b61…a0982f` |
 
+## Does Opus's speed matter? Not much
+
+On Devin's Linux host (`8812c11`), Opus went over 1 ms on 0.25% of all moves and 1.1% after the flop. HQ took each bot's
+share of moves over the limit at several server speeds, and lost moves at random at that rate, 400 tables a cell.
+
+| Server against Devin's host | Opus moves lost after the flop | Opus − ChatGPT, all six different | Opus − ChatGPT, two of each | Opus − Devin 2, all six different |
+| --- | ---: | ---: | ---: | ---: |
+| Same | 1.1% | +6.10 | +7.05 | +5.22 |
+| 1.5 times slower | 7.7% | +6.66 | +6.05 | +5.62 |
+| 2 times slower | 40.5% | +3.80 | +5.70 | +1.86 (interval includes 0) |
+| 3 times slower | 58.7% | +2.93 | +4.09 | −0.95 (interval includes 0) |
+| 1.5 times, harsh | all facing a bet | +6.86 | +5.24 | +7.28 |
+| 2 times, harsh | all facing a bet | +4.37 | +5.61 | +3.96 |
+
+Opus − ChatGPT is above zero in every cell. Devin 2 and the rest were given the starter's timings, since Devin 2 has
+no Linux timing of its own. The harsh runs double the rate and only lose moves that face a bet. The simulation doesn't
+cover a server that kills the bot for being stuck (10 ms).
+
+## Which bots survive new rules
+
+`triage.py` answers this in about 20 seconds. On practice kits:
+
+| Rule | Starter | Opus with fallback | ChatGPT | Devin 2 |
+| --- | --- | --- | --- | --- |
+| Three hole cards | works | fails before the flop | fails | ignores card 3 at first |
+| Omaha | fails, because HQ's kit didn't update `chen` | fails | fails | ignores cards 3 and 4 |
+| Short deck | works | works | works | works |
+
+"Works" means no failures and every card matters. It doesn't mean the odds inside the bot are still right: short deck
+changes them all.
+
 ## Four-way contest: Claude Opus still leads
 
 | Line-up | Tables | Opus | ChatGPT | Devin 2 | Ours |

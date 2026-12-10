@@ -1,7 +1,8 @@
 """Round-robin checks between trusted bots, in process, on the pinned kit.
 
 usage: arena.py PLAN OUT NAME=path ...   PLAN lines: label|lineup,of,six|seed|tables
-Speed is not enforced here; it is measured separately."""
+Speed isn't enforced. SLOW=0..4 loses moves at the rates in results/late-rates.json, for a server
+1, 1.25, 1.5, 2 or 3 times slower than Devin's. HARSH=1 loses twice as many, all facing a bet."""
 import json, sys, random, statistics, multiprocessing as mp
 from collections import Counter
 from pathlib import Path
@@ -23,6 +24,22 @@ def job(a):
                     try: return real(self, st)
                     except Exception as e: hidden[n, "hidden " + type(e).__name__ + ": " + str(e)[:60]] += 1; raise
                 setattr(c, method, wrapped)
+    # SLOW=index into the measured share of decisions over 1 ms at that server speed
+    if "SLOW" in os.environ:
+        from allin.bot import Action
+        rates = json.load(open(Path(__file__).with_name("results") / "late-rates.json")); slow = int(os.environ["SLOW"]); coin = random.Random(seed)
+        src = {"opus": "part-a", "work": "work", "astra": "astra"}
+        for n, c in cls.items():
+            p = {k: v[slow] for k, v in rates[src.get(n, "starter")].items()}
+            def late(self, st, real=c.act, p=p, n=n):
+                a = real(self, st); hidden[n, "turns"] += 1
+                rate = p["preflop" if st.street == "preflop" else "postflop"]
+                if os.environ.get("HARSH"): rate = 0 if st.to_call == 0 else min(1, 2 * rate)
+                if coin.random() < rate:
+                    hidden[n, "late"] += 1
+                    return Action.check() if st.to_call == 0 else Action.fold()
+                return a
+            c.act = late
     line = [Entrant(n, (lambda _, c=cls[n]: c()) if n in BOTS else HOUSE_BOTS[n], house=True) for n in names]
     out = []
     for t in play_match(line, tables, seed).tables:
