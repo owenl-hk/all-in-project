@@ -42,3 +42,8 @@ sizes. This variant can change actions, even with frozen clocks.
 only scores the 70%-pot raise and the existing eligible jam postflop
 (instead of also trying 40% and 110%). Checking/calling, folding and
 minimum/maximum raise handling are unchanged.
+
+`../claude-opus-fast-c-four/` limits flop and turn evaluation to four
+run-outs and retains all existing bet sizes. Its four-column win count
+uses a NumPy integer sum because four bytes do not fill the original
+packed 64-bit win counter.

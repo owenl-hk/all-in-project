@@ -42,6 +42,15 @@ class OpusFastCTest(unittest.TestCase):
                 bot.act(state)
         self.assertEqual([call.args[2] for call in study.call_args_list], [8, 8])
 
+    def test_four_runout_variant_handles_all_postflop_streets(self):
+        variant = load_variant("claude-opus-fast-c-four")
+        bot = variant.RangeBot()
+        self.assertEqual(bot.width, 4)
+        for street in (3, 4, 5):
+            equity, buckets, live = variant.study([0, 1], [2, 6, 10, 14, 18][:street], bot.width)
+            self.assertEqual(equity.shape, buckets.shape)
+            self.assertTrue(np.isfinite(equity[live > 0]).all())
+
     def test_fewer_bets_reduces_deep_flop_to_one_raise_candidate(self):
         preflop, flop, _ = warm_up_states()
         for name, candidates in (("claude-opus-fast-c-work", 3),
