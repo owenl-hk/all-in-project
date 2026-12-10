@@ -1,0 +1,10 @@
+Profile: matches loaded kit
+ZIP SHA-256: dcaaf2ac1d64f1a8324c3c6e50b47c1a250db76f40cb9787a0037972c1dd90df  /home/ubuntu/friday-check-job2/pin.zip
+Local preflight; the private uploader remains authoritative.
+Target: Python 3.11.18 (/home/ubuntu/.pyenv/versions/3.11.18/bin/python3.11)
+Static checks: passed
+Startup: passed (pinned harness replied ready)
+Shutdown: clean exit
+Tables: 20; kit problems: 0; internal starter fallbacks: 0
+PASS: Friday readiness checks (local)
+exit=0

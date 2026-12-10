@@ -41,6 +41,23 @@ uv run --no-sync python -B -m unittest discover -s challenger -v
 uv run --no-sync python -B -m unittest discover -s tests -v
 ```
 
+### Friday readiness check
+
+From the repository root, with the kit and dependencies synced and Python 3.11
+with NumPy available:
+
+```sh
+uv run --no-sync python -B -m challenger.validation.friday_check challenger/entry \
+  --python python3.11 --output "$HOME/friday-challenger.zip"
+```
+
+Use a new ZIP path outside the bot directory. The command checks the profile
+against the loaded kit, prints the archive SHA-256, runs the Python 3.11 startup
+preflight on that ZIP, and plays 20 in-process tables from its extracted files.
+Any kit problem or internal starter fallback fails the check. This is a local
+readiness check, not a server timing, upload or entry approval.
+[Verification commands and output](evidence/friday-gate/job2/).
+
 Each benchmark command needs a new output directory. The arms use the same
 five house bots, paired seeds and seats, and the pinned kit's table points.
 
