@@ -32,9 +32,11 @@ Flags combine. The output prints the best hands, the hand at each cut-off and wh
 
 ## In a bot
 
-Copy `lookup.py` and the `.npz` into the entry. `lookup.py` starts with examples: hand percentile, all-in win
-chance against a range, share against several random hands, and win chance after the flop. The `.npz` also has
-the arrays behind them, best hand first: `names`, `share`, `percent`, `widths`, `equity` and `crowd`.
+Copy `lookup.py` and the `.npz` next to `bot.py` in the ZIP. The comments at the top of `lookup.py` show the calls:
+hand percentile, all-in win chance against a range, share against several random hands, and win chance after the
+flop. Give `Odds` the SHA-256 that `odds.py` prints, so a wrong or damaged file stops the bot at startup. Pasting
+`lookup.py` into `bot.py` also works. The `.npz` holds the arrays behind the calls, best hand first: `names`,
+`share`, `percent`, `widths`, `equity` and `crowd`.
 
 ## What was checked, 10 December
 
@@ -46,18 +48,27 @@ the arrays behind them, best hand first: `names`, `share`, `percent`, `widths`, 
   0.15 points on average, with 0.9 points of spread, which is about that table's sampling noise. Eighteen three-card
   figures match a separate PokerKit simulation, apart from one 2.5-point gap (9c 8d 7h against the top 30%).
 
+- **Separate build:** Devin's three-card tables (`5be6d63`) were made without seeing this tool. Both have the same
+  1,755 groups. Equities differ by 0.0 points on average against a random hand, with 0.9 points of spread.
+- **Ranges after the flop:** a first version gave opponents hands that were too weak, so it overstated our chances by
+  up to 18 points. With that fixed, the average error is at most 1.8 points over five range and opponent settings in
+  the three-card game. `tests/test_odds.py` now covers this.
+- **Upload:** the starter with these odds plugged in passes `check_submission --startup` as a ZIP, on the pinned kit and
+  the three-card kit, with `lookup.py` separate or pasted in. It played 900 three-card tables without a fault.
+
 | Game | Starting hands | Build on Owen's Mac | File | `win_chance` p99 on the Mac |
 | --- | ---: | ---: | ---: | ---: |
-| Hold'em | 169 | 3 s | 0.5 MB | 278 µs |
-| Three cards | 1,755 | 3 s | 0.6 MB | 436 µs |
-| Omaha | 16,432 | 13 s | 1.7 MB | 328 µs |
+| Hold'em | 169 | 3 s | 0.5 MB | 144 µs |
+| Three cards | 1,755 | 3 s | 0.7 MB | 228 µs |
+| Omaha | 16,432 | 15 s | 2.4 MB | 196 µs |
 
 ## Limits
 
 - **It supplies odds, not a strategy.** Bet sizes, reads and all-in decisions still belong to the bot, and the Opus
-  bot's after-the-flop code assumes opponents hold two cards.
-- **`win_chance` is rough:** typically 3.5 to 4 points out with 128 samples. Its Linux speed has not been measured.
+  bot's after-the-flop code assumes opponents hold two cards. The demo bot lost to Devin 2 by 7.5 points a table.
+- **`win_chance` is rough:** one answer is typically 4 to 6 points out. `samples` (64) trades accuracy for time. Its
+  **Linux speed has not been measured**, and earlier bots were much slower there than on the Mac.
 - **Four-card hands against tight ranges** are out by about 2 points. `--deals` buys accuracy with time.
-- **Not supported:** more than five hole cards, split high-low pots, discarding or swapping cards, and extra suits.
+- **Not supported:** more than four hole cards, split high-low pots, discarding or swapping cards, and extra suits.
 - A wild card in a flush counts as the highest missing card. Five of a kind ranks highest. Check both against
   the announced rule.

@@ -62,13 +62,25 @@ class OddsTests(unittest.TestCase):
             self.assertTrue(np.array_equal(result[key], again[key]), key)
         with tempfile.TemporaryDirectory() as folder:
             np.savez_compressed(f"{folder}/odds.npz", **result)
-            odds = Odds(f"{folder}/odds.npz")
+            odds = Odds(f"{folder}/odds.npz", samples=2000)
+            with self.assertRaisesRegex(RuntimeError, "not the odds file"):
+                Odds(f"{folder}/odds.npz", sha256="0" * 64)
         for hole, known in ((("As", "Ah"), 0.852), (("Ks", "As"), 0.670), (("2c", "7d"), 0.346)):
             self.assertAlmostEqual(odds.versus(hole, 1.0), known, delta=0.015)
         self.assertEqual(odds.place(("Ah", "As")), 0)
         self.assertLess(odds.percent(("Ks", "Kd")), 0.02)
         self.assertEqual(odds.win_chance(("As", "Ks"), ("Qs", "Js", "Ts"), 3, 0.3), 1.0)
         self.assertAlmostEqual(odds.win_chance(("2c", "3d"), ("As", "Ks", "Qs", "Js", "Ts"), 2), 1 / 3, delta=0.001)
+
+        # on the river, every hand in the range can be counted exactly
+        hole, board, value = ("Jc", "Jd"), ("9s", "8s", "4h", "2d", "Kc"), Evaluator(Game())
+        shown = {number(c) for c in hole + board}
+        for width in (0.04, 0.13, 0.3):
+            top = [h for h in odds.ranked[: int(len(odds.ranked) * width)].tolist() if not shown & set(h)]
+            theirs = value(np.array(top), cards("".join(board)))
+            mine = value(cards("".join(hole)), cards("".join(board)))[0]
+            exact = ((mine > theirs) + 0.5 * (mine == theirs)).mean()
+            self.assertAlmostEqual(odds.win_chance(hole, board, 1, width), exact, delta=0.04)
 
     def check_kit(self, *rules):
         return subprocess.run([sys.executable, str(TOOLS / "check_kit.py"), "--hands", "150", *rules],

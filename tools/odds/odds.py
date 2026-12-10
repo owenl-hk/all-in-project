@@ -61,7 +61,7 @@ class Game:
     lowest: bool = False  # the weakest five cards win
 
     def __post_init__(self):
-        assert 1 <= self.hole <= 5, "1 to 5 hole cards"
+        assert 1 <= self.hole <= 4, "1 to 4 hole cards; five make a file too big to upload"
         assert self.hole + self.board >= 5, "a player needs five cards"
         assert 0 <= self.jokers <= 2, "0 to 2 jokers"
         assert sorted(self.order.split()) == sorted(ORDERS["standard"].split()), "name every category once"
@@ -213,6 +213,7 @@ class Hands:
         self.size = np.bincount(group)
         self.group = np.full(comb(CARDS, game.hole), -1, np.int32)  # by combo_index
         self.group[combo_index(sets)] = group
+        self.sets, self.of = sets, group
         self.example = sets[first][:, ::-1]
         self.names = [self.label(game, e, n) for e, n in zip(self.example.tolist(), self.size.tolist())]
 
@@ -341,6 +342,7 @@ def build(game, deals=0, seed=1, workers=None):
         "widths": np.array(WIDTHS, np.float32),
         "equity": equity[order].T.astype(np.float32),
         "crowd": (won / np.maximum(seen, 1))[:, order].astype(np.float32),
+        "ranked": hands.sets[np.argsort(place[hands.of], kind="stable")].astype(np.uint8),
         "table": Evaluator(game).table, "deck": game.deck(), "cards": np.array([game.hole, game.board]),
         "rank": Evaluator(game).rank, "suit": Evaluator(game).suit, "uses": np.array(game.uses()),
         "names": np.array([hands.names[i] for i in order]),

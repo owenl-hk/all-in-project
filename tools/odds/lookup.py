@@ -1,27 +1,33 @@
 """Read an `odds.py` file inside a bot. Copy this file and the .npz into the entry.
 
-    ODDS = Odds(Path(__file__).with_name("odds.npz"))
+    ODDS = Odds(Path(__file__).with_name("odds.npz"), sha256="...")  # odds.py prints it
     ODDS.percent(state.hole_cards)            # 0.03 means a top-3% starting hand
     ODDS.versus(state.hole_cards, 0.2)        # all-in win chance against a top-20% range
     ODDS.crowd(state.hole_cards, 3)           # share of the pot won against 3 random hands
     ODDS.win_chance(state.hole_cards, state.board, opponents=2, width=0.4)
 """
 
+import hashlib
+import io
 import os
 from itertools import combinations
 from math import comb
+from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 BASE = 14
 FIVE = BASE**5
-TRIES = 4  # hands drawn for each opponent when looking for one inside their range
+TRIES = 6  # hands drawn for each opponent, to find one that shares no card with the rest
 
 
 class Odds:
-    def __init__(self, path, samples=128):
-        with np.load(path, allow_pickle=False) as saved:
+    def __init__(self, path, sha256=None, samples=64):
+        raw = Path(path).read_bytes()
+        if sha256 and hashlib.sha256(raw).hexdigest() != sha256:
+            raise RuntimeError(f"{path} is not the odds file this bot was built with")
+        with np.load(io.BytesIO(raw), allow_pickle=False) as saved:
             data = {key: saved[key] for key in saved.files}
         self.group, self.percents, self.names = data["group"], data["percent"], data["names"]
         self.widths, self.equity, self.crowds = data["widths"].tolist(), data["equity"], data["crowd"]
@@ -34,6 +40,9 @@ class Odds:
         self.uses = data["uses"].tolist()
         rng = np.random.default_rng(7)
         self.shuffles = np.array([rng.permutation(data["deck"]) for _ in range(samples)])
+        self.ranked = data["ranked"].astype(np.int64)  # every holding, best starting hand first
+        self.chances = rng.random((samples, 5, TRIES))
+        self.rows = np.arange(samples)
 
     def numbers(self, cards):
         """Card numbers. Anything that isn't a normal card counts as a joker."""
@@ -74,29 +83,37 @@ class Odds:
 
         Each opponent is given a hand from the top ``width`` of starting hands."""
         mine, shown = self.numbers(hole), self.numbers(board)
-        dead = np.zeros(54, bool)
-        dead[mine + shown] = True
-        count = len(self.shuffles)
-        live = self.shuffles[~dead[self.shuffles]].reshape(count, -1)
         rest = self.board - len(shown)
+        room = (self.shuffles.shape[1] - len(mine) - len(shown) - rest) // self.hole
+        opponents = min(max(opponents, 1), room, 5)
+        count = max(2 * len(self.shuffles) // (opponents + 1), 1)  # fewer deals when each costs more
+        rows, shuffles = self.rows[:count], self.shuffles[:count]
+        used = np.zeros((count, 54), bool)
+        used[:, mine + shown] = True
+        hands = np.empty((count, opponents + 1, self.hole), np.int64)
+        hands[:, 0] = mine
+        if width < 1:
+            within = max(len(self.ranked) * width, 12)
+            for k in range(opponents):
+                drawn = self.ranked.take((self.chances[:count, k] * within).astype(np.int64), 0)
+                free = ~used[rows[:, None, None], drawn].any(2)
+                theirs = drawn[rows, free.argmax(1)]
+                found = free.any(1)
+                blocked = np.flatnonzero(~found)
+                if len(blocked) and k == 0 and found.any():  # every draw clashed: reuse another deal's hand
+                    theirs[blocked] = np.resize(theirs[found], (len(blocked), self.hole))
+                elif len(blocked):  # or take any hand that's left
+                    order = shuffles[blocked]
+                    left = order[~used[blocked[:, None], order]].reshape(len(blocked), -1)
+                    theirs[blocked] = left[:, : self.hole]
+                hands[:, k + 1] = theirs
+                used[rows[:, None], theirs] = True
+        live = shuffles[~used[rows[:, None], shuffles]].reshape(count, -1)
+        if width >= 1:
+            hands[:, 1:] = live[:, rest : rest + opponents * self.hole].reshape(count, opponents, self.hole)
         boards = np.empty((count, self.board), np.int64)
         boards[:, : len(shown)] = shown
         boards[:, len(shown) :] = live[:, :rest]
-        room = (live.shape[1] - rest) // self.hole
-        opponents = min(max(opponents, 1), room)
-        tries = min(TRIES, room // opponents) if width < 1 else 1
-        theirs = live[:, rest : rest + opponents * tries * self.hole].reshape(count, opponents, tries, self.hole)
-        if tries > 1:  # the first drawn hand inside the range, or else the best one drawn
-            cards = np.sort(theirs, axis=3)
-            index = self.choose[1].take(cards[..., 0])
-            for i in range(1, self.hole):
-                index = index + self.choose[i + 1].take(cards[..., i])
-            percent = self.percents.take(self.group.take(index))
-            pick = np.where((percent <= width).any(2), (percent <= width).argmax(2), percent.argmin(2))
-            theirs = np.take_along_axis(theirs, pick[..., None, None], 2)
-        hands = np.empty((count, opponents + 1, self.hole), np.int64)
-        hands[:, 0] = mine
-        hands[:, 1:] = theirs[:, :, 0]
         best = None
         for k in self.uses:
             held, suits = self.parts(hands, k)
