@@ -9,7 +9,7 @@
 | Before doors | Devin prepares the separate rehearsal checkout below and records each approved candidate's source, exact file and hash. Owen has the private uploader available on his laptop. HQ records whether a candidate has been promoted. The official starter is available even if none has. |
 | 16:15 reveal | Devin retrieves the release and runs the smoke test. In parallel Claude reads the announcement and full diff, identifies which scoring, state, legality or timing assumptions changed, and names one decisive test. Research joins only if an unresolved maths question affects the decision. |
 | 16:30 uploads open | HQ names the first compatible, tested file and hash. Owen uploads, checks for a passing receipt and records the time, source, kit and hash. If a challenger is still being investigated, use the updated starter once verified. An open scoring question does not hold up the starter, which reads no scoring. A leaderboard score alone cannot verify the uploaded file. |
-| 16:35 backup | **If HQ has not named a file, Owen uploads the starter without waiting.** Use the file whose full path the smoke test printed. If the smoke test failed or has not run, download [`examples/starter_bot.py`](https://github.com/KernlDigital/all-in-kit/blob/main/examples/starter_bot.py) from the organisers' page and upload that. The uploader checks each file, so the receipt shows whether it works. Then carry on with HQ for the next upload. |
+| 16:35 backup | **If HQ has not named a file, Owen uploads the starter without waiting.** Use the file whose full path the smoke test printed. If the smoke test failed or has not run, download [`examples/starter_bot.py`](https://github.com/KernlDigital/all-in-kit/blob/main/examples/starter_bot.py) from the organisers' page and upload that. If they named a version (a tag or branch), choose it in the menu on that page first. The uploader checks each file, so the receipt shows whether it works. Then carry on with HQ for the next upload. |
 | Through 17:30 board freeze | Devin tests one change at a time against the passing baseline. HQ reviews the paired scores, faults and timing. Owen can upload a verified improvement. Include the receipt on each change. |
 | 17:45 team target / 18:00 lock | Keep the newest confirmed passing entry unless a tested replacement is ready. After a rejected upload, verify which file the portal lists as current. Keep the previous passing file available for rollback. |
 
@@ -102,7 +102,9 @@ Benchmark points come from the kit's scorer, so they follow the old rule if the 
 
 The check scores five finished tables through the same function the benchmark uses. It refuses to run if the loaded kit is not the release recorded in the evidence directory. Every run writes a new log with the kit version and the announcement's hash, so an earlier result is never overwritten.
 
-If it fails, treat that kit's points as invalid and ask the organisers which rule applies. If it stops with a Python error, the scorer itself has changed, so HQ needs to read it. **This check never delays the starter upload.** It covers place points, the hand cap and the split at the cap. Confirm the leaderboard measure (average points or chips) from the announcement itself.
+**If a rule changed only in writing,** the kit still holds the old one. Run the benchmark with `--max-hands` or `--points`, then set `ALLIN_MANIFEST` to that run's `manifest.json` before this check. It then checks the cap and points that run really used. Without it, the check covers the kit's own rule. Clear it with `unset ALLIN_MANIFEST` before checking the kit again.
+
+If it fails, treat those points as invalid and ask the organisers which rule applies. If it stops with a Python error, the scorer itself has changed, so HQ needs to read it. **This check never delays the starter upload.** It covers place points, the hand cap and the split at the cap. Confirm the leaderboard measure (average points or chips) from the announcement itself.
 
 ```sh
 (
@@ -111,6 +113,11 @@ If it fails, treat that kit's points as invalid and ask the organisers which rul
   desk=$(CDPATH= cd "$desk" && pwd -P)
   run=${ALLIN_RUN:?Set ALLIN_RUN to the printed evidence directory}
   run=$(CDPATH= cd "$run" && pwd -P)
+  manifest=${ALLIN_MANIFEST:-}
+  if [ -n "$manifest" ]; then
+    test -f "$manifest" || { echo "STOP: no file at ALLIN_MANIFEST: $manifest"; exit 1; }
+    manifest=$(CDPATH= cd "$(dirname "$manifest")" && pwd -P)/$(basename "$manifest")
+  fi
   cd "$desk/team"
   kit=vendor/all-in-kit
   read -r old arrow new < "$run/kit-revisions"
@@ -123,8 +130,11 @@ If it fails, treat that kit's points as invalid and ask the organisers which rul
     date -u
     echo "kit $loaded"
     shasum -a 256 "$run"/announcement.*
+    if [ -n "$manifest" ]; then shasum -a 256 "$manifest"; fi
   } > "$log"
-  .venv/bin/python -B - >> "$log" 2>&1 <<'PY' || { cat "$log"; echo "SCORING CHECK FAILED: $log"; exit 1; }
+  .venv/bin/python -B - "$loaded" "$manifest" >> "$log" 2>&1 <<'PY' || { cat "$log"; echo "SCORING CHECK FAILED: $log"; exit 1; }
+import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -167,15 +177,29 @@ def finished_table(out_on, stacks_when_out, final_stacks):
     return SimpleNamespace(seed=0, hands=hands, final_stacks=final_stacks, out_on=out_on)
 
 
+loaded, manifest = sys.argv[1:]
 print("kit structure", local.EVENT_STRUCTURE)
-cap = local.EVENT_STRUCTURE.max_hands
+source, cap, points = "kit", local.EVENT_STRUCTURE.max_hands, ()
+if manifest:
+    used = json.loads(Path(manifest).read_text())
+    assert used["status"] == "complete", "that benchmark run did not finish"
+    assert used["kit_git_sha"] == loaded, "that benchmark run used a different kit"
+    source, cap = "benchmark", used["event_structure"]["max_hands"]
+    assert type(cap) is int and len(used["points"]) == 6, "that manifest's cap or points are malformed"
+    kit = {"max_hands": local.EVENT_STRUCTURE.max_hands, "points": list(local.POINTS)}
+    for rule, value in {"max_hands": cap, "points": used["points"]}.items():
+        assert used["rule_source"][rule] == "command line" or (
+            used["rule_source"][rule] == "kit" and value == kit[rule]
+        ), f"that manifest contradicts itself about {rule}"
+    if used["rule_source"]["points"] == "command line":
+        points = (used["points"],)
 bad = cap != WRITTEN_CAP
-print("FAIL" if bad else "ok  ", "hand cap", "written", WRITTEN_CAP, "kit", cap)
+print("FAIL" if bad else "ok  ", "hand cap", "written", WRITTEN_CAP, source, cap)
 for (name, want), finish in zip(WRITTEN.items(), FINISHES, strict=True):
-    got = local.table_points(finished_table(*finish))
+    got = local.table_points(finished_table(*finish), *points)
     ok = len(got) == len(want) and all(abs(a - b) < 1e-9 for a, b in zip(got, want))
     bad += not ok
-    print("ok  " if ok else "FAIL", name, "written", want, "kit", got)
+    print("ok  " if ok else "FAIL", name, "written", want, source, got)
 raise SystemExit(bool(bad))
 PY
   cat "$log"
