@@ -24,3 +24,11 @@ The subsequent A/B comparison uses the same fresh seeds for every Part C
 variant: **64237013, 64237031**, 100 pairs per seed per field. Field A is
 `tag,tag,caller,caller,random`; Field B is five pinned kit starters. Astra
 is the baseline in both, with no changes to payouts, blinds or hand cap.
+
+`../claude-opus-fast-c-work/` is an independent optimization of Part A's
+`study`, the largest postflop cost in the profile (165 ms cumulative in
+381 ms across 990 postflop actions). It reuses the fixed board's rank
+sum and per-suit masks instead of expanding it across run-outs, uses a
+bit mask for already-known cards, and shares the run-out column lookup
+between blocker counts and score masking. It retains Part A's run-out
+samples and its last-column masking behavior.
