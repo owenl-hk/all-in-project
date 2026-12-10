@@ -57,7 +57,7 @@ def _category(cards):
 
 def _load_profile():
     with Path(__file__).with_name("event.toml").open("rb") as profile:
-    values = tomllib.load(profile)
+        values = tomllib.load(profile)
     metric = values["scoring_metric"]
     cap = values["hand_cap"]
     stack = values["starting_stack"]
@@ -65,7 +65,7 @@ def _load_profile():
     points = values["points"]
     if (
         metric not in ("table_points", "chips")
-        or len(points) != 6
+        or type(points) is not list or len(points) != 6
         or any(type(payout) is not int or payout < 0 for payout in points)
         or any(higher <= lower for higher, lower in zip(points, points[1:]))
         or type(cap) is not int or cap < 1
