@@ -1,0 +1,123 @@
+{
+  "schema_version": 4,
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "b9a0a6369b6f7ab40b85a3279fc65362ca638c0d",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "c24c240ca6ff98a5179449e6c217e2c1091339d8d5e161ab946aa08d9785974c"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "mode": "official-local",
+  "started_at_utc": "2026-12-10T01:09:29.419694+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    "candidate": {
+      "path": "challenger/entry/bot.py",
+      "bundle_sha256": "14db80f7390789713ae35ea3bf184ddd9c872554ff4b182f7e3390355ebf7dda",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "8e8a6b6523ad5093493e2c000540a664ff483558e42f54567a308ac5dc06d444",
+        "event.toml": "0e347f72ad14226d80963005e9a32fab2612b4bf27183c72c25d1c20b3a7628f"
+      }
+    }
+  },
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "seeds": [
+    20261301,
+    20261302,
+    20261303,
+    20261304
+  ],
+  "tables_per_seed_per_arm": 100,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "runner_limits": {
+    "decision_us": 1000,
+    "backstop_us": 20000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 250000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "comparison_suitability": {
+    "suitable": false,
+    "issues": [
+      {
+        "arm": "baseline",
+        "kind": "died",
+        "count": 1
+      }
+    ],
+    "timing_affected": true,
+    "timeouts_by_arm": {
+      "baseline": 762,
+      "candidate": 507
+    }
+  },
+  "finished_at_utc": "2026-12-10T01:15:31.694855+00:00"
+}
