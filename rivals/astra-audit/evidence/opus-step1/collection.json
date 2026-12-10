@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "self-play": 12162,
+    "preflop": 12958,
+    "flop": 766,
+    "turn": 136,
+    "field-a": 1786,
+    "river": 88
+  },
+  "first_seed": 20261601,
+  "last_seed": 20261632
+}

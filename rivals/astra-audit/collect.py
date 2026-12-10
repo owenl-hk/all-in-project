@@ -14,13 +14,13 @@ from allin.table import play_table
 from timing import CANDIDATE
 
 
-def collect(path):
-    astra = load_bot_class(CANDIDATE)
+def collect(path, candidate=CANDIDATE, first_seed=20261501, tables=24):
+    bot_class = load_bot_class(candidate)
     counts = Counter()
 
     class Recorder(Bot):
         def __init__(self, seed, family):
-            self.bot = astra()
+            self.bot = bot_class()
             self.seed = seed
             self.family = family
 
@@ -33,8 +33,8 @@ def collect(path):
             return action
 
     with gzip.open(path, "xt", encoding="utf-8") as raw:
-        for index in range(24):
-            seed = 20261501 + index
+        for index in range(tables):
+            seed = first_seed + index
             if index % 2 == 0:
                 bots = [Recorder(seed, "self-play") for _ in range(6)]
             else:
@@ -48,9 +48,14 @@ def collect(path):
     if counts.total() // 2 < 10_000:
         raise ValueError(f"too few collected decisions: {counts}")
     print(json.dumps(counts, sort_keys=True))
+    return counts
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output")
-    collect(parser.parse_args().output)
+    parser.add_argument("--candidate", type=type(CANDIDATE), default=CANDIDATE)
+    parser.add_argument("--first-seed", type=int, default=20261501)
+    parser.add_argument("--tables", type=int, default=24)
+    args = parser.parse_args()
+    collect(args.output, args.candidate, args.first_seed, args.tables)

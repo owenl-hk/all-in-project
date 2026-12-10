@@ -1,0 +1,119 @@
+{
+  "opus": {
+    "pooled": {
+      "n": 41844,
+      "p50_us": 125.523,
+      "p95_us": 275.535,
+      "p99_us": 603.955,
+      "max_us": 12758.768,
+      "over_1ms": 45,
+      "states_over_1ms_at_least_twice": 0
+    },
+    "streets": {
+      "preflop": {
+        "n": 38874,
+        "p50_us": 123.08500000000001,
+        "p95_us": 197.179,
+        "p99_us": 259.312,
+        "max_us": 12758.768,
+        "over_1ms": 31,
+        "states_over_1ms_at_least_twice": 0
+      },
+      "postflop": {
+        "n": 2970,
+        "p50_us": 415.3805,
+        "p95_us": 673.137,
+        "p99_us": 847.914,
+        "max_us": 6909.4,
+        "over_1ms": 14,
+        "states_over_1ms_at_least_twice": 0
+      }
+    },
+    "state_ids_over_1ms_at_least_twice": [],
+    "startup_us": [
+      1183984.767,
+      1158979.201,
+      1156586.241
+    ],
+    "startup_pass": false,
+    "decision_pass": false
+  },
+  "astra": {
+    "pooled": {
+      "n": 41844,
+      "p50_us": 112.4265,
+      "p95_us": 221.791,
+      "p99_us": 274.079,
+      "max_us": 10271.084,
+      "over_1ms": 24,
+      "states_over_1ms_at_least_twice": 0
+    },
+    "streets": {
+      "preflop": {
+        "n": 38874,
+        "p50_us": 110.775,
+        "p95_us": 157.998,
+        "p99_us": 191.799,
+        "max_us": 10271.084,
+        "over_1ms": 22,
+        "states_over_1ms_at_least_twice": 0
+      },
+      "postflop": {
+        "n": 2970,
+        "p50_us": 232.1475,
+        "p95_us": 295.088,
+        "p99_us": 361.46,
+        "max_us": 1592.437,
+        "over_1ms": 2,
+        "states_over_1ms_at_least_twice": 0
+      }
+    },
+    "state_ids_over_1ms_at_least_twice": [],
+    "startup_us": [
+      65894.128,
+      68491.666,
+      65922.285
+    ],
+    "startup_pass": true,
+    "decision_pass": true
+  },
+  "starter": {
+    "pooled": {
+      "n": 41844,
+      "p50_us": 92.651,
+      "p95_us": 148.683,
+      "p99_us": 188.492,
+      "max_us": 9281.957,
+      "over_1ms": 22,
+      "states_over_1ms_at_least_twice": 0
+    },
+    "streets": {
+      "preflop": {
+        "n": 38874,
+        "p50_us": 91.15,
+        "p95_us": 138.614,
+        "p99_us": 164.952,
+        "max_us": 9281.957,
+        "over_1ms": 22,
+        "states_over_1ms_at_least_twice": 0
+      },
+      "postflop": {
+        "n": 2970,
+        "p50_us": 138.3955,
+        "p95_us": 197.674,
+        "p99_us": 234.424,
+        "max_us": 978.666,
+        "over_1ms": 0,
+        "states_over_1ms_at_least_twice": 0
+      }
+    },
+    "state_ids_over_1ms_at_least_twice": [],
+    "startup_us": [
+      51520.453,
+      52683.514,
+      51750.716
+    ],
+    "startup_pass": true,
+    "decision_pass": true
+  }
+}

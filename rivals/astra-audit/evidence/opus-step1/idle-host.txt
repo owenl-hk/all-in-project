@@ -1,0 +1,14 @@
+2026-12-10T11:37:59Z
+ 11:37:59 up  1:56,  0 users,  load average: 0.22, 0.32, 0.36
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 0  0      0 28067104  77904 3725168    0    0    36    94  335  401  7  1 92  0  1
+ 1  0      0 28068908  77904 3725172    0    0     0     0  413  369  0  0 100  0  0
+    PID %CPU COMMAND
+  98925  1.4 amazon-ssm-agen
+   3383  0.5 chrome
+   1240  0.2 devin-remote-0.
+   3421  0.2 chrome
+      1  0.1 systemd
+    178  0.1 systemd-journal
+      2  0.0 kthreadd

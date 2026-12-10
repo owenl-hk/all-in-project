@@ -1,0 +1,65 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "f575ae26c9df706dc2ef4ccdd63eebd4ebd402ca",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "corpus": {
+    "path": "/home/ubuntu/repos/opus-audit-runs/step1/opus-states.jsonl.gz",
+    "sha256": "12e0e829b763bf2ef975ce60e32d411f159cb56e65859864326d9d04d5626660"
+  },
+  "bots": {
+    "opus": {
+      "path": "/home/ubuntu/repos/opus-audit-runs/source/rivals/claude-opus/bot.py",
+      "bundle_sha256": "be6a38e69992539ba321f41a02623e0c18ce0dfd58fff22776c16e39c1b0c9a0",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "a85543e269f6053b909b19314217e1a4e95cfe78987fc311d823b8a5b0b9a68f"
+      }
+    },
+    "astra": {
+      "path": "rivals/chatgpt-astra/bot.py",
+      "bundle_sha256": "8525737296a204b35e96f495b1ed4f58d79b125007fbe7eeaa6522ffb0df0363",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "782da0d66a8ec7f8585afb28d78dbd3d97be23a98571dd410533178378e87540"
+      }
+    },
+    "starter": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    }
+  },
+  "opus_source_commit": "b9e6bed633c5c7ecf009fa46d9e0e24af03bd54f",
+  "states": 13948,
+  "passes": 3,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "start_load": [
+    0.86279296875,
+    0.50537109375,
+    0.4228515625
+  ],
+  "started_at_utc": "2026-12-10T11:39:25.509048+00:00",
+  "startup_limit_us": 1000000,
+  "interleave": "per state, rotate first bot each request triplet and each pass"
+}
