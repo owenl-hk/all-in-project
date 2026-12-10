@@ -1,0 +1,86 @@
+"""The odds calculator must agree with PokerKit, the kit and well-known hold'em odds."""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+from pokerkit import OmahaHoldemHand, ShortDeckHoldemHand, StandardHighHand
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools" / "odds"
+sys.path.insert(0, str(TOOLS))
+
+from lookup import Odds  # noqa: E402
+from odds import ORDERS, Evaluator, Game, build, name, number  # noqa: E402
+
+
+def cards(text):
+    return np.array([[number(text[i : i + 2]) for i in range(0, len(text), 2)]])
+
+
+class OddsTests(unittest.TestCase):
+    def test_showdowns_match_pokerkit(self):
+        games = [
+            (Game(), StandardHighHand),
+            (Game(hole=3), StandardHighHand),
+            (Game(hole=4, use=(2,)), OmahaHoldemHand),
+            (Game(ranks="6789TJQKA", order=ORDERS["short-deck"]), ShortDeckHoldemHand),
+        ]
+        for game, engine in games:
+            with self.subTest(game=game):
+                rng, value = np.random.default_rng(1), Evaluator(game)
+                for _ in range(400):
+                    deal = rng.permutation(game.deck())
+                    board, rest = deal[:5], deal[5:]
+                    hands = rest[: 2 * game.hole].reshape(2, game.hole)
+                    ours = value(hands, board[None]).tolist()
+                    text = "".join(name(c) for c in board)
+                    a, b = (engine.from_game("".join(name(c) for c in h), text) for h in hands)
+                    self.assertEqual((a > b) - (a < b), (ours[0] > ours[1]) - (ours[0] < ours[1]))
+
+    def test_hands_that_need_all_three_hole_cards(self):
+        value = Evaluator(Game(hole=3))
+        label = lambda hole, board: Game().order.split()[value.category[value(cards(hole), cards(board))[0]]]
+        self.assertEqual(label("7c7d7h", "KcKs2d3h9s"), "full-house")
+        self.assertEqual(label("9sTsJs", "QsKs2h3d4c"), "straight-flush")
+
+    def test_wild_cards_and_lowest_hand(self):
+        value = Evaluator(Game(wild=("2",)))
+        order = ["AsAh2c9d9h", "AsKs2cTs4s", "8c8d8h8s9c", "8s9s2cJsQs", "8c8d8h8s2c"]
+        scores = [value(cards(h[:4]), cards(h[4:]))[0] for h in order]
+        self.assertEqual(scores[2:], sorted(scores[2:]))
+        self.assertLess(scores[1], scores[0])  # a flush loses to a full house
+        low = Evaluator(Game(lowest=True))
+        self.assertGreater(low(cards("7c5d"), cards("4h3s2c"))[0], low(cards("AcAd"), cards("4h3s2c"))[0])
+
+    def test_known_holdem_odds_repeat_and_load(self):
+        result, _ = build(Game(), deals=40_000, seed=3, workers=2)
+        again, _ = build(Game(), deals=40_000, seed=3, workers=1)
+        for key in result:
+            self.assertTrue(np.array_equal(result[key], again[key]), key)
+        with tempfile.TemporaryDirectory() as folder:
+            np.savez_compressed(f"{folder}/odds.npz", **result)
+            odds = Odds(f"{folder}/odds.npz")
+        for hole, known in ((("As", "Ah"), 0.852), (("Ks", "As"), 0.670), (("2c", "7d"), 0.346)):
+            self.assertAlmostEqual(odds.versus(hole, 1.0), known, delta=0.015)
+        self.assertEqual(odds.place(("Ah", "As")), 0)
+        self.assertLess(odds.percent(("Ks", "Kd")), 0.02)
+        self.assertEqual(odds.win_chance(("As", "Ks"), ("Qs", "Js", "Ts"), 3, 0.3), 1.0)
+        self.assertAlmostEqual(odds.win_chance(("2c", "3d"), ("As", "Ks", "Qs", "Js", "Ts"), 2), 1 / 3, delta=0.001)
+
+    def check_kit(self, *rules):
+        return subprocess.run([sys.executable, str(TOOLS / "check_kit.py"), "--hands", "150", *rules],
+                              capture_output=True, text=True, timeout=120)
+
+    def test_kit_check_accepts_the_right_rules_and_rejects_wrong_ones(self):
+        right = self.check_kit()
+        self.assertEqual((right.returncode, right.stdout.split()[-1]), (0, "PASSED"), right.stderr)
+        for wrong in (["--hole", "3"], ["--remove", "2c"], ["--use", "2"], ["--lowest"]):
+            with self.subTest(rules=wrong):
+                self.assertEqual(self.check_kit(*wrong).returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
