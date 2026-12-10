@@ -1,0 +1,13 @@
+Outcome  seed  final stacks (us/button/SB)  our official points  expected
+fold        0  3600/4600/3800                         25.755109  25.755109
+win         0  8200/0/3800                            35.250000  35.250000
+lose        2  0/8200/3800                            15.000000  15.000000
+tie        20  4100/4100/3800                         26.898207  26.898207
+
+chip threshold (no ties) 3600/8200 = 43.9024%; point threshold (F-L)/(W-L) = 53.1116%
+
+Distribution  P(win) P(tie) P(lose)  chip eq  E[points|call]  fold  W/T/L decision  equity-only decision
+A               0.50   0.00    0.50     0.50       25.125000  25.755            fold                  fold
+B               0.00   1.00    0.00     0.50       26.898207  25.755            call                  fold
+
+PASS: W/T/L contract folds A and calls B; the equity-only contract folds both, so it fails B.

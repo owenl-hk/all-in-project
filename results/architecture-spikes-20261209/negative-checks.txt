@@ -1,0 +1,40 @@
+$ startup_cost.py --kit-src /nonexistent/src
+FAILED workload setup: /nonexistent/src is not the kit's src directory (no allin/harness.py)
+exit=1
+
+$ startup_cost.py --bot <scratch>/broken_import_bot.py   (bot raises RuntimeError at import)
+target python: 3.15.2 <repo>/.venv/bin/python macOS-27.2.1-arm64-arm-64bit-Mach-O
+machine: Apple A18 Pro; measured by 3.15.2 via getrusage(RUSAGE_CHILDREN)
+kit src: <repo>/vendor/all-in-kit/src; bot: <scratch>/negative/broken_import_bot.py; repeats: 1
+numpy: 2.4.6
+
+workload         CPU ms min   median      max  wall ms median
+bare                   11.6     11.6     11.6            13.1
+harness-imports        26.9     26.9     26.9            30.4
++numpy                 54.0     54.0     54.0            57.1
+FAILED workload harness-start: exited with status 1
+  command: ['<repo>/.venv/bin/python', '-I', '-B', '-c', "import sys, pathlib; sys.path.insert(0, sys.argv[1]); import allin; here = pathlib.Path(allin.__file__).resolve(); kit = pathlib.Path(sys.argv[1]).resolve(); sys.exit(f'allin imported from {here}, not from {kit}') if not here.is_relative_to(kit) else None; from allin.harness import main; sys.exit(main([sys.argv[2]]))", '<repo>/vendor/all-in-kit/src', '<scratch>/negative/broken_import_bot.py']
+  stderr: Traceback (most recent call last):
+  stderr:   File "<repo>/vendor/all-in-kit/src/allin/harness.py", line 168, in _serve
+  stderr:     cls = load_bot_class(bot_file)
+  stderr:   File "<repo>/vendor/all-in-kit/src/allin/loading.py", line 33, in load_bot_class
+  stderr:     spec.loader.exec_module(module)
+  stderr:     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  stderr:   File "<frozen importlib._bootstrap_external>", line 751, in exec_module
+  stderr:   File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  stderr:   File "<scratch>/negative/broken_import_bot.py", line 2, in <module>
+  stderr:     raise RuntimeError("intentional import failure")
+  stderr: RuntimeError: intentional import failure
+exit=1
+
+$ startup_cost.py --python /nonexistent/python
+FAILED workload interpreter-probe: could not start /nonexistent/python: [Errno 2] No such file or directory: '/nonexistent/python'
+exit=1
+
+$ microbench.py /nonexistent/src
+FAILED workload setup: /nonexistent/src is not the kit's src directory (no allin/protocol.py)
+exit=1
+
+$ microbench.py (no argument)
+usage: python -I microbench.py KIT_SRC_DIR
+exit=2

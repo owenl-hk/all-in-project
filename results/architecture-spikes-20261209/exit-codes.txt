@@ -1,0 +1,14 @@
+microbench py311 run1 exit=0
+startup py311 run1 exit=0
+microbench py315 run1 exit=0
+startup py315 run1 exit=0
+microbench py311 run2 exit=0
+startup py311 run2 exit=0
+microbench py315 run2 exit=0
+startup py315 run2 exit=0
+microbench py311 run3 exit=0
+startup py311 run3 exit=0
+microbench py315 run3 exit=0
+startup py315 run3 exit=0
+hand200 py315 exit=0
+hand200 py311 exit=0

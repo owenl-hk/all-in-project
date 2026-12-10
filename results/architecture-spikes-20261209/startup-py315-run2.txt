@@ -1,0 +1,10 @@
+target python: 3.15.2 <repo>/.venv/bin/python macOS-27.2.1-arm64-arm-64bit-Mach-O
+machine: Apple A18 Pro; measured by 3.15.2 via getrusage(RUSAGE_CHILDREN)
+kit src: <repo>/vendor/all-in-kit/src; bot: <repo>/vendor/all-in-kit/examples/starter_bot.py; repeats: 7
+numpy: 2.4.6
+
+workload         CPU ms min   median      max  wall ms median
+bare                   11.6     12.6     19.1            14.3
+harness-imports        28.7     29.3     30.6            31.0
++numpy                 57.3     58.7     60.8            61.0
+harness-start          31.8     32.9     37.4            34.7

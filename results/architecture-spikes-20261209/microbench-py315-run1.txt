@@ -1,0 +1,33 @@
+python 3.15.2 (<repo>/.venv/bin/python)
+numpy 2.4.6; platform macOS-27.2.1-arm64-arm-64bit-Mach-O; cpu Apple A18 Pro
+clock: time.process_time_ns (clock_gettime(CLOCK_PROCESS_CPUTIME_ID), resolution 1.0e-06 s)
+
+[M1 harness-overhead] decode request + state_from_json + encode reply, CPU us per decision
+  history= 0 moves ( 372 bytes): best   14.8  median   15.1
+  history=10 moves ( 607 bytes): best   24.4  median   25.4
+  history=16 moves ( 733 bytes): best   31.1  median   31.4
+  history=25 moves ( 927 bytes): best   38.5  median   40.4
+  history=40 moves (1267 bytes): best   54.3  median   57.2
+
+[M4 numpy-dispatch] CPU us per call
+  a + 3 (n=1000)                         best    0.38  median    0.39
+  fancy index 1000 into 60k table        best    0.64  median    0.64
+  a.sum() (n=1000)                       best    0.67  median    0.73
+  np.maximum.reduce (10,1000) axis 0     best    2.35  median    2.45
+  x + 1 (n=10)                           best    0.34  median    0.40
+  x + 1 (n=100)                          best    0.34  median    0.39
+  x + 1 (n=1000)                         best    0.42  median    0.42
+  x + 1 (n=10000)                        best    0.85  median    0.87
+  rng.integers(0,52,(n,7)) n=200         best    4.42  median    4.65
+  rng.random((n,7)).argsort n=200        best   15.77  median   15.88
+  rng.integers(0,52,(n,7)) n=1000        best   15.20  median   15.67
+  rng.random((n,7)).argsort n=1000       best   75.41  median   77.00
+  rng.integers(0,52,(n,7)) n=5000        best   68.18  median   69.89
+  rng.random((n,7)).argsort n=5000       best  374.32  median  388.81
+
+[python-loop] CPU us per 1000 dict lookups + adds
+  best   32.5  median   34.1
+
+[M2 gc-collect] CPU us per full collection
+  before gc.freeze(): best  1127.4  median  1165.2  (24233 tracked objects)
+  after  gc.freeze(): best     0.1  median     0.1  (23418 frozen)

@@ -71,3 +71,40 @@ The kit is the source of the local simulator contract, not proof of the private 
 - The pre-twist engine uses a standard deck, no ante, rolling stacks and a button that advances past eliminated seats. PokerKit settles side pots. Bots receive their own cards, visible board, per-seat stacks, street bets and in-hand flags, current-hand public moves excluding blinds, seat, button, level, blind amounts, hand number, pot and legal call/raise amounts. Opponents are identified by seat. The bot gets no end-of-hand callback or other players' cards from this interface. [Hand engine](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/src/allin/hand.py) · [Table](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/src/allin/table.py) · [Bot API](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/src/allin/bot.py)
 - A simple timeout retains bot memory. The runner distinguishes a returned decision exception from a dead process. A dead process forfeits the rest of the hand, then restarts on a later hand, up to the three-death retirement rule. The kit declares a 20 ms wall backstop per turn and a 5 s wall backstop at startup in addition to the CPU allowances. [Runner](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/src/allin/runner.py) · [Starter notes](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/examples/starter_bot.py)
 - Teams of one or two have 90 minutes to build in Python. AI coding tools and appropriately licensed code are permitted. Keep game rules and unreleased details private until the event ends. The organiser's 4 December participant pack schedules the twist for 16:15, uploads/build for 16:30, public board freeze for 17:30 and final lock for 18:00, all Liverpool time. [General rules §§1, 3, 5, 6](https://poker.kernldigital.com/rules) · [Kit schedule and submission](https://github.com/KernlDigital/all-in-kit/blob/5b2b58fe4558e87c3bc6c4835041a9321900a8db/README.md)
+
+## Additional constraints relied on by ARCHITECTURE.md
+
+Added 2026-12-09 by Claude (AGENTS.md rule 3). Kit references are to `vendor/all-in-kit` at `5b2b58fe4558e87c3bc6c4835041a9321900a8db`.
+
+### Organiser rules page
+
+Source: <https://poker.kernldigital.com/rules> ("Official rules", last updated 4 Dec 2026), read 2026-12-09. Paraphrased except where quoted.
+
+- §3.2–3.3: the information pack carries the bot interface, starter bot and the game rules; the twist is revealed when the build starts and cannot change who can enter or the prizes.
+- §4.2: "The game rules decide places." The kit (the information pack's game rules) is therefore the scoring authority unless the organisers say otherwise; the homepage's "Most chips wins" remains an open discrepancy.
+- §4.3 and §6.1: winners' code is reviewed; organisers may run, test, review and replay submitted code.
+- §5.1: disqualification for working with another team, copying code, interfering with tournament systems or other teams' work, or seeking an unfair advantage. Treat cross-table persistence through the filesystem, network access or probing the sandbox as out of bounds.
+
+### Kit source details
+
+- Charged decision time is the bot process's CPU from resume to pause, which includes the harness's JSON decoding and reply encoding, not only `act` (`runner.py:344–362`, `harness.py:159–194`).
+- A late decision's unfinished work continues at the next decision and counts toward it (`runner.py:9–11`).
+- A bot that spends 10ms of CPU (server) or 250ms of wall time (local) on one unanswered request, or has 10 unanswered, is stuck and dies (`runner.py:59–61,523–533`).
+- `history` covers only the current hand and records legalised actions; timeouts appear as ordinary folds or checks. No state field ever shows other players' hole cards (`bot.py:58–79`, `hand.py:165–176`).
+- Heads-up, the button posts the small blind; there are no antes (`hand.py:105–120`).
+- Locally each table runs in fresh bot processes and seats are reshuffled per table, so no memory carries across tables (`local.py:148–155`).
+- The bot's folder is put first on `sys.path`, and bots run under `python -I -B` (`loading.py:27–28`, `runner.py:285–292`). Sibling modules must not reuse standard-library names.
+- `allin.hand`, `allin.table`, `allin.scoring`, `allin.local`, `allin.runner` and `allin.cli` import PokerKit directly or transitively and cannot be imported by a submitted bot; `allin.bot` and `allin.cards` can (`hand.py:19`, `table.py:10`, `scoring.py:14`).
+- Added 2026-12-09 for ARCHITECTURE.md §6.8 decision telemetry:
+  - The protocol has only `start` and `act` requests. A bot receives no end-of-table message, and each table's processes are killed when it ends (`harness.py:164–185`, `local.py:155`, `runner.py:376–387`).
+  - The local runner keeps at most 65,536 bytes of a process's prints and stderr, and marks anything beyond as cut (`runner.py:66`, `runner.py:203–208`). The server's cap is unknown (ARCHITECTURE.md Q-O5).
+  - Bot stderr is captured only when the launcher is created with `output="capture"`. `play_match`'s default launcher inherits it (`runner.py:286–291`, `local.py:144`).
+- Added 2026-12-09 for ARCHITECTURE.md §6.8 (last-decision telemetry) and §12 (E1):
+  - The harness sends a decision's reply only after `act` returns, so anything the bot flushes to stderr inside `act` is written before the engine sees the decision (`harness.py:185–194`).
+  - The local runner drains a process's stderr in a reader thread while it runs. Killing a process reaps it and joins that reader, which reads to end of file, and a dead process's output is kept. `play_match` reaps each table's processes when its `sandboxed` block ends, before calling `progress` (`runner.py:99–100,120,191–201,254–263,559,563–574`; `local.py:155–161`).
+  - The spare instance plays three warm-up states, all with `hand_number=1`, and the harness ignores anything they raise (`harness.py:95,143–149,169`).
+  - `hand_number` counts from 1 at each table, and a table stops after `Structure.max_hands` hands, 200 at the pin. `GameState` has no field for the cap (`bot.py:63`, `table.py:29,52`).
+- Added 2026-12-10 for ARCHITECTURE.md v1.4 (Check S, startup wording, E1's candidate actions):
+  - `play_match` scores every table with `table_points(result)` and the scorer module's default `POINTS` (40, 25, 15, 10, 6, 4). The kit reads no written rule or configuration for scoring. A scoring change announced only in writing therefore leaves every local score on the old rule, with the kit SHA unchanged (`local.py:20,159`; `scoring.py:16,69–74`).
+  - The kit's runner charges startup from its first usage sample after launch to the pause after `ready`. It enforces the CPU allowance only when the process measures CPU, and the local launcher does not (`runner.py:103,409,442–443,451–460`). For the same workload on the same machine, CPU measured through the child's exit therefore bounds the interval the kit's runner charges. The server launcher is not public, so this says nothing about the server's own boundary.
+  - When no other player could respond to a raise, PokerKit allows none, and `min_raise_to` and `max_raise_to` are None (`hand.py:267–268`). Facing an all-in call that closes the action, a bot can therefore only fold or call, and a raise is legalised to a call (`hand.py:246–247`).
