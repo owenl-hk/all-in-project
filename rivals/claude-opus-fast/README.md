@@ -97,3 +97,19 @@ PYTHONPATH="/path/to/practice-kit/src:$PWD" .venv/bin/python -B \
 The ante run used the separate practice-kit commit
 `3b021c4a88986470890e7964ec89ee2bcf453f32`. The inputs and results are
 recorded in `evidence/edge-*.json` and `evidence/opus-edges-*.json`.
+
+## B3: seeded-replay strength vs Astra
+
+| Field | Candidate | Pairs | Opus mean | Astra mean | Paired delta [95% CI] |
+|---|---|---:|---:|---:|---:|
+| A: house bots | Original Opus | 400 | 29.202 | 33.178 | −3.976 [−5.510, −2.454] |
+| B: starters | Original Opus | 400 | 39.701 | 34.940 | +4.762 [+3.655, +5.931] |
+| C: mixed | Part A Opus Fast | 400 | 35.143 | 28.368 | +6.775 [+5.121, +8.384] |
+
+All three runs completed with no recorded errors, illegal actions,
+adjustments, timeouts or deaths in either compared bot. The original A
+and B results carry over under the Part A frozen-clock equivalence;
+they were not rerun with Opus Fast. Field C uses the exact Job 1 pressure
+bot, supplied by file path. Its fresh seeds and rules were committed
+before play (`5fc10d8`; see [protocol](FIELD-C-PROTOCOL.md)).
+Raw paired tables, manifests and summaries are in `evidence/strength/`.

@@ -1,0 +1,157 @@
+{
+  "schema_version": 4,
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "5fc10d8a2bb997835cf3a158912c8eeae7936675",
+  "project_dirty": false,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.18"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "mode": "seeded-replay",
+  "started_at_utc": "2026-12-10T11:58:19.259613+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "rivals/chatgpt-astra/bot.py",
+      "bundle_sha256": "8525737296a204b35e96f495b1ed4f58d79b125007fbe7eeaa6522ffb0df0363",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "782da0d66a8ec7f8585afb28d78dbd3d97be23a98571dd410533178378e87540"
+      }
+    },
+    "candidate": {
+      "path": "/home/ubuntu/repos/opus-audit-runs/fast-bundle/bot.py",
+      "bundle_sha256": "15eec9bbbe3ddd6e0fe3b0a77182d77d1f24cce83ea6a1651ab2320802a67448",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "bf6272492b0005db438a06272131b04eb1bc403a4dc6e4db0c2332ea7175989f",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    }
+  },
+  "opponents": [
+    {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    "tag",
+    {
+      "path": "/home/ubuntu/repos/opus-audit-runs/field-c-pressure/pressure_bot.py",
+      "bundle_sha256": "0e734527511c0f5d536669280595138208fc9d13803d5591d4c80d5fc6654e27",
+      "entry_point": "pressure_bot.py",
+      "files": {
+        "pressure_bot.py": "0aa82b6fe8ca5c45db465dbd60ef871541c32a8aac39e08b83da27dd92d4c46e"
+      }
+    },
+    {
+      "path": "/home/ubuntu/repos/opus-audit-runs/field-c-pressure/pressure_bot.py",
+      "bundle_sha256": "0e734527511c0f5d536669280595138208fc9d13803d5591d4c80d5fc6654e27",
+      "entry_point": "pressure_bot.py",
+      "files": {
+        "pressure_bot.py": "0aa82b6fe8ca5c45db465dbd60ef871541c32a8aac39e08b83da27dd92d4c46e"
+      }
+    }
+  ],
+  "seeds": [
+    64188023,
+    64188029,
+    64188047,
+    64188061
+  ],
+  "tables_per_seed_per_arm": 100,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "rule_source": {
+    "max_hands": "kit",
+    "points": "kit"
+  },
+  "runner_limits": {
+    "decision_us": 5000000,
+    "backstop_us": 5000000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 5000000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "finished_at_utc": "2026-12-10T12:06:22.355418+00:00"
+}
