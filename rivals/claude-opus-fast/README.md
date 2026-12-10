@@ -72,3 +72,28 @@ reason, pending request ages, and the child CPU clock where available.
 No error, invalid action or adjustment was recorded. Points include
 timeout fallbacks; the run is not clean strategy evidence. The death trace
 in `evidence/official-local/` is empty because no seat died.
+
+## B2: edge cases
+
+The Astra state witnesses and fixtures were replayed directly and through
+the engine, including 2–5 seats, short blinds, short stacks, all-ins and
+side pots, call-only, check-only, and the cap hand. Additional probes
+restarted the in-process bot at every turn in 2–6-seat tables and ran
+heads-up with empty seats around the table. A real fresh harness also
+played a captured mid-hand state. The internal clock was not frozen.
+
+The wrapper counts exceptions from `decide` before `act` can suppress
+them; an exception record includes the exact state and any prior states
+of the same instance. The pinned run counted **0/236** exceptions; the
+disposable ante-kit run counted **0/237**. No illegal actions or engine
+faults were recorded. No reproducing failure state was found.
+
+```sh
+PYTHONPATH="$PWD" .venv/bin/python -B rivals/claude-opus-fast/edge_cases.py
+PYTHONPATH="/path/to/practice-kit/src:$PWD" .venv/bin/python -B \
+  rivals/claude-opus-fast/edge_cases.py --ante 10
+```
+
+The ante run used the separate practice-kit commit
+`3b021c4a88986470890e7964ec89ee2bcf453f32`. The inputs and results are
+recorded in `evidence/edge-*.json` and `evidence/opus-edges-*.json`.
