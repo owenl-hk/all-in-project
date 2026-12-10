@@ -1,0 +1,27 @@
+{"sha256": "b06f7f6b9bcee4e305126778e512c89231e2e09870f5e4234c64f625ff1aabcc", "bytes": 134875, "runtime": [3, 11, 18], "kit_source": "/home/ubuntu/repos/three-card-practice-kit/src"}
+Local preflight; the private uploader remains authoritative.
+Target: Python 3.11.18 (/home/ubuntu/.pyenv/versions/3.11.18/bin/python3.11)
+Static checks: passed
+Startup: passed (pinned harness replied ready)
+Shutdown: clean exit
+check_submission exit: 0
+{"launch": 1, "reply": {"type": "ready"}, "cpu_ns": 127587325, "exit": 0}
+{"launch": 2, "reply": {"type": "ready"}, "cpu_ns": 144491117, "exit": 0}
+{"launch": 3, "reply": {"type": "ready"}, "cpu_ns": 133367146, "exit": 0}
+{"launch": 4, "reply": {"type": "ready"}, "cpu_ns": 129359906, "exit": 0}
+{"launch": 5, "reply": {"type": "ready"}, "cpu_ns": 132446290, "exit": 0}
+{"launch": 6, "reply": {"type": "ready"}, "cpu_ns": 138228694, "exit": 0}
+{"seed": 20261731, "field": "field-a", "hands": 43, "engine_faults": []}
+{"seed": 20261732, "field": "self-play", "hands": 56, "engine_faults": []}
+{"seed": 20261733, "field": "field-a", "hands": 76, "engine_faults": []}
+{"seed": 20261734, "field": "self-play", "hands": 98, "engine_faults": []}
+{"seed": 20261735, "field": "field-a", "hands": 76, "engine_faults": []}
+{"seed": 20261736, "field": "self-play", "hands": 97, "engine_faults": []}
+{"seed": 20261737, "field": "field-a", "hands": 18, "engine_faults": []}
+{"seed": 20261738, "field": "self-play", "hands": 90, "engine_faults": []}
+{"seed": 20261739, "field": "field-a", "hands": 71, "engine_faults": []}
+{"seed": 20261740, "field": "self-play", "hands": 81, "engine_faults": []}
+{"seed": 20261741, "field": "field-a", "hands": 169, "engine_faults": []}
+{"seed": 20261742, "field": "self-play", "hands": 123, "engine_faults": []}
+{"tables": 12, "decisions": 3047, "by_street": {"preflop": 2774, "flop": 219, "turn": 31, "river": 23}, "decide_exceptions": []}
+{"witness_actions": {"preflop_weak": {"kind": "fold", "amount": 0}, "preflop_pair": {"kind": "raise", "amount": 43}, "river_weak": {"kind": "fold", "amount": 0}, "river_straight_flush": {"kind": "raise", "amount": 447}}, "decide_exceptions": []}
