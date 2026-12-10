@@ -102,7 +102,9 @@ Benchmark points come from the kit's scorer, so they follow the old rule if the 
 
 The check scores five finished tables through the same function the benchmark uses. It refuses to run if the loaded kit is not the release recorded in the evidence directory. Every run writes a new log with the kit version and the announcement's hash, so an earlier result is never overwritten.
 
-If it fails, treat that kit's points as invalid and ask the organisers which rule applies. If it stops with a Python error, the scorer itself has changed, so HQ needs to read it. **This check never delays the starter upload.** It covers place points, the hand cap and the split at the cap. Confirm the leaderboard measure (average points or chips) from the announcement itself.
+**If a rule changed only in writing,** the kit still holds the old one. Run the benchmark with `--max-hands` or `--points`, then set `ALLIN_MANIFEST` to that run's `manifest.json` before this check. It then checks the cap and points that run really used. Without it, the check covers the kit's own rule. Clear it with `unset ALLIN_MANIFEST` before checking the kit again.
+
+If it fails, treat those points as invalid and ask the organisers which rule applies. If it stops with a Python error, the scorer itself has changed, so HQ needs to read it. **This check never delays the starter upload.** It covers place points, the hand cap and the split at the cap. Confirm the leaderboard measure (average points or chips) from the announcement itself.
 
 ```sh
 (
@@ -111,6 +113,11 @@ If it fails, treat that kit's points as invalid and ask the organisers which rul
   desk=$(CDPATH= cd "$desk" && pwd -P)
   run=${ALLIN_RUN:?Set ALLIN_RUN to the printed evidence directory}
   run=$(CDPATH= cd "$run" && pwd -P)
+  manifest=${ALLIN_MANIFEST:-}
+  if [ -n "$manifest" ]; then
+    test -f "$manifest" || { echo "STOP: no file at ALLIN_MANIFEST: $manifest"; exit 1; }
+    manifest=$(CDPATH= cd "$(dirname "$manifest")" && pwd -P)/$(basename "$manifest")
+  fi
   cd "$desk/team"
   kit=vendor/all-in-kit
   read -r old arrow new < "$run/kit-revisions"
@@ -123,8 +130,11 @@ If it fails, treat that kit's points as invalid and ask the organisers which rul
     date -u
     echo "kit $loaded"
     shasum -a 256 "$run"/announcement.*
+    if [ -n "$manifest" ]; then shasum -a 256 "$manifest"; fi
   } > "$log"
-  .venv/bin/python -B - >> "$log" 2>&1 <<'PY' || { cat "$log"; echo "SCORING CHECK FAILED: $log"; exit 1; }
+  .venv/bin/python -B - "$loaded" "$manifest" >> "$log" 2>&1 <<'PY' || { cat "$log"; echo "SCORING CHECK FAILED: $log"; exit 1; }
+import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -167,15 +177,23 @@ def finished_table(out_on, stacks_when_out, final_stacks):
     return SimpleNamespace(seed=0, hands=hands, final_stacks=final_stacks, out_on=out_on)
 
 
+loaded, manifest = sys.argv[1:]
 print("kit structure", local.EVENT_STRUCTURE)
-cap = local.EVENT_STRUCTURE.max_hands
+source, cap, points = "kit", local.EVENT_STRUCTURE.max_hands, ()
+if manifest:
+    used = json.loads(Path(manifest).read_text())
+    assert used["status"] == "complete", "that benchmark run did not finish"
+    assert used["kit_git_sha"] == loaded, "that benchmark run used a different kit"
+    source, cap = "benchmark", used["event_structure"]["max_hands"]
+    if used["rule_source"]["points"] == "command line":
+        points = (used["points"],)
 bad = cap != WRITTEN_CAP
-print("FAIL" if bad else "ok  ", "hand cap", "written", WRITTEN_CAP, "kit", cap)
+print("FAIL" if bad else "ok  ", "hand cap", "written", WRITTEN_CAP, source, cap)
 for (name, want), finish in zip(WRITTEN.items(), FINISHES, strict=True):
-    got = local.table_points(finished_table(*finish))
+    got = local.table_points(finished_table(*finish), *points)
     ok = len(got) == len(want) and all(abs(a - b) < 1e-9 for a, b in zip(got, want))
     bad += not ok
-    print("ok  " if ok else "FAIL", name, "written", want, "kit", got)
+    print("ok  " if ok else "FAIL", name, "written", want, source, got)
 raise SystemExit(bool(bad))
 PY
   cat "$log"
