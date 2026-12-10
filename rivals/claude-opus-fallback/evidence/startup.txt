@@ -1,0 +1,7 @@
+{"bytes": 135042, "sha256": "fd70ac4351e2d8251047b7c1082f96cf7386d188660b972f40ac9f5757a56640", "python": [3, 11, 18]}
+{"launch": 1, "cpu_ns": 292045209, "reply": {"type": "ready"}, "exit": 0}
+{"launch": 2, "cpu_ns": 289445720, "reply": {"type": "ready"}, "exit": 0}
+{"launch": 3, "cpu_ns": 280097947, "reply": {"type": "ready"}, "exit": 0}
+{"launch": 4, "cpu_ns": 291980199, "reply": {"type": "ready"}, "exit": 0}
+{"launch": 5, "cpu_ns": 288272561, "reply": {"type": "ready"}, "exit": 0}
+{"launch": 6, "cpu_ns": 282790028, "reply": {"type": "ready"}, "exit": 0}
