@@ -1,0 +1,29 @@
+{
+  "opus-fast": {
+    "points_per_table": 30.925,
+    "total_points": 12370.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 443,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "astra": {
+    "points_per_table": 27.35,
+    "total_points": 10940.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 294,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "starter": {
+    "points_per_table": 21.725,
+    "total_points": 8690.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 247,
+    "invalid": 0,
+    "adjusted": 0
+  }
+}

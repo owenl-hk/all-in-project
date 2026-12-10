@@ -46,3 +46,29 @@ cmp "$fast/tables.npz" /path/to/rebuilt-tables.npz
 ```
 
 This is local qualification evidence only, not entry approval.
+
+## B1: official-local three-way
+
+One seat each of Opus Fast, Astra and the pinned kit starter, for 400
+tables. Uses the same master seed and one-match-per-table schedule as the
+original Opus run. Unpack the exact Part A ZIP into a dedicated directory:
+
+```sh
+unzip /path/to/opus-fast.zip -d /path/to/fast-bundle
+PYTHONPATH="$PWD" .venv/bin/python -B rivals/claude-opus-fast/official_local.py \
+  /path/to/output --opus /path/to/fast-bundle/bot.py
+```
+
+The runner uses the pinned official-local limits, whose timing behavior is
+not equivalent to server timing. The trace captures the runner's death
+reason, pending request ages, and the child CPU clock where available.
+
+| Bot | Total points | Points/table | Timeouts | Deaths |
+|---|---:|---:|---:|---:|
+| Opus Fast | 12,370 | 30.925 | 443 | 0 |
+| Astra | 10,940 | 27.350 | 294 | 0 |
+| Starter | 8,690 | 21.725 | 247 | 0 |
+
+No error, invalid action or adjustment was recorded. Points include
+timeout fallbacks; the run is not clean strategy evidence. The death trace
+in `evidence/official-local/` is empty because no seat died.
