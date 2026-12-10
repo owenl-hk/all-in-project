@@ -138,7 +138,9 @@ def _preflop(state, opponents, stack, price):
         if score >= open_threshold:
             if effective <= 8 * bb and score >= open_threshold + 1:
                 return _raise_to(state, effective)
-            return _raise_to(state, (2 if effective <= 12 * bb else 3) * bb)
+            if effective <= 12 * bb:
+                return _raise_to(state, 2 * bb)
+            return _raise_to(state, 3 * bb + state.pot - sum(state.bets))
         if score >= open_threshold - 2 and price <= 0.19:
             return _passive(state)
     else:
@@ -225,9 +227,9 @@ def _covered_call_pot(state, opponents):
     collected = state.pot - sum(state.bets)
     if collected < 0 or not opponents or max(state.bets[i] for i in opponents) < street_cap:
         return None
-    # In the pinned no-ante game a player with chips left has matched every
-    # completed street, so no collected layer excludes them. Keep folded
-    # contributions up to the cap, but leave newly formed side pots out.
+    # A player with chips left paid the full uniform ante and matched every
+    # completed street. Keep folded contributions up to the cap, but leave
+    # newly formed side pots out.
     return collected + sum(min(bet, street_cap) for bet in state.bets) + state.to_call
 
 
