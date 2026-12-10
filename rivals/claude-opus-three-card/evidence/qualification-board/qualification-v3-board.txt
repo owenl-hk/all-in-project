@@ -1,0 +1,21 @@
+{"kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db", "practice_patch_sha256": "0bf5d519b3934f02a3749f4dab5f2c4791a375030fd6d7db429eefa675f995f8", "kit_path": "/home/ubuntu/repos/three-card-practice-kit", "project_git_sha": "165d1d7e4cdea7ac299b0f76bb3581ff2c0a43b2", "project_dirty": true, "benchmark": {"path": "experiments/benchmark.py", "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"}, "python": "3.11.18 (main, Nov 19 2026, 01:16:57) [GCC 11.4.0]", "affinity": [0, 1, 2, 3, 4, 5, 6, 7], "sha256": "1fd838d525dfe257c85d34abd6cce635a1aa74e6cea615fca42e8a698e88c096", "bytes": 1364783, "start_load": [1.09521484375, 1.72216796875, 2.0517578125], "started_at_utc": "2026-12-10T12:25:26.718878+00:00"}
+Local preflight; the private uploader remains authoritative.
+Target: Python 3.11.18 (/home/ubuntu/repos/three-card-practice/.venv/bin/python)
+Static checks: passed
+Startup: passed (pinned harness replied ready)
+Shutdown: clean exit
+check_submission exit: 0
+{"launch": 1, "reply": {"type": "ready"}, "cpu_ns": 338064982, "exit": 0}
+{"launch": 2, "reply": {"type": "ready"}, "cpu_ns": 284843624, "exit": 0}
+{"launch": 3, "reply": {"type": "ready"}, "cpu_ns": 290244570, "exit": 0}
+{"launch": 4, "reply": {"type": "ready"}, "cpu_ns": 285267240, "exit": 0}
+{"launch": 5, "reply": {"type": "ready"}, "cpu_ns": 291455262, "exit": 0}
+{"launch": 6, "reply": {"type": "ready"}, "cpu_ns": 287070108, "exit": 0}
+Evaluator: all 4096 best-five-of-eight outcomes matched PokerKit; 22100 triples, 1755 classes
+Eight-card rank multisets: 120055; distinct old KEY sums: 119954; duplicate sums beyond first: 101
+HQ witness: 7c 7d 7h / Kc Ks 2d 3h 9s = full house; 7c 7d Jh = two pair; version 3 scores 31142 > 24580
+Collection: 16467 decisions, 0 decide exceptions, 0 engine faults
+CPU pass 1: 16467 requests per bot, alternating send order
+CPU pass 2: 16467 requests per bot, alternating send order
+CPU pass 3: 16467 requests per bot, alternating send order
+{"version-3": {"requests": 49401, "p50_us": 167.222, "p99_us": 618.172, "maximum_us": 17221.01, "over_1ms": 133, "startup_us": [338064.982, 284843.624, 290244.57, 285267.24, 291455.262, 287070.108], "passed": false}, "starter": {"requests": 49401, "p50_us": 116.837, "p99_us": 227.66, "maximum_us": 12647.989, "over_1ms": 62}}
