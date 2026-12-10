@@ -7,6 +7,7 @@ import json
 import os
 import sys
 from collections import Counter
+from contextlib import contextmanager
 from math import ceil
 from pathlib import Path
 from statistics import median
@@ -132,26 +133,11 @@ def cpu_measure(output, corpus, count):
     benchmark.write_json(output / "summary.json", results)
 
 
-def local_deaths(output):
+@contextmanager
+def trace_deaths(deaths_path, context):
     original_send = runner.BotProcess.send
     original_died = runner.SandboxedBot._died
     original_launch = runner.SandboxedBot._launch
-    original_match = benchmark.play_match
-    context = {}
-    deaths_path = output.with_name(output.name + "-deaths.jsonl")
-    load_path = output.with_name(output.name + "-host.json")
-    host = {"start_load": os.getloadavg(), "affinity": sorted(os.sched_getaffinity(0)),
-            "started_at_utc": benchmark.timestamp()}
-
-    def play_match(lineup, tables, seed, *, progress, limits, structure):
-        arm = "candidate" if lineup[0].path == CANDIDATE else "baseline"
-        context.update(match_seed=seed, arm=arm, table=1)
-
-        def record_progress(done, total):
-            progress(done, total)
-            context["table"] = done + 1
-
-        return original_match(lineup, tables, seed, progress=record_progress, limits=limits, structure=structure)
 
     def launch(bot, seed):
         bot.friday_startup_snapshot = None
@@ -203,21 +189,42 @@ def local_deaths(output):
             raw.flush()
             return original_died(bot, hand_number, reason)
 
-        try:
-            with (
-                patch.object(runner.BotProcess, "send", send),
-                patch.multiple(runner.SandboxedBot, _died=died, _launch=launch, _discard_process=discard),
-                patch.object(benchmark, "play_match", play_match),
-            ):
-                return benchmark.main([
-                    "--baseline", str(STARTER), "--candidate", str(CANDIDATE),
-                    "--against", "tag,tag,caller,caller,random",
-                    *(arg for seed in SEEDS for arg in ("--seed", str(seed))),
-                    "--tables", str(TABLES), "--mode", "official-local", "--output", str(output),
-                ])
-        finally:
-            host.update(end_load=os.getloadavg(), finished_at_utc=benchmark.timestamp())
-            benchmark.write_json(load_path, host)
+        with (
+            patch.object(runner.BotProcess, "send", send),
+            patch.multiple(runner.SandboxedBot, _died=died, _launch=launch, _discard_process=discard),
+        ):
+            yield
+
+
+def local_deaths(output):
+    original_match = benchmark.play_match
+    context = {}
+    deaths_path = output.with_name(output.name + "-deaths.jsonl")
+    load_path = output.with_name(output.name + "-host.json")
+    host = {"start_load": os.getloadavg(), "affinity": sorted(os.sched_getaffinity(0)),
+            "started_at_utc": benchmark.timestamp()}
+
+    def play_match(lineup, tables, seed, *, progress, limits, structure):
+        arm = "candidate" if lineup[0].path == CANDIDATE else "baseline"
+        context.update(match_seed=seed, arm=arm, table=1)
+
+        def record_progress(done, total):
+            progress(done, total)
+            context["table"] = done + 1
+
+        return original_match(lineup, tables, seed, progress=record_progress, limits=limits, structure=structure)
+
+    try:
+        with trace_deaths(deaths_path, context), patch.object(benchmark, "play_match", play_match):
+            return benchmark.main([
+                "--baseline", str(STARTER), "--candidate", str(CANDIDATE),
+                "--against", "tag,tag,caller,caller,random",
+                *(arg for seed in SEEDS for arg in ("--seed", str(seed))),
+                "--tables", str(TABLES), "--mode", "official-local", "--output", str(output),
+            ])
+    finally:
+        host.update(end_load=os.getloadavg(), finished_at_utc=benchmark.timestamp())
+        benchmark.write_json(load_path, host)
 
 
 def main():

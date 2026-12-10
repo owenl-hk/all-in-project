@@ -1,0 +1,123 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "7b82663d7453f0e3c45ae8cf1611c9de40e71583",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "mode": "official-local",
+  "status": "complete",
+  "seed": 358421716,
+  "tables": 400,
+  "seed_scheme": "one kit match per Random(seed).getrandbits(64)",
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "points": [
+    40,
+    25,
+    15
+  ],
+  "runner_limits": {
+    "decision_us": 1000,
+    "backstop_us": 20000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 250000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bots": {
+    "opus": {
+      "path": "/home/ubuntu/repos/opus-audit-runs/source/rivals/claude-opus/bot.py",
+      "bundle_sha256": "be6a38e69992539ba321f41a02623e0c18ce0dfd58fff22776c16e39c1b0c9a0",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "a85543e269f6053b909b19314217e1a4e95cfe78987fc311d823b8a5b0b9a68f"
+      }
+    },
+    "astra": {
+      "path": "rivals/chatgpt-astra/bot.py",
+      "bundle_sha256": "8525737296a204b35e96f495b1ed4f58d79b125007fbe7eeaa6522ffb0df0363",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "782da0d66a8ec7f8585afb28d78dbd3d97be23a98571dd410533178378e87540"
+      }
+    },
+    "starter": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    }
+  },
+  "start_load": [
+    0.19140625,
+    0.40087890625,
+    0.40380859375
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "started_at_utc": "2026-12-10T11:42:17.324861+00:00",
+  "end_load": [
+    2.22265625,
+    1.3466796875,
+    0.8193359375
+  ],
+  "finished_at_utc": "2026-12-10T11:47:24.066268+00:00"
+}

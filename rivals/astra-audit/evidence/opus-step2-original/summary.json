@@ -1,0 +1,29 @@
+{
+  "opus": {
+    "points_per_table": 30.975,
+    "total_points": 12390.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 246,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "astra": {
+    "points_per_table": 27.325,
+    "total_points": 10930.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 150,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "starter": {
+    "points_per_table": 21.7,
+    "total_points": 8680.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 135,
+    "invalid": 0,
+    "adjusted": 0
+  }
+}
