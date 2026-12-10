@@ -1,0 +1,17 @@
+diff --git a/src/allin/hand.py b/src/allin/hand.py
+index c158962..5c30dc3 100644
+--- a/src/allin/hand.py
++++ b/src/allin/hand.py
+@@ -103,0 +104 @@ def play_hand(
++    ante: int = 0,
+@@ -119 +120 @@ def play_hand(
+-        AUTOMATIONS, True, 0, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
++        AUTOMATIONS, True, ante, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
+diff --git a/src/allin/table.py b/src/allin/table.py
+index 95bac65..c8efb9b 100644
+--- a/src/allin/table.py
++++ b/src/allin/table.py
+@@ -29,0 +30 @@ class Structure:
++    ante_bb_divisor: int = 2  # every seat posts big blind // this before the deal
+@@ -61,0 +63 @@ def play_table(bots: Sequence[Bot], seed: int, structure: Structure = EVENT_STRU
++            ante=structure.blind_levels[level][1] // structure.ante_bb_divisor,

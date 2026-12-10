@@ -1,0 +1,130 @@
+{
+  "schema_version": 4,
+  "kit_git_sha": "3b021c4a88986470890e7964ec89ee2bcf453f32",
+  "project_git_sha": "a70dbb6ce494103c8a91ef1d50db5e2cb75f7460",
+  "points": [
+    50,
+    25,
+    12,
+    7,
+    4,
+    2
+  ],
+  "legacy_points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "practice_runner": {
+    "path": "/home/ubuntu/practice_strength.py",
+    "sha256": "163ef0699d00d7e20c0050c3316cf81ef1f1ecabb65c7496175cd37044ef0ba5"
+  },
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "c24c240ca6ff98a5179449e6c217e2c1091339d8d5e161ab946aa08d9785974c"
+  },
+  "mode": "seeded-replay",
+  "started_at_utc": "2026-12-10T02:15:07.376781+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "/home/ubuntu/practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    "candidate": {
+      "path": "challenger/entry/bot.py",
+      "bundle_sha256": "2f6d56f600de538680d18355badf6db24c073ed4c7e22e215b309d6067d1d19e",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "ce6072dd374145e2b1149d4f8ea004dd736c5edaaa69d793f5885ff0954caf38",
+        "event.toml": "16d7b6e7bccd49f085df6da48eedfd8179fffe35218dca308b293390c71c7aa5"
+      }
+    }
+  },
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "seeds": [
+    20261401,
+    20261402
+  ],
+  "tables_per_seed_per_arm": 100,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200,
+    "ante_bb_divisor": 2
+  },
+  "runner_limits": {
+    "decision_us": 5000000,
+    "backstop_us": 5000000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 5000000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "finished_at_utc": "2026-12-10T02:18:13.130625+00:00"
+}

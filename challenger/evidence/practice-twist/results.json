@@ -1,0 +1,220 @@
+{
+  "control": {
+    "announced": {
+      "baseline": {
+        "n": 200,
+        "mean": 19.973189685096205,
+        "sample_stddev": 12.006823823478262,
+        "ci95": [
+          18.319310291299725,
+          21.59594021655763
+        ]
+      },
+      "candidate": {
+        "n": 200,
+        "mean": 39.55054446254784,
+        "sample_stddev": 16.481330885140316,
+        "ci95": [
+          37.28814695463053,
+          41.7569190498705
+        ]
+      },
+      "candidate_minus_baseline": {
+        "n": 200,
+        "mean": 19.57735477745164,
+        "sample_stddev": 19.665181636732115,
+        "ci95": [
+          16.938447848874006,
+          22.24075910419206
+        ]
+      }
+    },
+    "legacy": {
+      "baseline": {
+        "n": 200,
+        "mean": 20.257888700074,
+        "sample_stddev": 8.828066688132775,
+        "ci95": [
+          19.04313608049152,
+          21.441603959161718
+        ]
+      },
+      "candidate": {
+        "n": 200,
+        "mean": 32.9863611250368,
+        "sample_stddev": 11.401997796755248,
+        "ci95": [
+          31.428118761953478,
+          34.51751006045807
+        ]
+      },
+      "candidate_minus_baseline": {
+        "n": 200,
+        "mean": 12.728472424962797,
+        "sample_stddev": 13.816616069172182,
+        "ci95": [
+          10.870872322592106,
+          14.606927346325806
+        ]
+      }
+    },
+    "decisions": {
+      "baseline": {
+        "decision_total": 39145,
+        "died": 0,
+        "error": 0,
+        "timeout": 0,
+        "invalid": 0,
+        "adjusted": 0
+      },
+      "candidate": {
+        "decision_total": 37821,
+        "died": 0,
+        "error": 0,
+        "timeout": 0,
+        "invalid": 0,
+        "adjusted": 0
+      }
+    },
+    "comparison_suitability": {
+      "suitable": true,
+      "issues": [],
+      "timing_affected": false,
+      "timeouts_by_arm": {
+        "baseline": 0,
+        "candidate": 0
+      }
+    },
+    "field_problems": {
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "fallback_audit": {
+      "matched": 200,
+      "candidate_decisions": 37821,
+      "internal_starter_fallbacks": 0
+    }
+  },
+  "adapted": {
+    "announced": {
+      "baseline": {
+        "n": 200,
+        "mean": 19.973189685096205,
+        "sample_stddev": 12.006823823478262,
+        "ci95": [
+          18.319310291299725,
+          21.59594021655763
+        ]
+      },
+      "candidate": {
+        "n": 200,
+        "mean": 39.20883214962128,
+        "sample_stddev": 17.069950334021225,
+        "ci95": [
+          36.82421357947777,
+          41.49520520833334
+        ]
+      },
+      "candidate_minus_baseline": {
+        "n": 200,
+        "mean": 19.23564246452508,
+        "sample_stddev": 19.5116344693843,
+        "ci95": [
+          16.531934494951937,
+          21.881555957662677
+        ]
+      }
+    },
+    "legacy": {
+      "baseline": {
+        "n": 200,
+        "mean": 20.257888700074,
+        "sample_stddev": 8.828066688132775,
+        "ci95": [
+          19.04313608049152,
+          21.441603959161718
+        ]
+      },
+      "candidate": {
+        "n": 200,
+        "mean": 32.69665982663175,
+        "sample_stddev": 11.852365109085412,
+        "ci95": [
+          31.039183663323385,
+          34.285702192394915
+        ]
+      },
+      "candidate_minus_baseline": {
+        "n": 200,
+        "mean": 12.438771126557752,
+        "sample_stddev": 13.769464707672219,
+        "ci95": [
+          10.530686891246393,
+          14.31058289048809
+        ]
+      }
+    },
+    "decisions": {
+      "baseline": {
+        "decision_total": 39145,
+        "died": 0,
+        "error": 0,
+        "timeout": 0,
+        "invalid": 0,
+        "adjusted": 0
+      },
+      "candidate": {
+        "decision_total": 35727,
+        "died": 0,
+        "error": 0,
+        "timeout": 0,
+        "invalid": 0,
+        "adjusted": 0
+      }
+    },
+    "comparison_suitability": {
+      "suitable": true,
+      "issues": [],
+      "timing_affected": false,
+      "timeouts_by_arm": {
+        "baseline": 0,
+        "candidate": 0
+      }
+    },
+    "field_problems": {
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "fallback_audit": {
+      "matched": 200,
+      "candidate_decisions": 35727,
+      "internal_starter_fallbacks": 0
+    }
+  },
+  "adapted_minus_control": {
+    "announced": {
+      "n": 200,
+      "mean": -0.34171231292656,
+      "sample_stddev": 14.379092090574131,
+      "ci95": [
+        -2.35298424405785,
+        1.6605207886509645
+      ]
+    },
+    "legacy": {
+      "n": 200,
+      "mean": -0.2897012984050461,
+      "sample_stddev": 9.625443997556163,
+      "ci95": [
+        -1.625631298748513,
+        1.0564538120942133
+      ]
+    }
+  }
+}
