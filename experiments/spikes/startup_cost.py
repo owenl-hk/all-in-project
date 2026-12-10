@@ -23,7 +23,12 @@ The kit's src directory and the bot path are passed to the child as arguments, n
 into program text. Any workload that exits nonzero, or a harness that does not reply ready,
 stops the script with exit status 1 and names the workload, its command and its stderr.
 
+A wall-clock watchdog does the same to any child still running after --watchdog-s seconds, so a
+bot that never replies ready, or replies and never exits, can't hang the script. It only stops a
+hang: it is not a startup budget, and a child it kills is never reported as a timing.
+
 Usage: python experiments/spikes/startup_cost.py --python PY --kit-src DIR [--bot FILE] [--repeats N]
+                                                 [--watchdog-s SECONDS]
 """
 
 from __future__ import annotations
@@ -37,6 +42,9 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import NoReturn
+
+WATCHDOG_S = 30.0  # wall seconds per child; a healthy one takes well under 1
 
 # Each child puts the kit's src first on sys.path and then checks that allin really came from
 # there, so an installed copy of the kit elsewhere can't stand in for the one being measured.
@@ -54,8 +62,8 @@ def machine() -> str:
     if sys.platform == "darwin":
         try:
             return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True,
-                                  check=True).stdout.strip()
-        except (OSError, subprocess.CalledProcessError):
+                                  check=True, timeout=WATCHDOG_S).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
             pass
     cpuinfo = Path("/proc/cpuinfo")
     if cpuinfo.is_file():
@@ -70,52 +78,60 @@ def child_cpu_us() -> int:
     return round((usage.ru_utime + usage.ru_stime) * 1_000_000)
 
 
-def run(name: str, command: list[str], stdin: bytes | None, expect_ready: bool) -> tuple[int, int]:
+def fail(name: str, problem: str, command: list[str] | None = None, stderr: bytes = b"") -> NoReturn:
+    sys.stdout.flush()  # keep the rows measured so far above the failure
+    print(f"FAILED workload {name}: {problem}", file=sys.stderr)
+    if command:
+        print(f"  command: {command}", file=sys.stderr)
+    for line in stderr.decode(errors="replace").strip().splitlines()[-15:]:
+        print(f"  stderr: {line}", file=sys.stderr)
+    sys.exit(1)
+
+
+def first_reply(stdout: bytes) -> tuple[str, bool]:
+    """The child's first non-blank output line, and whether it is the harness's ready reply."""
+    first = next((line for line in stdout.decode(errors="replace").splitlines() if line.strip()), "")
+    try:
+        return first, json.loads(first).get("type") == "ready"
+    except (ValueError, AttributeError):
+        return first, False
+
+
+def launch(name: str, command: list[str], watchdog_s: float,
+           stdin: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
+    """Run one child to its exit. Exit 1 naming the workload if it can't start or outlives the watchdog."""
+    try:
+        return subprocess.run(command, input=stdin, capture_output=True, check=False, timeout=watchdog_s)
+    except OSError as error:
+        fail(name, f"could not start {command[0]}: {error}")
+    except subprocess.TimeoutExpired as error:  # run() has already killed and reaped the child
+        ready = first_reply(error.stdout or b"")[1]
+        fail(name, f"killed by the watchdog, still running after {watchdog_s:g} s of wall time "
+                   f"({'it had replied ready' if ready else 'no ready reply'})", command, error.stderr or b"")
+
+
+def run(name: str, command: list[str], stdin: bytes | None, expect_ready: bool,
+        watchdog_s: float = WATCHDOG_S) -> tuple[int, int]:
     """Run one workload; return (child CPU us, wall us). Exit 1 naming the workload on failure."""
     before_cpu, before_wall = child_cpu_us(), time.perf_counter_ns()
-    try:
-        result = subprocess.run(command, input=stdin, capture_output=True, check=False)
-    except OSError as error:
-        sys.stdout.flush()
-        print(f"FAILED workload {name}: could not start {command[0]}: {error}", file=sys.stderr)
-        sys.exit(1)
+    result = launch(name, command, watchdog_s, stdin)
     cpu = child_cpu_us() - before_cpu
     wall = (time.perf_counter_ns() - before_wall) // 1000
-    problem = None
     if result.returncode != 0:
-        problem = f"exited with status {result.returncode}"
-    elif expect_ready:
-        replies = [line for line in result.stdout.decode(errors="replace").splitlines() if line.strip()]
-        first = replies[0] if replies else ""
-        try:
-            ready = json.loads(first).get("type") == "ready"
-        except ValueError:
-            ready = False
+        fail(name, f"exited with status {result.returncode}", command, result.stderr)
+    if expect_ready:
+        first, ready = first_reply(result.stdout)
         if not ready:
-            problem = f"did not reply ready (first reply: {first[:200]!r})"
-    if problem:
-        sys.stdout.flush()  # keep the rows measured so far above the failure
-        print(f"FAILED workload {name}: {problem}", file=sys.stderr)
-        print(f"  command: {command}", file=sys.stderr)
-        tail = result.stderr.decode(errors="replace").strip().splitlines()[-15:]
-        for line in tail:
-            print(f"  stderr: {line}", file=sys.stderr)
-        sys.exit(1)
+            fail(name, f"did not reply ready (first reply: {first[:200]!r})", command, result.stderr)
     return cpu, wall
 
 
-def describe_interpreter(python: str) -> str:
+def describe_interpreter(python: str, watchdog_s: float) -> str:
     probe = "import sys, platform; print(sys.version.split()[0], sys.executable, platform.platform())"
-    try:
-        result = subprocess.run([python, "-I", "-c", probe], capture_output=True, text=True, check=False)
-    except OSError as error:
-        print(f"FAILED workload interpreter-probe: could not start {python}: {error}", file=sys.stderr)
-        sys.exit(1)
+    result = launch("interpreter-probe", [python, "-I", "-c", probe], watchdog_s)
     if result.returncode != 0:
-        print(f"FAILED workload interpreter-probe: {python} exited with status {result.returncode}", file=sys.stderr)
-        print(f"  stderr: {result.stderr.strip()[-500:]}", file=sys.stderr)
-        sys.exit(1)
-    return result.stdout.strip()
+        fail("interpreter-probe", f"{python} exited with status {result.returncode}", stderr=result.stderr)
+    return result.stdout.decode(errors="replace").strip()
 
 
 def main() -> int:
@@ -124,11 +140,15 @@ def main() -> int:
     parser.add_argument("--kit-src", required=True, type=Path, help="the kit's src directory")
     parser.add_argument("--bot", type=Path, default=None, help="bot file for harness-start (default: kit starter)")
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--watchdog-s", type=float, default=WATCHDOG_S,
+                        help="wall seconds before a child is killed and its workload fails (default: %(default)g)")
     args = parser.parse_args()
     kit_src = args.kit_src.resolve()
     bot = (args.bot or kit_src.parent / "examples" / "starter_bot.py").resolve()
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
+    if not 0 < args.watchdog_s < float("inf"):
+        parser.error("--watchdog-s must be a positive number of seconds")
     if not (kit_src / "allin" / "harness.py").is_file():
         print(f"FAILED workload setup: {kit_src} is not the kit's src directory (no allin/harness.py)", file=sys.stderr)
         return 1
@@ -136,12 +156,13 @@ def main() -> int:
         print(f"FAILED workload setup: bot file {bot} does not exist", file=sys.stderr)
         return 1
 
-    print(f"target python: {describe_interpreter(args.python)}")
+    print(f"target python: {describe_interpreter(args.python, args.watchdog_s)}")
     print(f"machine: {machine()}; measured by {sys.version.split()[0]} via getrusage(RUSAGE_CHILDREN)")
-    print(f"kit src: {kit_src}; bot: {bot}; repeats: {args.repeats}")
-    numpy_probe = subprocess.run([args.python, "-I", "-c", "import numpy; print(numpy.__version__)"],
-                                 capture_output=True, text=True, check=False)
-    print(f"numpy: {numpy_probe.stdout.strip() or 'not importable'}")
+    print(f"kit src: {kit_src}; bot: {bot}; repeats: {args.repeats}; "
+          f"watchdog: {args.watchdog_s:g} s of wall time per child, not a timing")
+    numpy_probe = launch("numpy-probe", [args.python, "-I", "-c", "import numpy; print(numpy.__version__)"],
+                         args.watchdog_s)
+    print(f"numpy: {numpy_probe.stdout.decode(errors='replace').strip() or 'not importable'}")
 
     start_request = json.dumps({"type": "start", "seed": 1}).encode() + b"\n"
     workloads = [
@@ -154,7 +175,7 @@ def main() -> int:
     for name, command, stdin, expect_ready in workloads:
         cpus, walls = [], []
         for _ in range(args.repeats):
-            cpu, wall = run(name, command, stdin, expect_ready)
+            cpu, wall = run(name, command, stdin, expect_ready, args.watchdog_s)
             cpus.append(cpu / 1000)
             walls.append(wall / 1000)
         print(f"{name:<16}{min(cpus):>11.1f}{statistics.median(cpus):>9.1f}{max(cpus):>9.1f}"

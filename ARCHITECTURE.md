@@ -1135,7 +1135,7 @@ Each tier gates a milestone ([§12](#12-implementation-milestones-and-twist-runb
 - **Imports.** An allowlist check over `runtime/`. Devin's `experiments/check_submission.py` covers the static part. Add: no `allin.*` imports except `allin.bot` and `allin.cards`; the `aip_` prefix on every module; no stdlib name collisions; exactly one `Bot` subclass in `bot.py`.
 - **Syntax.** Everything compiles under Python 3.11.
 - **Kit contract snapshot.** Record `GameState` and `Action` field names and types, the `legalise` rules and the `Limits` values in a test, so that a twist-day `git diff` that changes them fails loudly.
-- **Check S: scoring against the written rule.** Devin builds it: `tests/fixtures/scoring_rule.json` and one test. It catches benchmarks scored against an outdated rule.
+- **Check S: scoring against the written rule.** It catches benchmarks scored against an outdated rule. Friday's version is the scoring check in #11's card (`FRIDAY.md` at `b732592`), and a repository test follows ([Q-D6](#133-for-devin-engineering-measurements)).
   - **Why nothing else catches it.** The organisers can change scoring in writing while the kit stays the same. That passes the kit SHA, the gitlink check, the preflight and the contract snapshot, because none of them reads the written rule. Every benchmark `points` value would then follow the old rule.
   - **The fixture** holds:
     - the written rule's source: a document and its date, or the SHA-256 of the saved announcement;
@@ -1145,12 +1145,12 @@ Each tier gates a milestone ([§12](#12-implementation-milestones-and-twist-runb
 
     The expected values are worked out by hand from the written text. They are never produced by running the kit's scorer, or the check would prove nothing.
   - **The assertion.** Each of these must match the fixture exactly (to 1e-9):
-    1. **The benchmark's scorer.** Every benchmark score comes from `allin.scoring.table_points` in the loaded kit, called with its default `POINTS`, as `play_match` calls it (`local.py:20,159`). It must reproduce every finish.
+    1. **The benchmark's scorer.** Every benchmark score comes from `allin.scoring.table_points` in the loaded kit, called with its default `POINTS`, as `play_match` calls it (`local.py:20,159`). It must reproduce every finish. If recorded tables are rescored ([§12](#12-implementation-milestones-and-twist-runbook)), the rescorer must reproduce them instead.
     2. **Our settlement.** `aip_icm` with `EventConfig.payouts` must reproduce every finish, once they exist.
-    3. **The cap.** `allin.table.EVENT_STRUCTURE.max_hands` must equal the fixture's hand cap, and so must `EventConfig.hand_cap` once it exists.
+    3. **The cap.** The cap the tables were played to must equal the fixture's hand cap. That is `allin.table.EVENT_STRUCTURE.max_hands`, unless the run passed `play_match` another structure ([§12](#12-implementation-milestones-and-twist-runbook)). `EventConfig.hand_cap` must equal it too, once it exists.
     4. **The measure.** The benchmark's endpoint, mean points per table, must be the leaderboard measure the written rule names.
 
-    Before implementation starts, items 1, 3 and 4 run against the kit alone. That is all Friday needs.
+    **What #11's check covers.** It runs items 1 and 3 against the loaded kit, on the same five finishes, and records the kit SHA and the announcement's SHA-256. Item 4 is confirmed by hand from the announcement. Item 2 waits for implementation.
   - **Where the written rule comes from.** At the pin, it is the kit README as recorded in `RULES.md`. On Friday it is the announcement or a written clarification; if neither mentions scoring, the kit README again.
   - **The five finishes at the pin.** Points are listed in seat order, and seat 0 survives. The values were worked out by hand, and the kit's scorer agrees with them.
 
@@ -1161,7 +1161,7 @@ Each tier gates a milestone ([§12](#12-implementation-milestones-and-twist-runb
     | S3. As S2, but with equal start stacks: seats 1 and 2 split 2nd and 3rd | 40, 20, 20, 10, 6, 4 |
     | S4. Cap reached with seats 0 and 1 left, on 9,000 and 3,000 | 36.25, 28.75, 15, 10, 6, 4 |
     | S5. Cap reached with seats 0–2 left, on 6,000, 4,000 and 2,000 (Malmuth–Harville) | 31, 27.333…, 21.666…, 10, 6, 4 |
-  - **On failure.** No `points` result from that kit counts as evidence. Settlement is ambiguous, so the override is off ([§12](#12-implementation-milestones-and-twist-runbook)). The starter upload is unaffected.
+  - **On failure.** No `points` result from that kit counts as evidence until §12's recovery steps are done. Settlement is ambiguous, so the override is off ([§12](#12-implementation-milestones-and-twist-runbook)). The starter upload is unaffected.
 
 ### 10.2 T1: unit tests with oracles
 
@@ -1171,7 +1171,7 @@ Each tier gates a milestone ([§12](#12-implementation-milestones-and-twist-runb
 | ICM | Matches `allin.scoring.icm` to 1e-9 on 10,000 random tables with 2–6 survivors, including ties and tiny stacks. Bust ordering matches `scoring.place_points`, including `RESEARCH.md`'s simultaneous-bust oracle (35, 30, 15, 8, 8, 4). |
 | Outcome builder (U-1, U-2) | Pots, eligibility, splits, odd chips and uncalled returns match `allin.hand.play_hand` on every showdown of 10,000 recorded hands with side pots and ties. Every vector conserves chips. Busts are ordered as `place_points` orders them. |
 | **Hand-200 regression** | The [§6.5](#65-evaluator-odds-outcomes-utility) spot, built as a `GameState` and driven through `adapt` → `pots_of` → `outcomes_two_player` → `value`. Checks: the four vectors; the four values to 1e-6 against the official scorer; A folds and B calls; in chips mode both call. The test fails if anything upstream of U collapses win and tie into one equity. |
-| **E1 eligibility, cap-call and override fixtures** | The [§12](#12-implementation-milestones-and-twist-runbook) predicate on built `GameState`s. Odds are stipulated, so no equity engine is needed (Devin's development versions: PR #9). **Eligible:** the hand-200 spot and the PR #7 spots in E1's fixture table, including the exact break-even at 51.4294% wins and 2% ties. **The cap comes from configuration:** the spot at hand 150 is eligible when `hand_cap` is set to 150. **Each negative case gives its reason:** the same spot at `hand_cap − 1` (`not_cap`); an all-in with another seat still to act, and an all-in already called by a seat with chips behind (both `not_closing`); a short all-in plus a caller (`multiway`); `View.exact` false (`inexact`); a flop all-in and a turn all-in (`no_odds`). **Not counted:** a bet that leaves the bettor one chip behind, and hero's own shove. **Values:** on the eligible spots, every branch value matches the official scorer to 1e-6. L picks the scorer's better action, and at the exact tie either action has zero regret. C follows the chip edge. **Override:** the five §12 override fixtures. O switches only when every member of the stipulated Θ favours the other action by more than ε. Otherwise it plays the starter's action and records the reason. |
+| **E1 eligibility, cap-call and override fixtures** | The [§12](#12-implementation-milestones-and-twist-runbook) predicate on built `GameState`s. Odds are stipulated, so no equity engine is needed (Devin's development versions: PR #9). **Eligible:** the hand-200 spot and the PR #7 spots in E1's fixture table, including the exact break-even at 51.4294% wins and 2% ties. Also a bettor who covers hero and keeps chips behind, down to a single chip: calling puts hero all in, so it counts. **The cap comes from configuration:** the spot at hand 150 is eligible when `hand_cap` is set to 150. **Each negative case gives its reason:** the same spot at `hand_cap − 1` (`not_cap`); an all-in with another seat still to act, and an all-in already called by a seat with chips behind (both `not_closing`); a short all-in plus a caller (`multiway`); `View.exact` false (`inexact`); a flop all-in and a turn all-in (`no_odds`). **Not counted:** a bet that leaves the bettor one chip behind when hero also keeps chips after calling, and hero's own shove. **Values:** on the eligible spots, every branch value matches the official scorer to 1e-6. L picks the scorer's better action at the stipulated odds, and at the exact tie either action has zero regret. C follows the chip edge. **Override:** O's two tests in §12, the point-odds check and the override fixtures. O switches only when every member of its Θ favours the other action by more than ε. Otherwise it plays the starter's action and records the reason. |
 | Fallback (U-3) | Each trigger produces its reason code, at most 16 bounded vectors, and an `approx` count rather than a fault |
 | Action builder | For 100,000 random (state, intent) pairs drawn from real engine states, `allin.hand.legalise` returns no note |
 | Adapter | Against `HandRecord`s from real `play_table` runs: positions, blinds, `committed` and `start_stacks` exact in ≥99.9% of states; `exact = False` only with multiple all-ins |
@@ -1228,7 +1228,10 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
       - The captured stderr must hold the flag line after the second `hello`, carrying hand 7. A line from the spare's warm-up therefore cannot satisfy the test.
   - **Bad data.** Delete or corrupt the data file. The bot must start in degraded mode and stay legal.
   - **Memory.** Peak resident memory ≤150 MB.
-  - **Startup cost.** Whole-child CPU ≤250 ms on 3.11 (machine A) and within the Linux budget. The measure is a cold `python -I -B -m allin.harness` given one `start` request and then end of input, charged from launch through exit, as M3 measures it. It is an upper bound, and reports must label it "whole-child, through exit", not start-to-ready ([§2](#2-measurements-behind-the-design)). The fail-fast checks stay: a workload that exits nonzero or never replies `ready` fails the gate and is never reported as a timing.
+  - **Startup cost.** Whole-child CPU ≤250 ms on 3.11 (machine A) and within the Linux budget. The measure is a cold `python -I -B -m allin.harness` given one `start` request and then end of input, charged from launch through exit, as M3 measures it. It is an upper bound, and reports must label it "whole-child, through exit", not start-to-ready ([§2](#2-measurements-behind-the-design)). A workload that fails is never reported as a timing:
+    - **Nonzero exit, or a first reply other than `ready`:** it fails at once.
+    - **Still running when the watchdog expires:** it is killed and fails. That covers a bot that never replies `ready`, and one that replies but never exits. The second passes Devin's preflight, which only needs `ready`. It fails here because this measure runs through exit.
+    - **The watchdog is a wall-clock limit on each child** (`startup_cost.py --watchdog-s`, 30 s by default). It only stops a hang. It is not the 250 ms budget, and it never enters the reported CPU.
 - **T5 packaging.**
   1. `tools/build_submission.py` builds the zip and runs `check_submission`. The zip must be ≤4,000,000 bytes.
   2. It unpacks the zip into an empty temporary directory and starts it with the harness under 3.11, in an environment with **PokerKit not installed** (`allin` installed with `--no-deps`).
@@ -1239,7 +1242,7 @@ Also run `allin play` smoke tests, reported but not gated: local wall timeouts a
 
 - **Two runners for two questions.**
   - Strength uses **in-process** tables: our class instantiated directly, `allin.table.play_table` and `allin.scoring.table_points`, benchmark mode, parallel across cores, deterministic.
-  - **Both runners score with the loaded kit's `table_points`.** Before either runner's points count as evidence, Check S must have passed for that kit SHA and the written rule in force ([§10.1](#101-t0-static-and-contract)).
+  - **Both runners score with the loaded kit's `table_points`.** Before either runner's points count as evidence, Check S must have passed for that kit SHA and the written rule in force, against the scorer and hand cap the run used ([§10.1](#101-t0-static-and-contract)).
   - **Both record and enforce the same provenance:** `allin` imported from `vendor/all-in-kit`, a clean submodule, and the submodule's HEAD equal to the committed gitlink (`experiments/benchmark.py:88–94`). A changed kit is therefore benchmarked on a review branch that commits its gitlink ([§12](#12-implementation-milestones-and-twist-runbook)).
   - Compliance uses the subprocess runner (Devin's `benchmark.py`) in official-limit mode.
   - Measured on machine A: 300 in-process starter tables took 56 s on one core. Estimate: our bot costs about 0.3–0.4 s per table per core.
@@ -1361,7 +1364,7 @@ Gate: on every variant, the bot is legal, never crashes, and makes sensible regi
 | F14 | Wrong objective (chips, not points) | Scoring ambiguity | Owen confirms (Q-O1) | `utility = "chips"` switch, tested in T7 | T7 |
 | F15 | Outcome vectors unavailable or too many | Multiway spot without a joint source, more than 32 vectors | Outcome builder (U-3 triggers) | Bounded valuation, counted as `approx.<reason>` | T1 fallback; A4 |
 | F16 | Telemetry lost, silent or incomplete | Export bug, output cap, a table that ends straight after a flagging event | `benchmark.py` finds no `hello`, the kit's cut marker, a malformed line or a gap in sequence numbers | Flagging events are written inside `act`, so the end of a table cannot hide them. The run is marked unsuitable (`telemetry_missing`, `telemetry_cut` or `telemetry_unverified`). In benchmark mode a failed write raises to the kit. Competition play is unaffected. | T4 last-decision tests; §10.6 silent and last-decision fixtures |
-| F17 | Scoring against an outdated rule | The organisers change scoring in writing, and the kit's scorer stays the same, with an unchanged SHA or an unchanged `scoring.py` | Check S ([§10.1](#101-t0-static-and-contract)). The kit SHA, the gitlink check and the preflight cannot see it. | No `points` from that kit count as evidence. The build leaves `scoring_confirmed=False`, so the override is off (settlement ambiguous). Owen asks the organisers. The starter upload goes ahead, because the starter reads no scoring. | T0 Check S; §12 override fixture `ambiguous` |
+| F17 | Scoring against an outdated rule | The organisers change scoring in writing, and the kit's scorer stays the same, with an unchanged SHA or an unchanged `scoring.py` | Check S ([§10.1](#101-t0-static-and-contract)). The kit SHA, the gitlink check and the preflight cannot see it. | No `points` from that kit count as evidence. The build leaves `scoring_confirmed=False`, so the override is off (settlement ambiguous). Owen asks the organisers. Once they answer, recorded tables are rescored only after a payout-only change; any change that affects play, the hand cap included, needs a rerun ([§12](#12-implementation-milestones-and-twist-runbook)). The starter upload goes ahead, because the starter reads no scoring. | T0 Check S; §12 override fixture `ambiguous` |
 
 ---
 
@@ -1388,7 +1391,7 @@ A strategy change replaces the entry only if it beats the current entry under th
 
 - **Questions.** Hold everything else identical. On all-in calls that close the action on the cap hand:
   - **Full table.** Does choosing between fold and call by official points (arm L) raise mean points per table, compared with choosing by chips (arm C)?
-  - **Decision level.** Does the bounded override (arm O) pick the action with more expected official points than the starter's? This must hold on the exact fixtures and across the frozen odds set, with nothing else changed.
+  - **Decision level.** Where the bounded override (arm O) replaces the starter's action, does the new action have more expected official points? This must hold across the whole frozen odds set, with nothing else changed.
 - **Eligible decisions.** A decision is eligible only if every condition below holds.
   - When condition 1 holds but a later one fails, the first failing condition is counted as its reason (`allin_call.<street>.<reason>`, [§6.8](#68-decision-telemetry)) at every hand. The census for A4 and E2–E4 therefore comes from the same predicate.
   - An ineligible decision is played by Tier 0, the starter's rule, in every arm.
@@ -1437,7 +1440,10 @@ A strategy change replaces the entry only if it beats the current entry under th
     - **Contents.** Θ holds a plausible set of opponent ranges for the all-in, crossed with the odds uncertainty of each source. Preflop, that is the class tables' residual error against exact per-combo enumeration. On the river it is zero, because enumeration is exact.
     - **Each member** gives separate win, tie and loss for hero's actual cards, with card removal.
     - **Held-out check.** Θ is checked independently on held-out seeds and a held-out opponent family. In simulation every hand is known, so it can be measured how well Θ covers the all-in ranges opponents actually played.
-    - **Research's range audit.** It is reported as `QO7_RANGE_AUDIT.md` at commit `3a1dd2b`, which is not in the shared repository (HQ handoff, comment 7569631621). Its reported results: AA preflop favoured an override, and the river example was range-sensitive. It may inform Θ only after it is retrieved and its actions, ranges and seeds are confirmed independently.
+    - **Research's range audit** is on branch `research/qo7-range-audit` at `3a1dd2b` (`results/QO7_RANGE_AUDIT.md`). It tests two cap-hand spots with three equal stacks of 4,000.
+      - **Preflop,** A♠A♦ facing 3,600 more: calling beat the starter's fold under every range tried, by 4.89 to 6.37 points.
+      - **River,** Q♠J♦ facing 2,000: the sign depends on the opponent's range, so the starter's call stays.
+      - **Not yet usable for Θ.** HQ re-ran its script and got the same results. That shows it reproduces. It is not an independent recomputation, and nobody has judged whether the ranges are realistic. It may inform Θ only once its actions, ranges and seeds are confirmed independently.
   - **ε** covers numerical error and the estimation error above. It is fixed with Θ.
   - **Why one range cannot settle a boundary spot.** HQ's check uses PR #7's balanced fixture with 2% ties, and I reproduced it with the official scorer.
     - The break-even win probability is 51.4294%.
@@ -1445,7 +1451,7 @@ A strategy change replaces the entry only if it beats the current entry under th
     - A Θ that straddles that line changes sign, so O keeps the starter's action.
   - **Cost.** Preflop it costs K table lookups. On the river, one enumeration over the opponent's combos is reweighted K times. It happens at most once per table, and T3 measures it. If the clock doesn't admit it, O plays the starter's action and counts `skip.override`, which is unsuitable in benchmark mode.
   - **Before O is proposed for competition, all of these must hold:**
-    1. **Zero regret on the exact oracle fixtures** at the stipulated odds. Where the two actions tie exactly, either one counts as optimal.
+    1. **Zero regret on the exact oracle fixtures** at the stipulated odds. This is the point-odds check below: Θ holds only those odds, and ε is numerical tolerance. Where the two actions tie exactly, either one counts as optimal.
     2. **Clean matched runs.** Every run is suitable and the pairing check passes.
     3. **Validated latency and startup** (T3, T4).
     4. **Identical behaviour outside the specified spots.** O matches R move for move everywhere else (pairing check).
@@ -1468,7 +1474,11 @@ A strategy change replaces the entry only if it beats the current entry under th
   - A paired table without an actual disagreement must give both arms of that contrast identical points: C and L, and O and R. So must C and R, where C played the Tier 0 choice.
   - Any violation means the arms differ somewhere else, for example through the `random` module that in-process tables share with house bots. The run is then unsuitable (`e1_pairing_broken`).
 - **Fixtures for the exact control.** These need no equity engine, because their odds are stipulated. Devin's development versions are in PR #9. Values are recomputed with the official scorer.
-  - **Requirement.** On each fixture, L and O must choose the scorer's better action, given the stated probabilities. C's regret is reported.
+  - **What each arm must do.** L and O follow different rules, so they are tested differently.
+    - **L** must choose the scorer's better action at the fixture's stated odds. At an exact tie, either action passes.
+    - **O, point-odds check.** Set Θ to the fixture's stated odds alone and ε to numerical tolerance. O must then have zero regret: it plays the scorer's better action, and at an exact tie it keeps the starter's.
+    - **O, override fixtures** (below). With a wider Θ and a real ε, O must follow its frozen rule. Keeping the starter's action on a `sign_change` or `within_margin` spot is a pass, even where the other action scores better at some odds in Θ.
+    - **C's** regret is reported.
   - **The hand-200 regression** ([§6.5](#65-evaluator-odds-outcomes-utility)): fold 25.755109. L folds A and calls B; C calls both.
   - **PR #7's hand-200 column, plus its break-even.** All three players put in 400 preflop, then the shover moves in on the river and the third player folds. The fold value is 25.785714 in the balanced spots, which is a different spot from the regression's.
 
@@ -1480,7 +1490,7 @@ A strategy change replaces the entry only if it beats the current entry under th
     | 4,000 / 4,000 / 4,000 | 51.4294 / 2 / 46.5706% | 0.000 | +804 | Either | Call |
 
   - **Override fixtures.** Each uses a stipulated Θ on the spots above:
-    - a Θ wholly on one side of break-even, where O switches only if the starter's action is the worse one;
+    - a Θ wholly on one side of break-even, with every gain larger than ε. O switches if the starter's action is the worse one, and otherwise keeps it (`starter_better`);
     - a Θ that straddles break-even (`sign_change`);
     - a Θ whose gain is within ε (`within_margin`);
     - a spot outside the odds source's support (`no_support`);
@@ -1542,28 +1552,44 @@ A strategy change replaces the entry only if it beats the current entry under th
   - **Owen** pastes the announcement and uploads from Owen's laptop.
   - **Devin** retrieves the release, runs the smoke test, and records each file's source and hash.
   - **Claude** reads the announcement and the full diff, says which scoring, state, legality or timing assumptions changed, names one decisive test, and transcribes the written scoring for Check S.
-  - **HQ** names each file and hash to upload.
+  - **HQ** names each file and hash to upload. If HQ has not named one by 16:35, Owen uploads the release's starter without waiting (Owen's decision of 10 December, recorded in #11).
 - **The first upload is the release's starter,** once #11's smoke test passes in that checkout: the preflight with `--startup`, and one table. It waits for nothing else:
   - not for the T0, T2 or T7 suites, which gate later uploads only;
   - not for M0 or Tier 0 artefacts, which may not exist;
   - not for a scoring clarification, because the starter reads no scoring. It imports only `allin.bot` and `allin.cards` (`examples/starter_bot.py:45–46`).
 
   A challenger replaces it only after the same smoke test on its exact upload zip and a paired comparison under the new rules (#11).
-- **Check S at the reveal, before any score is read** ([§10.1](#101-t0-static-and-contract)).
-  - **Transcribing.** Claude transcribes the written scoring rule into Check S's expected values. The source is the announcement or a clarification; if neither mentions scoring, the kit README.
-  - **Running.** Devin runs Check S in the release checkout. The result goes in #11's evidence directory beside `kit-revisions`, with the SHA-256 of the saved announcement text.
-  - **What counts as evidence.** A benchmark result counts only if a passing Check S exists for its kit SHA and announcement hash.
-- **Same kit SHA, changed written scoring.** This is the case nothing else catches.
+- **Check S at the reveal, before any score is read** ([§10.1](#101-t0-static-and-contract)). The runnable version is the scoring check in #11's card (`FRIDAY.md` at `b732592`).
+  - **Transcribing.** Claude works out the card's `WRITTEN_CAP` and its five `WRITTEN` rows by hand from the written rule. The source is the announcement or a clarification; if neither mentions scoring, the kit README.
+  - **Running.** Devin runs it in the release checkout.
+    - It checks the loaded kit's hand cap and the five finishes.
+    - It stops unless the loaded kit is the release recorded in the evidence directory, has no local changes, and the announcement is saved there.
+    - Each run writes a new log with the kit SHA and the announcement's SHA-256.
+  - **By hand.** The card's check does not cover the leaderboard measure. Claude confirms it from the announcement.
+  - **What counts as evidence.** A benchmark result counts only if a passing Check S exists for its kit SHA and announcement hash, and for the scorer and hand cap that produced it.
+- **Same kit SHA, changed written scoring or hand cap.** This is the case nothing else catches.
   - **What passes anyway.** #11's diff is empty. The gitlink check and the preflight pass, because neither reads the written rule.
-  - **What goes wrong silently.** Every benchmark `points` value follows the old rule, because `play_match` scores with the kit's `table_points` and its default `POINTS` (`local.py:20,159`).
+  - **What goes wrong silently.** Every benchmark follows the old rule. `play_match` scores with the kit's `table_points` and its default `POINTS`, and plays to the kit's `EVENT_STRUCTURE` unless its caller passes another structure (`local.py:20,137,159`). `benchmark.py` passes none.
   - **Check S fails. Then:**
     1. No `points` result from that kit counts as evidence.
     2. Settlement is ambiguous, so the override is off and L is not entered.
     3. Owen asks the organisers which rule applies, as #11 already says.
     4. The starter upload goes ahead regardless.
-  - **Once the organisers answer,** `EventConfig` and Check S's expected values follow their answer. If the kit stays as it is, recorded finishes are rescored under the confirmed rule, and Check S is run against that rescorer.
-    - A new place vector needs only `table_points(points=…)`.
-    - Any other change needs a written rescorer.
+  - **If the organisers answer with a new kit,** start again from #11's reveal block. Results from the old kit don't carry over.
+  - **If they confirm the written rule and the kit stays as it is,** `EventConfig`, Check S's expected values and any rule settings inside the compared bots follow their answer. What changed then decides whether the tables already played can be used:
+
+    | Confirmed change | Tables already recorded | Do this |
+    | --- | --- | --- |
+    | **Payout-only:** the points paid for each place, or final chips instead of points | Still the right tables, for bot files that have not changed | Rescore them under the confirmed rule |
+    | The hand cap | The wrong tables. If the cap moves from 200 to 160, the score depends on the stacks after hand 160. `benchmark.py` saves only the stacks at the end of the table. If the cap rises, the extra hands were never played. | Rerun the same seeds at the confirmed cap |
+    | Anything else that affects play: stacks, blinds, seats, cards, betting, the time limit | The wrong tables | Rerun the same seeds under the confirmed rule |
+    | Scoring that needs something the records don't hold, such as bounties or a new tie-break | Not enough to score from | Rerun, and save what the new scoring needs |
+
+    - **More than one change, or any doubt about whether play is affected:** rerun, then score under the confirmed rule. Never rescore tables that were played under the wrong cap.
+    - **A bot rebuilt or reconfigured for the new rule is a new artefact.** It needs its own runs, even after a payout-only change. That covers L and O, which read `EventConfig`, and the challenger in #8 and #10, which reads the cap and the scoring metric from its `event.toml`.
+    - **Check S must pass again** against the scorer and the cap that are actually used: the rescorer, and the structure passed to the rerun. The kit's own defaults still hold the old rule, so #11's check keeps failing against them.
+  - **The tools for this don't exist yet** ([Q-D8](#133-for-devin-engineering-measurements)). On an unchanged kit, even a rerun of `benchmark.py` repeats the old cap and the old payouts. Until Q-D8 is built, a written-only change leaves no valid local scores, so the release's starter stays the entry. A file promoted before the reveal was judged under the old rule, so it needs a rerun like any other. The first upload is not delayed.
+  - **What Q-D8 can't cover.** The unmodified kit can't play a new card or betting rule at all. If one is announced only in writing, Owen asks the organisers for a kit that has it.
 - **The steps**, with #11's times:
   1. **16:15, reveal.** Run #11's reveal and smoke blocks. Claude's reading, the decisive test and Check S proceed in parallel. If `examples/starter_bot.py` changed, Tier 0 is re-copied for later builds.
   2. **16:30, first upload.** The release's starter, as above.
@@ -1572,8 +1598,8 @@ A strategy change replaces the entry only if it beats the current entry under th
 
 | Twist class (examples) | Where it lands | Prepared by |
 | --- | --- | --- |
-| Structure (stacks, blinds, levels, cap, antes) | `aip_config`. The state supplies blinds and stacks. With antes, the chart priors go stale but the runtime EV path stays valid. A new cap changes `EventConfig.hand_cap` and Check S's cap. | T7 Structure variants |
-| Scoring (payout vector, winner-take-all, chips, knockout bounties), whether or not the kit changes | `aip_config.payouts` and `utility`, plus a bounty term in `aip_icm`. Check S's expected values are re-transcribed from the written rule. | T0 Check S, T7 `points` variants, AD-3 switch |
+| Structure (stacks, blinds, levels, cap, antes) | `aip_config`. The state supplies blinds and stacks. With antes, the chart priors go stale but the runtime EV path stays valid. A new cap changes `EventConfig.hand_cap` and Check S's cap. Points recorded under the old structure don't carry over: rerun. | T7 Structure variants |
+| Scoring (payout vector, winner-take-all, chips, knockout bounties), whether or not the kit changes | `aip_config.payouts` and `utility`, plus a bounty term in `aip_icm`. Check S's expected values are re-transcribed from the written rule. Recorded tables may be rescored only after a payout-only change. | T0 Check S, T7 `points` variants, AD-3 switch |
 | Table size (2–9 seats) | The adapter reads the seat count. The ICM programme is generic in n: 2ⁿ subsets, so 9 seats means 512 (cost to be measured). Charts map by players behind. | T7 lineups |
 | Information (showdowns revealed, extra fields) | `View.extras` and a new `observe` input in `aip_opponents` | T7 duck-typed states |
 | Cards or rules (short deck, Omaha, extra card, wildcards) | The evaluator and tables are invalid. The adapter returns `Unsupported`, and Tier 0 uses the updated `allin.cards`. | Tier 0 is built on `allin.cards` |
@@ -1652,8 +1678,12 @@ Ranked by expected impact. Each needs a method, a reproducible artefact and test
 - **Q-D3. Data load.** Measure `.npz` load time, compressed versus uncompressed, at 2.5 MB.
 - **Q-D4. Pairing.** Measure the pairing correlation ρ for the paired benchmark, so §10.6 can size runs.
 - **Q-D5. Telemetry in `benchmark.py`.** Implement the [§6.8](#68-decision-telemetry) integration and the four [§10.6](#106-strength-benchmarks-t6) fixtures, including `benchmark-last-decision-only/` and its check against c1508ab-style deltas. Confirm that the capturing launcher adds no measurable CPU to the bot's charged time.
-- **Q-D6. Check S before Friday.** Build the [§10.1](#101-t0-static-and-contract) fixture and test. They must pass at the pin and fail when one written value is changed. Make the result easy to save in #11's evidence directory, together with the kit SHA and the announcement hash. Have `benchmark.py` record the latest Check S result in its provenance. A smaller fix for Friday, if time is short, is to run the test by hand and save its output.
+- **Q-D6. Check S as a repository test.** Friday is covered by the scoring check in #11's card, so nothing is needed before the reveal. Afterwards, build the [§10.1](#101-t0-static-and-contract) fixture and test from it. They must pass at the pin and fail when one written value is changed. Add what the card's version leaves out: `aip_icm` and `EventConfig.hand_cap` once they exist, the leaderboard measure, and the latest Check S result in `benchmark.py`'s provenance.
 - **Q-D7. A start-to-ready boundary measurement**, if anyone needs a start-to-ready figure: sample the child's CPU when it replies `ready`. M3's whole-child figures are an upper bound only ([§2](#2-measurements-behind-the-design)). The ≤250 ms gate does not need it.
+- **Q-D8. Benchmarks under a confirmed rule the kit doesn't hold.** [§12](#12-implementation-milestones-and-twist-runbook)'s recovery steps need both parts if the organisers change a rule only in writing. The kit stays unmodified.
+  - **Rerun.** `benchmark.py` takes the confirmed hand cap, or a full `Structure`, and the confirmed payouts. It passes the structure to `play_match(structure=…)` and scores each `TableResult` with `table_points(points=…)`. Its manifest records the structure and payouts it used. Today it records `EVENT_STRUCTURE` whatever was played.
+  - **Rescore.** A small tool for payout-only changes reads the saved `tables.jsonl`. `table_points` can't take those records, because it needs each seat's stack at the start of the hand it went out on. The records do hold enough: a knocked-out seat earns the mean payout over its saved `places`, and survivors split the top payouts by `allin.scoring.icm` on their `final_stack`. Chips are `final_stack` itself. It must match `table_points(points=…)` on tables where both can run.
+  - **Check S** runs against whichever scorer and structure were used.
 
 ### 13.4 Answers to `RESEARCH.md`'s questions for Claude
 
@@ -1729,7 +1759,7 @@ These are drafted here as proposals for HQ review. Owen or Devin moves accepted 
 7. **Event night.** Follow HQ's card in PR #11:
    - Test the release in a separate checkout of team `main`, with the submodule detached at the release. The preflight loads the kit relative to its own checkout.
    - Paired benchmarks need a review branch that commits the new gitlink, and the gitlink check stays on.
-   - Run Check S before reading any score.
+   - Run Check S before reading any score. After a written-only change, rescore recorded tables only if the change is payout-only. Otherwise rerun.
    - The first upload is the release's starter after the smoke test. Owen uploads.
    - The pin on `main` moves through a reviewed pull request.
 
@@ -1804,3 +1834,12 @@ These are drafted here as proposals for HQ review. Owen or Devin moves accepted 
     - The first upload is the release's starter after #11's smoke test, and waits for nothing else.
   - **Check S** (T0, F17) catches scoring against an outdated rule when the written rule changes and the kit does not. It uses five hand-derived reference finishes, the cap and the leaderboard measure.
   - **RULES.md.** Added the kit facts Check S and the startup wording rely on: `play_match`'s scorer, and when the runner charges startup.
+- **2026-12-10, v1.5** (independent review of `7487bce` by ChatGPT, relayed by HQ in comment 7572474771).
+  - **Recovery after a written-only change.** v1.4 allowed recorded finishes to be rescored whenever the kit stayed the same. That could score tables played to the wrong cap.
+    - Rescoring is now only for payout-only changes and unchanged bot files. A new cap, or anything else that affects play, needs a rerun.
+    - The tools for either don't exist yet (Q-D8). Until they do, a written-only change leaves the release's starter as the entry.
+  - **E1 tests now match E1's rules.**
+    - A bettor left one chip behind is not counted only when hero also keeps chips. When calling puts hero all in, it counts, which is how PR #9's merged predicate already works.
+    - L is tested at its stated odds. O is tested at point odds, and separately against its override rule. No rule changed.
+  - **Startup watchdog.** `startup_cost.py` now kills a child that outlives a wall-clock limit, and a regression test covers bots that never reply or never exit. No timings were re-measured.
+  - **Brought up to date:** Check S now points to the check in #11's card at `b732592`, Q-D6 is reduced to what that leaves out, the range audit is in the shared repository, and §12 has the 16:35 backup Owen confirmed.

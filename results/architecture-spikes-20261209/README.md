@@ -33,7 +33,9 @@ Each timing script ran three times per interpreter, back to back, with the hand-
   - **What a row covers: whole-child CPU from launch through exit.** The usage is read only after the child exits. Every row therefore includes interpreter start-up and shutdown, and the `harness-start` row also includes everything the child does after replying `ready`: it reads end of input and exits.
   - **So `harness-start` is not the start-to-ready interval.** The kit charges startup from its first usage sample after launch to the pause after `ready` (`runner.py:409,458–459`). This row bounds that interval from above, but it does not measure it.
   - **Control.** HQ measured a child that replies `ready` at once at 12.8 ms. The same child doing 120 ms of CPU work after `ready` measured 132.7 ms. Rerun here with the same `run` function, the figures were 15.0 and 135.7 ms. Claims about start-to-ready need a boundary measurement.
-  - **Script hash.** `machine.txt` records `d0254f32…`, the version that produced these files (as at `c1508ab`). v1.4 changed only its docstring, which is also its `--help` text, giving `c05fc17f…`. Its code and these outputs are unchanged.
+  - **Script hash.** `machine.txt` records `d0254f32…`, the version that produced these files (as at `c1508ab`). The outputs have not been regenerated since.
+    - v1.4 changed only its docstring, which is also its `--help` text, giving `c05fc17f…`.
+    - v1.5 added a wall-clock watchdog and moved the failure handling into shared functions, giving `1d533242…`. It still reads CPU the same way: the change in `getrusage(RUSAGE_CHILDREN)` across each child.
 - Both scripts exit nonzero and name the failed workload if anything fails. [`negative-checks.txt`](negative-checks.txt) shows five failure cases:
   - a missing kit path;
   - a bot that raises at import;

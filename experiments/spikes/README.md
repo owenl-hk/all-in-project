@@ -6,6 +6,8 @@ Every script takes the kit's source folder as an argument, so it runs against th
 
 - **Clocks.** Every cost in `microbench.py`, `mc_spike.py`, `icm_spike.py` and `icm_dp_spike.py` is timed with the process CPU clock (`time.process_time_ns`), which is what the server charges. The one exception is M7's clock-read cost in `icm_spike.py`, which divides a wall interval over 100,000 reads. `startup_cost.py` charges each child interpreter its user + system CPU from `getrusage(RUSAGE_CHILDREN)`.
 - **Failures.** `microbench.py` and `startup_cost.py` exit nonzero and print `FAILED workload <name>` with the failing command's stderr. A failed import or startup can't be reported as a timing.
+- **Watchdog.** `startup_cost.py` also kills and fails any child still running after `--watchdog-s` seconds of wall time (30 by default). That covers a bot that never replies `ready` and one that replies but never exits. The limit only stops a hang. It is not a startup budget, and it is separate from the reported CPU.
+- **Tests.** `test_startup_cost.py` covers the watchdog. It sits beside the script, so the project suite (`-s tests`) does not run it. Run it with `uv run python -m unittest discover -s experiments/spikes -v`; it takes about 16 seconds.
 - **Retained output.** The raw output, machine record and summary for the 9 December rerun of M1–M4 and the hand-200 regression are in [`results/architecture-spikes-20261209/`](../../results/architecture-spikes-20261209/README.md).
 
 | Script | Measures | Command |
