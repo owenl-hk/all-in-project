@@ -268,7 +268,10 @@ class ChallengerBot(Bot):
             price = state.to_call / (state.pot + state.to_call)
         if state.street == "preflop":
             return _preflop(state, opponents, stack, price)
-        return _postflop(state, opponents, stack, price, self._bust_discount if metric == "table_points" else 0)
+        bust_discount = 0.0
+        if metric == "table_points":
+            bust_discount = self._bust_discount if state.hand_number == cap else 0.06
+        return _postflop(state, opponents, stack, price, bust_discount)
 
     def act(self, state):
         try:
