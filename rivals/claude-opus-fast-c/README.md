@@ -19,3 +19,8 @@ run, but with fresh seeds **64236011, 64236017, 64236023, 64236037**
 and 100 pairs per seed. Report Part C minus Astra, using the benchmark's
 paired mean and 10,000-resample bootstrap interval. See Part A's
 field protocol for opponent file hashes and the command template.
+
+The subsequent A/B comparison uses the same fresh seeds for every Part C
+variant: **64237013, 64237031**, 100 pairs per seed per field. Field A is
+`tag,tag,caller,caller,random`; Field B is five pinned kit starters. Astra
+is the baseline in both, with no changes to payouts, blinds or hand cap.
