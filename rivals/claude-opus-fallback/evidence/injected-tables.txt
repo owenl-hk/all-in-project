@@ -1,0 +1,4 @@
+seed=64123201 injected=81 stderr_lines=1 starter_trace=identical engine_faults=0
+Opus Fast: decide failed; using starter fallback
+seed=64123202 injected=214 stderr_lines=1 starter_trace=identical engine_faults=0
+Opus Fast: decide failed; using starter fallback
