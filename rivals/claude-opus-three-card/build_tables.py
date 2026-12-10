@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from three_card_eval import COLEX, POSITIONS, value
+from three_card_eval import COLEX, POSITIONS, board_table, value
 
 
 WIDTHS = (0.04, 0.08, 0.13, 0.2, 0.3, 0.42, 0.56, 0.75, 1.0)
@@ -86,4 +86,8 @@ def build(target):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]) if len(sys.argv) == 2 else ROOT / "three-card.npz")
+    if len(sys.argv) == 4 and sys.argv[1] == "--board-ranks":
+        with np.load(sys.argv[2], allow_pickle=False) as source, Path(sys.argv[3]).open("xb") as target:
+            np.savez_compressed(target, ranks=board_table(source["ranks"]))
+    else:
+        build(Path(sys.argv[1]) if len(sys.argv) == 2 else ROOT / "three-card.npz")

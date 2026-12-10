@@ -1,0 +1,134 @@
+{
+  "schema_version": 4,
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "practice_patch_sha256": "0bf5d519b3934f02a3749f4dab5f2c4791a375030fd6d7db429eefa675f995f8",
+  "kit_path": "/home/ubuntu/repos/three-card-practice-kit",
+  "project_git_sha": "83632f38806b9f79afe99850f5128a4815a6ddff",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": "3.11.18 (main, Nov 19 2026, 01:16:57) [GCC 11.4.0]",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "mode": "seeded-replay",
+  "started_at_utc": "2026-12-10T12:12:13.903773+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "/home/ubuntu/repos/three-card-practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "15c6418bcd3e89f50889b4e7c92713adc3241680b991e54aa4cc86c45c69aa5f",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "6c5c834d538990c84d790d97e43ab320a3e9953e437471d1a1364321c9fa4ef1"
+      }
+    },
+    "candidate": {
+      "path": "/home/ubuntu/repos/three-card-practice-runs/devin2-bundle/bot.py",
+      "bundle_sha256": "0a0eeef6b4c01a22fb7209ef4ec3882dcc0b6d429d4be923e5ef52d8e38c787c",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "7acc5b615bdd197b25ef9ee9f1512a219d0efb1fffd890f33fa027991fa0982f"
+      }
+    }
+  },
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "seeds": [
+    20261701,
+    20261702
+  ],
+  "tables_per_seed_per_arm": 100,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "rule_source": {
+    "max_hands": "kit",
+    "points": "kit"
+  },
+  "runner_limits": {
+    "decision_us": 5000000,
+    "backstop_us": 5000000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 5000000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "finished_at_utc": "2026-12-10T12:16:17.830973+00:00"
+}

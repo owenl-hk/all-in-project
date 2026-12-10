@@ -1,0 +1,109 @@
+{
+  "mode": "seeded-replay",
+  "status": "complete",
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "rule_source": {
+    "max_hands": "kit",
+    "points": "kit"
+  },
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "decisions": {
+    "baseline": {
+      "decision_total": 34944,
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "candidate": {
+      "decision_total": 29282,
+      "died": 0,
+      "error": 0,
+      "timeout": 0,
+      "invalid": 0,
+      "adjusted": 0
+    }
+  },
+  "baseline": {
+    "n": 200,
+    "mean": 19.605895833333335,
+    "sample_stddev": 7.900856750907673,
+    "ci95": [
+      18.52449348958333,
+      20.70530708333333
+    ]
+  },
+  "candidate": {
+    "n": 200,
+    "mean": 30.931575,
+    "sample_stddev": 11.107261299660522,
+    "ci95": [
+      29.398260625000002,
+      32.48713708333333
+    ]
+  },
+  "candidate_minus_baseline": {
+    "n": 200,
+    "mean": 11.325679166666667,
+    "sample_stddev": 13.592236233049734,
+    "ci95": [
+      9.438740677083334,
+      13.233324427083332
+    ]
+  }
+}

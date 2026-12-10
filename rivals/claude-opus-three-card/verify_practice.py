@@ -28,7 +28,7 @@ from allin.runner import EVENT_LIMITS
 from allin.table import play_table
 from experiments import benchmark, check_submission
 
-from three_card_eval import value
+from three_card_eval import board_values, masks, rank_index, value
 
 
 ROOT = Path(__file__).resolve().parent
@@ -65,7 +65,7 @@ def rank_key_check(bundle):
 
 def build_zip(path):
     with ZipFile(path, "x") as archive:
-        for name in ("bot.py", "three_card_eval.py", "three-card.npz"):
+        for name in ("bot.py", "three_card_eval.py", "three-card.npz", "board-ranks.npz"):
             info = ZipInfo(name)
             info.external_attr = 0o100644 << 16
             archive.writestr(info, (ROOT / name).read_bytes(), compress_type=ZIP_DEFLATED)
@@ -76,8 +76,12 @@ def ranks_check(bundle):
     deals = np.array([rng.choice(52, 11, replace=False) for _ in range(4096)])
     deck = np.array([rank + suit for rank in "23456789TJQKA" for suit in "cdhs"])
     targets = (deals[:, :8], deals[:, 3:])
-    with np.load(bundle / "three-card.npz", allow_pickle=False) as tables:
-        scores = [value(cards, tables["ranks"], tables["flushes"]) for cards in targets]
+    with (np.load(bundle / "three-card.npz", allow_pickle=False) as tables,
+          np.load(bundle / "board-ranks.npz", allow_pickle=False) as post):
+        table, flushes = post["ranks"], tables["flushes"]
+        scores = [[board_values(board[None, :], rank_index(np.sort(hole >> 2, axis=-1)),
+                                masks(hole), table, flushes)[0, 0]
+                   for hole, board in zip(cards[:, :3], cards[:, 3:], strict=True)] for cards in targets]
         combos = tables["triples"]
         lookup = tables["triple_class"][tuple(combos.T)]
         np.testing.assert_array_equal(np.bincount(lookup), tables["sizes"])

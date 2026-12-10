@@ -12,7 +12,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 from allin.bot import Action, Bot
-from three_card_eval import CARD_MASK, masks, value
+from three_card_eval import CARD_MASK, board_values, masks, rank_index
 
 POINTS = (40, 25, 15, 10, 6, 4)
 RANKS = "23456789TJQKA"
@@ -55,16 +55,18 @@ payload = Path(__file__).with_name("three-card.npz").read_bytes()
 if sha256(payload).hexdigest() != DATA_SHA256:
     raise RuntimeError("three-card.npz SHA-256 mismatch")
 with np.load(BytesIO(payload), allow_pickle=False) as arrays:
-    RANK_TABLE = arrays["ranks"]
     FLUSH_TABLE = arrays["flushes"]
     TRIPLE_CLASS = arrays["triple_class"]
     TRIPLES = arrays["triples"]
     TRIPLE_MASKS = masks(TRIPLES)
+    TRIPLE_RANKS = rank_index(TRIPLES >> 2)
     TRIPLE_PCT = arrays["triple_pct"]
     PCT = arrays["percentiles"].tolist()
     _eq = arrays["equities"]
     _sizes = arrays["sizes"]
 del payload
+with np.load(Path(__file__).with_name("board-ranks.npz"), allow_pickle=False) as arrays:
+    BOARD_TABLE = arrays["ranks"]
 
 NUM = {r + s: 4 * rank + suit
        for rank, r in enumerate(RANKS) for suit, s in enumerate("cdhs")}
@@ -131,8 +133,8 @@ def icm(stacks, me):
 
 
 BINS = 12
-SAMPLES = 48
-RUNOUTS = 4
+SAMPLES = 36
+RUNOUTS = 2
 RANK_BIN = np.arange(SAMPLES) * BINS // SAMPLES
 DECK = np.arange(52, dtype=np.int16)
 _rng = np.random.default_rng(11)
@@ -140,7 +142,6 @@ SHUFFLES = np.array([_rng.permutation(DECK) for _ in range(32)])
 
 
 def study(hole, board, start):
-    holdings = TRIPLES[start:start + SAMPLES]
     opponent_masks = TRIPLE_MASKS[start:start + SAMPLES]
     known = masks(np.concatenate((hole, board)))
     live = (opponent_masks & known) == 0
@@ -153,19 +154,19 @@ def study(hole, board, start):
     else:
         boards = board[None, :]
         legal = np.ones((SAMPLES, 1), dtype=bool)
-    batch = np.empty((SAMPLES + 1, len(boards), 8), dtype=np.int16)
-    batch[0, :, :3] = hole
-    batch[1:, :, :3] = holdings[:, None, :]
-    batch[:, :, 3:] = boards
-    scores = value(batch, RANK_TABLE, FLUSH_TABLE)
+    hole_indexes = np.append(rank_index(hole >> 2), TRIPLE_RANKS[start:start + SAMPLES])
+    hole_masks = np.append(masks(hole), opponent_masks)
+    scores = board_values(boards, hole_indexes, hole_masks, BOARD_TABLE, FLUSH_TABLE).T
     hero, villains = scores[0], scores[1:]
     trials = legal.sum(axis=1)
+    usable = live & (trials > 0)
+    trials = np.maximum(trials, 1)
     equity = (((hero > villains) & legal).sum(axis=1)
               + 0.5 * ((hero == villains) & legal).sum(axis=1)) / trials
     strength = (villains * legal).sum(axis=1) / trials
     place = np.empty(SAMPLES, np.int64)
     place[np.argsort(strength, kind="stable")] = RANK_BIN
-    return equity, place, live.astype(np.float32)
+    return equity, place, live.astype(np.float32), usable
 
 
 JAM = 10**9
@@ -244,7 +245,6 @@ class RangeBot(Bot):
         self.left = [self.start[s] - self.bets[s] for s in range(n)]
         self.pot = sum(self.bets)
         self.raisers = []
-        self.risks = {}
         self.in_hand = set(order)
 
     def behind(self, seat):
@@ -565,23 +565,9 @@ class RangeBot(Bot):
                 w = self.weight[s] if s in self.weight else self.band(s)
                 self.weight[s] = w * cut[2]
 
-    def risk(self, st, me, foes):
-        """How many points a lost chip costs per point a won chip brings, for a whole stack."""
-        eff = min(self.start[me], max(self.start[s] for s in foes))
-        rival = max(foes, key=lambda s: self.start[s])
-        stacks = list(self.start)
-        now = icm(stacks, me)
-        stacks[me] -= eff
-        stacks[rival] += eff
-        down = now - icm(stacks, me)
-        stacks[me] += 2 * eff
-        stacks[rival] -= 2 * eff
-        up = icm(stacks, me) - now
-        return clip(down / max(up, 1e-6), 1.0, 3.0), eff
-
     def postflop(self, st):
         me = st.seat
-        equity, place, live = self.board[st.street]
+        equity, place, live, usable = self.board[st.street]
         foes = [s for s in self.alive if s != me and st.in_hand[s]]
         tc, top, behind = st.to_call, max(st.bets), st.stacks[me]
         level = st.bets[me] + tc
@@ -590,10 +576,10 @@ class RangeBot(Bot):
         ranges = []
         ahead = 1.0
         for s in foes:
-            w = self.weight[s]
+            w = self.weight[s] * usable
             mass = np.bincount(place, w, BINS)
             if mass.sum() <= 1e-6:
-                w = live
+                w = live * usable
                 mass = np.bincount(place, w, BINS)
             mass = np.cumsum(mass[::-1])  # strongest first
             good = np.cumsum(np.bincount(place, w * equity, BINS)[::-1])
@@ -604,11 +590,8 @@ class RangeBot(Bot):
         after = [s for s in foes if st.stacks[s] > 0 and self.order.index(s) > mine]
         ip = not after
         waiting = [s for s in foes if st.stacks[s] > 0 and st.bets[s] < top]  # still to answer a bet
-        key = tuple(foes)
-        if key not in self.risks:
-            self.risks[key] = self.risk(st, me, foes)
-        factor, eff = self.risks[key]
-        factor = 1 + (factor - 1) * CAUTION
+        eff = min(self.start[me], max(self.start[s] for s in foes))
+        factor = 1.0 + 0.25 * CAUTION
 
         def cost(chips):
             return chips * (1 + (factor - 1) * min(1.0, (self.start[me] - behind + chips) / eff))

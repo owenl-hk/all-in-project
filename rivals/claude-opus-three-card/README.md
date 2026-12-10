@@ -10,18 +10,21 @@ or the version 2 best-pair fallback, and the practice result is not entry approv
 - **Equities:** nine opponent range widths, 1,024 seeded showdowns per hero
   class and width. Opponent triples come from the top of the same rebuilt
   ordering, excluding blocked cards. Runouts are drawn without replacement.
-- **Opponent model:** postflop, consider 48 deterministic sampled triples per
+- **Opponent model:** postflop, consider 36 deterministic sampled triples per
   hand, preserve per-holding weights across streets, mask blockers and weight
-  preflop percentile bands and postflop action likelihoods. Use four sampled
+  preflop percentile bands and postflop action likelihoods. Use two sampled
   future boards on flop and turn, skip future cards that collide with each
   holding, and use the actual board on the river. This is a reduced heads-up
   equity model, not exhaustive multiway or joint range equity.
+  Postflop uses a fixed ICM risk premium rather than recalculating it per range.
 - **Evaluator:** rank lookup uses the best rank value among the eight possible
   seven-card subsets, and suit masks retain the best flush/straight flush.
   Either path can use all three hole cards in the best five. The qualification
   script compares outcomes against PokerKit's five-card combination evaluator.
   Opus Fast's old rank-key sum collides on eight cards; it is used only for the
   seven-card subsets during the build, never to index eight-card ranks.
+  The runtime board table indexes those same exact values by board and hole
+  rank multisets to avoid sorting all eight cards on each decision.
 
 ## Reproduction
 
@@ -37,6 +40,8 @@ out="$HOME/repos/three-card-practice-runs"
 export PYTHONPATH="$kit/src:$PWD" OPENBLAS_NUM_THREADS=1
 .venv/bin/python -B "$v3/build_tables.py" "$out/rebuilt-three-card.npz"
 cmp "$out/rebuilt-three-card.npz" "$v3/three-card.npz"
+.venv/bin/python -B "$v3/build_tables.py" --board-ranks "$out/rebuilt-three-card.npz" "$out/rebuilt-board-ranks.npz"
+cmp "$out/rebuilt-board-ranks.npz" "$v3/board-ranks.npz"
 .venv/bin/python -Bu "$v3/verify_practice.py" "$out/qualify-new" --bundle "$out/full-new"
 ```
 
