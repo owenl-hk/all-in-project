@@ -2,6 +2,17 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-10 — Challenger qualification test
+
+**Decision:** Owen approved testing the challenger at `e9200ba` under the
+[Friday qualification protocol](challenger/validation/friday-gate-protocol.md).
+This is approval of the test, not of competition entry; Owen decides on Friday.
+
+**Why:** Measure strength, clean play, CPU timing and local runner deaths before
+making an entry recommendation.
+
+**Reopen when:** HQ reviews the results or the competition rules change.
+
 ## 2026-12-09 — Pair benchmark arms through the pinned official simulator
 
 **Decision:** Use the pinned kit's local match runner and scores for both benchmark arms. Replace only entrant 0 and pair results by seed and table. Keep official local limits as the default; use separately labelled `seeded-replay` with relaxed wall-clock limits only to check outcomes.
