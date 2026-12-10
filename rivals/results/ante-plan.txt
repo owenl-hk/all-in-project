@@ -1,0 +1,4 @@
+ANTE-A-ours|ours,tag,tag,caller,caller,random|51|300
+ANTE-A-astra|astra,tag,tag,caller,caller,random|51|300
+ANTE-MIXED|ours,astra,starter,starter,tag,pressure|52|500
+ANTE-3v3|ours,ours,ours,astra,astra,astra|53|500

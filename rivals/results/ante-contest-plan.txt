@@ -1,0 +1,3 @@
+ANTE ALL|opus,astra,ours,starter,tag,pressure|81|500
+ANTE 3v3|opus,opus,opus,astra,astra,astra|82|500
+ANTE ALL, opus told new points|pts,astra,ours,starter,tag,pressure|81|500

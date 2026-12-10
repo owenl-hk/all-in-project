@@ -1,0 +1,3 @@
+T3-MIX|v2,v3,devin2,starter,starter,starter|301|400
+T3-TOUGH|v2,v3,devin2,tag,tag,starter|302|400
+T3-v2-v3|v2,v2,v2,v3,v3,v3|303|300

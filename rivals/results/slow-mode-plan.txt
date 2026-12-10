@@ -1,0 +1,2 @@
+SLOW-MODE ALL|slow,astra,ours,starter,tag,pressure|71|500
+SLOW-MODE 3v3|slow,slow,slow,astra,astra,astra|72|500
