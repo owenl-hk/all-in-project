@@ -1,4 +1,5 @@
 scoring_metric = "table_points"
+points = [50, 25, 12, 7, 4, 2]
 hand_cap = 200
 starting_stack = 2000
 blind_levels = [
