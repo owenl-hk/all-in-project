@@ -90,6 +90,21 @@ def number(text):
     return RANKS.index(text[0]) * 4 + SUITS.index(text[1])
 
 
+def numbers(cards):
+    """Card numbers for cards seen together. Anything that isn't a normal card counts as a joker."""
+    found, joker = [], JOKER
+    for card in cards:
+        if card in NORMAL:
+            found.append(number(card))
+        else:
+            found.append(joker)
+            joker = min(joker + 1, CARDS - 1)
+    return found
+
+
+NORMAL = {r + s for r in RANKS for s in SUITS}
+
+
 # ---- hand values -----------------------------------------------------------------------------
 
 
@@ -144,8 +159,11 @@ def value_table(game):
             at = [slice(None)] * 5
             at[axis] = WILD
             table[tuple(at)] = np.delete(table, WILD, axis).max(axis)
-        tables.append(table.ravel())
-    return np.concatenate(tables), category.astype(np.int8)
+        tables.append(table)
+    # beside a wild card, cards of one suit needn't be a flush: the wild card may take another suit
+    has_wild = (np.indices((BASE,) * 5) == WILD).any(0)
+    tables[1] = np.where(has_wild, np.maximum(*tables), tables[1])
+    return np.concatenate([table.ravel() for table in tables]), category.astype(np.int8)
 
 
 class Evaluator:
@@ -204,8 +222,12 @@ class Hands:
         sets = np.fromiter((c for h in combinations(deck.tolist(), game.hole) for c in h), np.int64)
         sets = sets.reshape(-1, game.hole)
         wild = np.array([game.is_wild(c) for c in range(CARDS)])
+        normal = {c for c in deck.tolist() if c < JOKER}
         key = None
         for swap in permutations(range(4)):
+            moved = {c: (c & ~3) + swap[c & 3] for c in normal}
+            if set(moved.values()) != normal or any(wild[c] != wild[m] for c, m in moved.items()):
+                continue  # a missing or wild card makes these suits different
             to = np.array([JOKER if wild[c] else (c & ~3) + swap[c & 3] for c in range(CARDS)])
             coded = np.sort(to[sets], axis=1) @ 64 ** np.arange(game.hole)
             key = coded if key is None else np.maximum(key, coded)
@@ -343,6 +365,7 @@ def build(game, deals=0, seed=1, workers=None):
         "equity": equity[order].T.astype(np.float32),
         "crowd": (won / np.maximum(seen, 1))[:, order].astype(np.float32),
         "ranked": hands.sets[np.argsort(place[hands.of], kind="stable")].astype(np.uint8),
+        "ends": np.cumsum(hands.size[order]),
         "table": Evaluator(game).table, "deck": game.deck(), "cards": np.array([game.hole, game.board]),
         "rank": Evaluator(game).rank, "suit": Evaluator(game).suit, "uses": np.array(game.uses()),
         "names": np.array([hands.names[i] for i in order]),

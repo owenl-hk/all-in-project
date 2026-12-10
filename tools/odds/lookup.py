@@ -20,6 +20,7 @@ import numpy as np
 BASE = 14
 FIVE = BASE**5
 TRIES = 6  # hands drawn for each opponent, to find one that shares no card with the rest
+MORE = 30  # and then, for the few deals where every one of those clashed
 
 
 class Odds:
@@ -41,7 +42,9 @@ class Odds:
         rng = np.random.default_rng(7)
         self.shuffles = np.array([rng.permutation(data["deck"]) for _ in range(samples)])
         self.ranked = data["ranked"].astype(np.int64)  # every holding, best starting hand first
+        self.ends = data["ends"]  # where each starting hand stops in ``ranked``
         self.chances = rng.random((samples, 5, TRIES))
+        self.extra = rng.random((samples, MORE))
         self.rows = np.arange(samples)
 
     def numbers(self, cards):
@@ -78,34 +81,47 @@ class Odds:
             shared &= self.suit[chosen]
         return total, shared
 
+    def holdings(self, chance, width):
+        """Holdings from the top ``width`` of hands. If that cuts a starting hand, every suit version
+        of it is equally likely, with the hand as a whole getting its part share."""
+        within = max(len(self.ranked) * min(width, 1.0), 1.0)
+        last = int(np.searchsorted(self.ends, within - 1e-9))
+        start = int(self.ends[last - 1]) if last else 0
+        at = chance * within
+        spread = start + (at - start) * ((self.ends[last] - start) / (within - start))
+        return self.ranked.take(np.where(at < start, at, spread).astype(np.int64), 0)
+
     def win_chance(self, hole, board, opponents=1, width=1.0):
         """Share of the pot won at showdown, from a fixed sample of opponent hands and cards to come.
 
         Each opponent is given a hand from the top ``width`` of starting hands."""
-        mine, shown = self.numbers(hole), self.numbers(board)
+        known = self.numbers([*hole, *board])
+        mine, shown = known[: len(hole)], known[len(hole) :]
         rest = self.board - len(shown)
         room = (self.shuffles.shape[1] - len(mine) - len(shown) - rest) // self.hole
         opponents = min(max(opponents, 1), room, 5)
         count = max(2 * len(self.shuffles) // (opponents + 1), 1)  # fewer deals when each costs more
         rows, shuffles = self.rows[:count], self.shuffles[:count]
         used = np.zeros((count, 54), bool)
-        used[:, mine + shown] = True
+        used[:, known] = True
         hands = np.empty((count, opponents + 1, self.hole), np.int64)
         hands[:, 0] = mine
         if width < 1:
-            within = max(len(self.ranked) * width, 12)
             for k in range(opponents):
-                drawn = self.ranked.take((self.chances[:count, k] * within).astype(np.int64), 0)
+                drawn = self.holdings(self.chances[:count, k], width)
                 free = ~used[rows[:, None, None], drawn].any(2)
                 theirs = drawn[rows, free.argmax(1)]
                 found = free.any(1)
                 blocked = np.flatnonzero(~found)
                 if len(blocked) and k == 0 and found.any():  # every draw clashed: reuse another deal's hand
                     theirs[blocked] = np.resize(theirs[found], (len(blocked), self.hole))
-                elif len(blocked):  # or take any hand that's left
+                elif len(blocked):  # or try more, and only then take any hand that's left
                     order = shuffles[blocked]
                     left = order[~used[blocked[:, None], order]].reshape(len(blocked), -1)
-                    theirs[blocked] = left[:, : self.hole]
+                    drawn = self.holdings(self.extra[blocked], width)
+                    free = ~used[blocked[:, None, None], drawn].any(2)
+                    again = drawn[np.arange(len(blocked)), free.argmax(1)]
+                    theirs[blocked] = np.where(free.any(1)[:, None], again, left[:, : self.hole])
                 hands[:, k + 1] = theirs
                 used[rows[:, None], theirs] = True
         live = shuffles[~used[rows[:, None], shuffles]].reshape(count, -1)

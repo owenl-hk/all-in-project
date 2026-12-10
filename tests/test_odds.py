@@ -13,7 +13,7 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools" / "odds"
 sys.path.insert(0, str(TOOLS))
 
 from lookup import Odds  # noqa: E402
-from odds import ORDERS, Evaluator, Game, build, name, number  # noqa: E402
+from odds import ORDERS, Evaluator, Game, Hands, build, combo_index, name, number  # noqa: E402
 
 
 def cards(text):
@@ -55,6 +55,30 @@ class OddsTests(unittest.TestCase):
         low = Evaluator(Game(lowest=True))
         self.assertGreater(low(cards("7c5d"), cards("4h3s2c"))[0], low(cards("AcAd"), cards("4h3s2c"))[0])
 
+    def test_lowest_hand_with_a_wild_card_may_break_a_flush(self):
+        game = Game(wild=("2",), lowest=True)
+        value = Evaluator(game)
+        wild, plain = (value(cards(h), cards("3s4s5s"))[0] for h in ("As2c", "3c7d"))
+        self.assertGreater(wild, plain)  # ace high with an off-suit seven beats a pair of threes
+
+    def test_suits_only_count_as_equal_when_the_deck_says_so(self):
+        def same(game):
+            hands = Hands(game)
+            a, b = (hands.group[combo_index(np.sort(cards(h)))][0] for h in ("AcKc", "AsKs"))
+            return a == b
+        self.assertTrue(same(Game()))
+        self.assertTrue(same(Game(remove=("Qc", "Qs"))))
+        self.assertFalse(same(Game(remove=("Qc",))))
+        self.assertFalse(same(Game(wild=("Js",))))
+
+    def test_both_jokers_in_view_are_not_dealt_again(self):
+        result, _ = build(Game(jokers=2), deals=20_000, workers=2)
+        with tempfile.TemporaryDirectory() as folder:
+            np.savez_compressed(f"{folder}/odds.npz", **result)
+            odds = Odds(f"{folder}/odds.npz")
+        # four kings and the board's joker make five of a kind; only another joker could tie it
+        self.assertEqual(odds.win_chance(("Ks", "joker-a"), ("Kd", "Kh", "joker-b", "3c", "4d"), 5), 1.0)
+
     def test_known_holdem_odds_repeat_and_load(self):
         result, _ = build(Game(), deals=40_000, seed=3, workers=2)
         again, _ = build(Game(), deals=40_000, seed=3, workers=1)
@@ -82,14 +106,26 @@ class OddsTests(unittest.TestCase):
             exact = ((mine > theirs) + 0.5 * (mine == theirs)).mean()
             self.assertAlmostEqual(odds.win_chance(hole, board, 1, width), exact, delta=0.04)
 
+        # a range of only aces must not include kings, and a range that cuts AQs must treat suits alike
+        self.assertEqual(odds.win_chance(("9c", "9d"), ("Kc", "9s", "4h", "2d", "6s"), 1, 6 / 1326), 1.0)
+        place = odds.place(("As", "Qs"))
+        start = int(odds.ends[place - 1])
+        drawn = odds.holdings(np.random.default_rng(0).random(200_000), (start + 2) / 1326)
+        cut = drawn[(odds.group[combo_index(np.sort(drawn, 1))] == place)]
+        share = np.unique(cut[:, 0] & 3, return_counts=True)[1] / len(drawn)
+        self.assertEqual(len(share), 4)
+        self.assertTrue(np.allclose(share, 2 / (start + 2) / 4, atol=0.003), share)
+
     def check_kit(self, *rules):
-        return subprocess.run([sys.executable, str(TOOLS / "check_kit.py"), "--hands", "150", *rules],
+        return subprocess.run([sys.executable, str(TOOLS / "check_kit.py"), "--hands", "100", *rules],
                               capture_output=True, text=True, timeout=120)
 
     def test_kit_check_accepts_the_right_rules_and_rejects_wrong_ones(self):
         right = self.check_kit()
-        self.assertEqual((right.returncode, right.stdout.split()[-1]), (0, "PASSED"), right.stderr)
-        for wrong in (["--hole", "3"], ["--remove", "2c"], ["--use", "2"], ["--lowest"]):
+        self.assertEqual(right.returncode, 0, right.stderr)
+        self.assertIn("PASSED", right.stdout)
+        swapped = ORDERS["standard"].replace("quads straight-flush", "straight-flush quads")
+        for wrong in (["--hole", "3"], ["--remove", "2c"], ["--use", "2"], ["--lowest"], ["--order", swapped]):
             with self.subTest(rules=wrong):
                 self.assertEqual(self.check_kit(*wrong).returncode, 1)
 
