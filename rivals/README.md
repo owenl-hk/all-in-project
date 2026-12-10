@@ -42,6 +42,20 @@ Devin's fast-start version at `4bc21fd` gave identical results on 600 of 600 tab
 Opus and ChatGPT outscored the starter there while giving up most or all hands, because the house
 bots knock each other out. So a good score against house bots doesn't show that a bot works.
 
+## Three-card practice: the quick version carries most of the gain
+
+Devin's version 2 (best pair, ready in 4 minutes, `83632f3`) and version 3 (full rebuild, 22 minutes, `5be6d63`),
+in the three-card game with HQ's seeds:
+
+| Line-up | Tables | Version 2 | Version 3 | Devin 2, unchanged |
+| --- | ---: | ---: | ---: | ---: |
+| One each, three starters | 400 | 27.13 | 25.38 | 16.95 |
+| One each, two tag, one starter | 400 | 18.64 | **20.80** | 18.79 |
+| Three of each | 300 | 15.35 | **17.98** | |
+
+Version 2 − version 3 is +1.76 [−0.42, 3.86], −2.16 [−4.10, −0.19] and −2.63 [−3.78, −1.46]. So the full rebuild
+helps against stronger tables and shows no gain against starters. There were no faults or hidden exceptions.
+
 ## Three-way contest: Claude Opus leads
 
 Mean points per table, 95% percentile-bootstrap intervals, plans fixed before each run.
