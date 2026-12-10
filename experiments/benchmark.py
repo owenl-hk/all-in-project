@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from itertools import groupby
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -22,6 +23,7 @@ from allin.hand import ADJUSTED, DIED, ERROR, INVALID, TIMEOUT
 from allin.loading import BotLoadError
 from allin.local import parse_lineup, play_match
 from allin.runner import EVENT_LIMITS, RunnerError
+from allin.scoring import POINTS, table_points
 from allin.table import EVENT_STRUCTURE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -178,7 +180,7 @@ def table_record(table, lineup, arm, seed, number, elapsed_ns):
     }
 
 
-def run_match(lineup, arm, seed, tables, *, limits=EVENT_LIMITS):
+def run_match(lineup, arm, seed, tables, *, limits=EVENT_LIMITS, structure=EVENT_STRUCTURE, points=None):
     durations = []
     previous = perf_counter_ns()
 
@@ -188,9 +190,12 @@ def run_match(lineup, arm, seed, tables, *, limits=EVENT_LIMITS):
         durations.append(now - previous)
         previous = now
 
-    match = play_match(lineup, tables, seed, progress=progress, limits=limits)
+    match = play_match(lineup, tables, seed, structure=structure, progress=progress, limits=limits)
     return [
-        table_record(table, lineup, arm, seed, number, elapsed)
+        table_record(
+            table if points is None else replace(table, points=table_points(table.result, points)),
+            lineup, arm, seed, number, elapsed,
+        )
         for number, (table, elapsed) in enumerate(zip(match.tables, durations, strict=True), 1)
     ]
 
@@ -282,6 +287,17 @@ def write_json(path, value):
 def benchmark(args):
     provenance_fields = provenance()
     limits = REPLAY_LIMITS if args.mode == "seeded-replay" else EVENT_LIMITS
+    structure = EVENT_STRUCTURE if args.max_hands is None else replace(EVENT_STRUCTURE, max_hands=args.max_hands)
+    points = POINTS if args.points is None else args.points
+    rule_source = {
+        "max_hands": "kit" if args.max_hands is None else "command line",
+        "points": "kit" if args.points is None else "command line",
+    }
+    rules = {
+        "event_structure": asdict(structure),
+        "points": list(points),
+        "rule_source": rule_source,
+    }
     opponents = args.against.split(",")
     lineups = {
         "baseline": parse_lineup(args.baseline, args.against),
@@ -300,7 +316,7 @@ def benchmark(args):
         ],
         "seeds": args.seed,
         "tables_per_seed_per_arm": args.tables,
-        "event_structure": asdict(EVENT_STRUCTURE),
+        **rules,
         "runner_limits": asdict(limits),
         "bootstrap": {"samples": BOOTSTRAP_SAMPLES, "seed": BOOTSTRAP_SEED, "unit": "table pair"},
     }
@@ -311,7 +327,10 @@ def benchmark(args):
         for i, seed in enumerate(args.seed):
             order = list(lineups) if i % 2 == 0 else list(reversed(lineups))
             for arm in order:
-                records = run_match(lineups[arm], arm, seed, args.tables, limits=limits)
+                records = run_match(
+                    lineups[arm], arm, seed, args.tables, limits=limits, structure=structure,
+                    points=points if rule_source["points"] == "command line" else None,
+                )
                 for record in records:
                     raw.write(json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n")
                 raw.flush()
@@ -325,6 +344,7 @@ def benchmark(args):
     summary = {
         "mode": args.mode,
         "status": "complete",
+        **rules,
         "comparison_suitability": suitability,
         "decisions": decisions,
         **comparison(runs["baseline"], runs["candidate"]),
@@ -332,7 +352,19 @@ def benchmark(args):
     write_json(args.output / "summary.json", summary)
     manifest.update(status="complete", comparison_suitability=suitability, finished_at_utc=timestamp())
     write_json(args.output / "manifest.json", manifest)
+    print(f"Event structure (max_hands from {rule_source['max_hands']}): {structure}", file=sys.stderr)
+    print(f"Points ({rule_source['points']}): {', '.join(map(str, points))}", file=sys.stderr)
     print_summary(summary)
+
+
+def parse_points(value):
+    try:
+        points = tuple(float(item) for item in value.split(","))
+    except ValueError:
+        points = ()
+    if len(points) != 6 or not all(map(math.isfinite, points)):
+        raise argparse.ArgumentTypeError("expected exactly six comma-separated finite numbers")
+    return points
 
 
 def main(argv=None):
@@ -342,6 +374,8 @@ def main(argv=None):
     parser.add_argument("--against", default=DEFAULT_OPPONENTS, help="five comma-separated opponents")
     parser.add_argument("--seed", required=True, type=int, action="append", help="non-negative match seed (repeatable)")
     parser.add_argument("--tables", type=int, default=20, help="tables per seed per arm (default: 20)")
+    parser.add_argument("--max-hands", type=int, help="override the kit's hand cap for both arms")
+    parser.add_argument("--points", type=parse_points, help="override the kit's six comma-separated place payouts")
     parser.add_argument(
         "--mode", choices=("official-local", "seeded-replay"), default="official-local",
         help="official limits (default), or relaxed wall-clock limits for replay, not performance",
@@ -350,6 +384,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.tables < 1:
         parser.error("--tables must be at least 1")
+    if args.max_hands is not None and args.max_hands < 1:
+        parser.error("--max-hands must be at least 1")
     if any(seed < 0 for seed in args.seed):
         parser.error("match seeds must be non-negative")
     if len(set(args.seed)) != len(args.seed):

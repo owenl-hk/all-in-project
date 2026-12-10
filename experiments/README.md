@@ -33,10 +33,16 @@ only a placeholder; use the official starter for a known-working fallback.
 
 `allin.local.play_match` randomises starting seats and seeds tables/bots; the
 runner matches each table's seed and seat assignment between arms. The underlying
-hand seeds follow the same schedule until either table ends. The benchmark uses
-the default event structure, runs the arms serially and alternates which goes first
-by seed, and reads points directly from `PlayedTable.points`, assigned by
-[`allin.scoring.table_points` / `place_points`][scoring]. Later elimination hands
+hand seeds follow the same schedule until either table ends. The benchmark runs
+the arms serially and alternates which goes first by seed. By default it uses
+the kit's event structure and reads the kit's `PlayedTable.points` unchanged.
+To test a written rule the kit does not hold, add `--max-hands 160` to override
+only the hand cap, or `--points 50,25,12,7,4,2` to set the six finite payouts
+from first to sixth. Either option applies to both arms; both can be used
+together. Custom payouts use the same
+[`allin.scoring.table_points` / `place_points`][scoring] function, with the
+supplied payouts, on the results of the new run. The kit must still be clean
+and match the project pin. Later elimination hands
 rank ahead of earlier ones, then larger stacks at the start of the same hand.
 Equal stacks share their place range. Multiple survivors at the hand cap receive
 ICM points across the open places rather than unique final positions.
@@ -44,7 +50,9 @@ ICM points across the open places rather than unique final positions.
 Each run writes three files in a **new** output directory:
 
 - `manifest.json`: kit pin, project commit/dirty state, bot and file-opponent identities,
-  Python/platform, seed list, opponents, mode, effective limits, timestamps and run status.
+  Python/platform, seed list, opponents, mode, effective limits, timestamps and run status;
+  the effective `event_structure`, six `points`, and `rule_source` (whether
+  `max_hands` and `points` came from the kit or the command line).
 - `tables.jsonl`: one record per tournament table per arm, with table and hand
   seeds, seat assignments, points, finishing ranges, stacks, elimination hands,
   a digest of the ordered actions by hand, per-seat wall-clock decision timings,
@@ -59,7 +67,8 @@ Each run writes three files in a **new** output directory:
   has no estimable standard deviation or interval.
 
 The summary is also printed as JSON on stdout, with a readable report on
-stderr. The per-arm counts cover the **compared entrant**, not its opponents
+stderr. Both include the effective structure and payouts and their sources.
+The per-arm counts cover the **compared entrant**, not its opponents
 (whose counts remain in the raw tables). Decision totals count the kit's
 recorded moves, including fallback moves; the five problem counts come from
 the corresponding [kit problem records][fallback]. A completed run can still
