@@ -9,7 +9,7 @@
 | Before doors | Devin prepares the separate rehearsal checkout below and records each approved candidate's source, exact file and hash. Owen has the private uploader available on his laptop. HQ records whether a candidate has been promoted. The official starter is available even if none has. |
 | 16:15 reveal | Devin retrieves the release and runs the smoke test. In parallel Claude reads the announcement and full diff, identifies which scoring, state, legality or timing assumptions changed, and names one decisive test. Research joins only if an unresolved maths question affects the decision. |
 | 16:30 uploads open | HQ names the first compatible, tested file and hash. Owen uploads, checks for a passing receipt and records the time, source, kit and hash. If a challenger is still being investigated, use the updated starter once verified. An open scoring question does not hold up the starter, which reads no scoring. A leaderboard score alone cannot verify the uploaded file. |
-| 16:35 backup | **If HQ has not named a file, Owen uploads the starter without waiting.** Use the file whose full path the smoke test printed. If the smoke test has not run, use `examples/starter_bot.py` from the organisers' updated kit. Then carry on with HQ for the next upload. |
+| 16:35 backup | **If HQ has not named a file, Owen uploads the starter without waiting.** Use the file whose full path the smoke test printed. If the smoke test failed or has not run, download [`examples/starter_bot.py`](https://github.com/KernlDigital/all-in-kit/blob/main/examples/starter_bot.py) from the organisers' page and upload that. The uploader checks each file, so the receipt shows whether it works. Then carry on with HQ for the next upload. |
 | Through 17:30 board freeze | Devin tests one change at a time against the passing baseline. HQ reviews the paired scores, faults and timing. Owen can upload a verified improvement. Include the receipt on each change. |
 | 17:45 team target / 18:00 lock | Keep the newest confirmed passing entry unless a tested replacement is ready. After a rejected upload, verify which file the portal lists as current. Keep the previous passing file available for rollback. |
 
@@ -61,10 +61,12 @@ Devin runs this in the separate checkout. Default fetch target is the official r
   git -C "$kit" diff --name-status "$old" "$new" > "$run/changed-files"
   git -C "$kit" diff --binary "$old" "$new" > "$run/kit.diff"
   cat "$run/changed-files"
+  echo "Paste this line before the smoke test and the scoring check:"
+  echo "export ALLIN_RUN='$run'"
 )
 ```
 
-Read the full diff and release instructions first. In particular, inspect the official scorer, structure, card and action APIs, runner, starter, dependencies, and upload restrictions. An unchanged scorer plus a written scoring change still needs clarification. Follow revised organiser commands if any of the interfaces below changed. Take the **exact evidence directory printed above** as ALLIN_RUN for the smoke test.
+Read the full diff and release instructions first. In particular, inspect the official scorer, structure, card and action APIs, runner, starter, dependencies, and upload restrictions. An unchanged scorer plus a written scoring change still needs clarification. Follow revised organiser commands if any of the interfaces below changed. **Paste the `export ALLIN_RUN=…` line printed above** into the same terminal. The smoke test and the scoring check both use it.
 
 ```sh
 (
@@ -92,7 +94,7 @@ Read the full diff and release instructions first. In particular, inspect the of
 
 **Upload the file at that full path.** The normal project folder holds an older file with the same name. On the Mac, `open -R` followed by the path shows the right one in Finder.
 
-A finished table can include fallback actions. Read the diagnostics for errors, invalid actions, deaths and timeouts. If a command fails, inspect its saved log and resolve the failure before recommending that file. For a challenger, preflight the **exact upload ZIP**, run the extracted entry with its assets, and check internal fallback counts on the new rules. The single starter table checks compatibility. It cannot measure strength or establish server timing.
+A finished table can include fallback actions. Read the diagnostics for errors, invalid actions, deaths and timeouts. **A few local timeouts alone don't block the starter:** this laptop counts waiting time, while the server counts computing time. Errors, invalid actions or deaths do need checking first. If a command fails, inspect its saved log and resolve the failure before recommending that file. For a challenger, preflight the **exact upload ZIP**, run the extracted entry with its assets, and check internal fallback counts on the new rules. The single starter table checks compatibility. It cannot measure strength or establish server timing.
 
 ### Scoring check, before reading any benchmark points
 
