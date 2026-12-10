@@ -1,0 +1,129 @@
+{
+  "schema_version": 4,
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "cf212e9736b1de83c744a7fc823b2b00781db28e",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.18"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "mode": "seeded-replay",
+  "started_at_utc": "2026-12-10T12:52:28.974437+00:00",
+  "status": "complete",
+  "bots": {
+    "baseline": {
+      "path": "rivals/chatgpt-astra/bot.py",
+      "bundle_sha256": "8525737296a204b35e96f495b1ed4f58d79b125007fbe7eeaa6522ffb0df0363",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "782da0d66a8ec7f8585afb28d78dbd3d97be23a98571dd410533178378e87540"
+      }
+    },
+    "candidate": {
+      "path": "rivals/claude-opus-fast-c/bot.py",
+      "bundle_sha256": "b91930ac74ad8c4a5e28915a2c7f75f08b748e25fc7be374f3bb9fa4be6bc28a",
+      "entry_point": "bot.py",
+      "files": {
+        "README.md": "1737daf5706d87c7951130a508ceb50a79456d42891476ba92c08f2f12e56618",
+        "bot.py": "dc370f16f7ab392c0a48ed28060bbe137a449f80d64337f4aa46e8835b5411f4",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6",
+        "verify_identity.py": "fd6a9cc25cbbab1a1fc9a34c865cde3a9aedcaef63c3f01d920e8b9e47ece07c"
+      }
+    }
+  },
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "seeds": [
+    64237013,
+    64237031
+  ],
+  "tables_per_seed_per_arm": 100,
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "rule_source": {
+    "max_hands": "kit",
+    "points": "kit"
+  },
+  "runner_limits": {
+    "decision_us": 5000000,
+    "backstop_us": 5000000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 5000000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0,
+    "unit": "table pair"
+  },
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": false,
+    "timeouts_by_arm": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "finished_at_utc": "2026-12-10T12:55:15.353574+00:00"
+}

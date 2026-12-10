@@ -1,0 +1,140 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "9ab0a2dd562de83b892d1e04a5edabe46fa341e6",
+  "project_dirty": false,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.18"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "corpus": {
+    "path": "/home/ubuntu/repos/all-in-project/rivals/astra-audit/evidence/opus-step1/opus-states.jsonl.gz",
+    "sha256": "12e0e829b763bf2ef975ce60e32d411f159cb56e65859864326d9d04d5626660"
+  },
+  "bots": {
+    "part-a": {
+      "path": "rivals/claude-opus-fast/bot.py",
+      "bundle_sha256": "65506b3e347d0f0e54bc11f921b3fc56fd480b79e2c3d98c504eb6bd13febe64",
+      "entry_point": "bot.py",
+      "files": {
+        "FIELD-C-PROTOCOL.md": "9c08af17ac9716a450fe64c2f684a32bf5495c16b4be4cfe1c2ee521654995be",
+        "README.md": "4249aa01da409f2e4c8f7c083f450a12526990a61219a472131fcb439be65298",
+        "bot.py": "bf6272492b0005db438a06272131b04eb1bc403a4dc6e4db0c2332ea7175989f",
+        "build_tables.py": "62943df1fb8a2a7ea4d69b00cadf0488ca3ecda55278fbe07ce5bca83f57cfa0",
+        "edge_cases.py": "604a0b3d4ba4d0bc8b1b814b2b66467e274f550f402cf14aed8706786814ecb6",
+        "evidence/check-submission.txt": "ad334177f74359b486daa587dac306c544caecac143b8a341bed3eeb83fdb4de",
+        "evidence/edge-ante.json": "3bcd1f6926b95dd68323709a04bf7231ed10028ed1ce291dc1b6e5c05f0b08fd",
+        "evidence/edge-pinned.json": "a8540e3304ab081261410af877daa70523cff6dfe63918303c9c6dc8c91e37a6",
+        "evidence/frozen-actions.jsonl": "706e699d4539369a5bf96b5016a0c34cdccc5ad56b26cbf936be025fff5f1400",
+        "evidence/official-local/deaths.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "evidence/official-local/manifest.json": "4c4fed0aa1025a445f981708530e57f2ea68af2e87756ec491ae50098b33ecfe",
+        "evidence/official-local/summary.json": "16a4f01a404827fc0caf9d418db288c87c3ddc3acac0dbfcbcf2cec371c86fb3",
+        "evidence/official-local/tables.jsonl.gz": "36190cd557f8ed48098ba34c6416e4ca2050433006b35da05125bde782500cc8",
+        "evidence/opus-edges-ante.json": "ed02cf68fe749dca6bf05fbbf9b1f6d5be7ad6014d772c09cf97ae221156305f",
+        "evidence/opus-edges-pinned.json": "b56a5c83d97e672a6e77a3c0b9f5a0f25ba885ddda4644a472c57ddba4584368",
+        "evidence/startup.jsonl": "a3282a37167939dd2b87e8681c77308f6ad6d25203634ab009113d2f6f37b302",
+        "evidence/strength/fast-C/manifest.json": "7255640ab01a70119c556c95183ff150dfe9d3dc3e274aa757353e12a4267ce4",
+        "evidence/strength/fast-C/summary.json": "34f371e284912f17a6c0d0e7b066731575d33c33c8b7c0815b14f59f21948a68",
+        "evidence/strength/fast-C/tables.jsonl.gz": "923b89f1d67e46c0cc341f08548158db6d5add1a619a61678f5c6b65ac61475b",
+        "evidence/strength/original-A/manifest.json": "8e66676f254ea2948cb53e991039b8744ff43672279fc1b57c6fb1c3c3b2c0db",
+        "evidence/strength/original-A/summary.json": "06c512378742a95487aa7640a4da3f4e606656af604182d5278c9a33f095a996",
+        "evidence/strength/original-A/tables.jsonl.gz": "54ac9cc44be742238101c749b7059c142468646d25a84a94e3aa33d4bae001db",
+        "evidence/strength/original-B/manifest.json": "4d4ba1d9d77d8a0e6abb2b1364f2840d6af9ea54abdffb9543708150a8aa0d8f",
+        "evidence/strength/original-B/summary.json": "0459926c83cbb55f64b0554120f1e559f1b374b4e3979924b94e68a79e1e87bd",
+        "evidence/strength/original-B/tables.jsonl.gz": "9cd7e14ba2b784ccb59b76e78264cc6a7629fbe05402fbb4cce1daec7ddf753f",
+        "official_local.py": "07c706fcb3317df3869df13ef7f0b3e3967e450283b6ef4d3505eff210975283",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6",
+        "verify.py": "5e71fec96254caccddc528c7091d9444cad46866c1ab264ee2a0aba2ceb83ac7"
+      }
+    },
+    "candidate": {
+      "path": "rivals/claude-opus-fast-c/bot.py",
+      "bundle_sha256": "71855e9b65e1a691dc1824005eedfd2fa6811b77ff1670e171063487595953cf",
+      "entry_point": "bot.py",
+      "files": {
+        "README.md": "42cbcf067e887ebb03ff73da7d94b37c64b291c3776b3b3558244ccbc15a9660",
+        "bot.py": "dc370f16f7ab392c0a48ed28060bbe137a449f80d64337f4aa46e8835b5411f4",
+        "replay_cpu.py": "749db4c50fe91f98000e2ae6b62289f9ce9da004026d0e5f429e267683524ecf",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6",
+        "verify_identity.py": "fd6a9cc25cbbab1a1fc9a34c865cde3a9aedcaef63c3f01d920e8b9e47ece07c"
+      }
+    },
+    "astra": {
+      "path": "rivals/chatgpt-astra/bot.py",
+      "bundle_sha256": "8525737296a204b35e96f495b1ed4f58d79b125007fbe7eeaa6522ffb0df0363",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "782da0d66a8ec7f8585afb28d78dbd3d97be23a98571dd410533178378e87540"
+      }
+    },
+    "starter": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    },
+    "work": {
+      "path": "rivals/claude-opus-fast-c-work/bot.py",
+      "bundle_sha256": "1f1d2196fd7a42fe6d4c7e09991897524ed1c8106c97f229dcb1db73fe989c5c",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "76cf667b5b32be9d949c76e390ed5b6bde9f822c3e2a20b2a52f21c7c90db67f",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "eight": {
+      "path": "rivals/claude-opus-fast-c-eight/bot.py",
+      "bundle_sha256": "0545bdd069e7becb58b9c2cf68f5f683ee6f4e551d334ad5a26460b6ce711570",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "046dbacab80256bd134784253fb957c7240bf1fb033359039a43ed6375a81c63",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "bet": {
+      "path": "rivals/claude-opus-fast-c-bet/bot.py",
+      "bundle_sha256": "db82aabb8c359ab9dc9e7c7fd99750f5f916a49278d2c1e50467a3167f9c1cee",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "34079f29e3068919f9d3c970b91695ecd0628b868164125c1667b999411d441e",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "four": {
+      "path": "rivals/claude-opus-fast-c-four/bot.py",
+      "bundle_sha256": "2606f70e3d54f9f19461f59f665c00b14fc940fa5917696235e59255f8d2c12e",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "9bdb8ea7d3bb4446bd24a980c27078ecb733c753159507fec1a52801f7dd598b",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    }
+  },
+  "opus_source_commit": "b9e6bed633c5c7ecf009fa46d9e0e24af03bd54f",
+  "states": 13948,
+  "passes": 3,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "start_load": [
+    1.88720703125,
+    4.55322265625,
+    3.82666015625
+  ],
+  "started_at_utc": "2026-12-10T13:04:11.286895+00:00",
+  "startup_limit_us": 1000000,
+  "interleave": "per state, rotate first bot each request triplet and each pass"
+}

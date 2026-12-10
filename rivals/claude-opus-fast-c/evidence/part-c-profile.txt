@@ -1,0 +1,37 @@
+arrays (91,) (702,) 702 (7825760,)
+         206201 function calls in 0.381 seconds
+
+   Ordered by: cumulative time
+   List reduced from 91 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      990    0.003    0.000    0.381    0.000 bot.py:301(act)
+      990    0.003    0.000    0.374    0.000 bot.py:513(decide)
+      990    0.006    0.000    0.240    0.000 bot.py:360(follow)
+      786    0.006    0.000    0.185    0.000 bot.py:663(look)
+      786    0.095    0.000    0.165    0.000 bot.py:201(study)
+      990    0.051    0.000    0.131    0.000 bot.py:686(postflop)
+     2659    0.008    0.000    0.049    0.000 bot.py:377(note)
+      595    0.004    0.000    0.038    0.000 bot.py:672(risk)
+      940    0.003    0.000    0.034    0.000 bot.py:431(note_post)
+     1785    0.030    0.000    0.032    0.000 bot.py:165(icm)
+      927    0.014    0.000    0.030    0.000 bot.py:476(narrow)
+     5130    0.004    0.000    0.019    0.000 fromnumeric.py:48(_wrapfunc)
+     8741    0.017    0.000    0.017    0.000 {method 'take' of 'numpy.ndarray' objects}
+     4120    0.002    0.000    0.016    0.000 {method 'sum' of 'numpy.ndarray' objects}
+     1414    0.014    0.000    0.015    0.000 bot.py:192(add_up)
+     2168    0.015    0.000    0.015    0.000 bot.py:280(ramp)
+     3333    0.003    0.000    0.014    0.000 fromnumeric.py:2838(cumsum)
+     4120    0.002    0.000    0.014    0.000 _methods.py:47(_sum)
+      673    0.003    0.000    0.013    0.000 bot.py:504(band)
+     4120    0.012    0.000    0.012    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    16321    0.008    0.000    0.010    0.000 {built-in method builtins.max}
+     3333    0.008    0.000    0.008    0.000 {method 'cumsum' of 'numpy.ndarray' objects}
+     1011    0.002    0.000    0.007    0.000 numeric.py:679(flatnonzero)
+      786    0.001    0.000    0.007    0.000 fromnumeric.py:1100(argsort)
+      729    0.003    0.000    0.005    0.000 bot.py:395(note_pre)
+      786    0.005    0.000    0.005    0.000 {method 'argsort' of 'numpy.ndarray' objects}
+     4541    0.005    0.000    0.005    0.000 {method 'astype' of 'numpy.ndarray' objects}
+     3475    0.004    0.000    0.005    0.000 bot.py:455(stubborn)
+    17830    0.004    0.000    0.004    0.000 {built-in method builtins.min}
+      990    0.002    0.000    0.004    0.000 bot.py:314(legal)

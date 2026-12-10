@@ -1,0 +1,5 @@
+ 13:04:09 up  3:22,  0 users,  load average: 1.89, 4.55, 3.83
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 2  0      0 28992544  50048 2774188    0    0    21    62  130  301 15  1 83  0  1
+ 0  0      0 28999368  50056 2774140    0    0     0   152 1018  585  4  1 94  1  1
