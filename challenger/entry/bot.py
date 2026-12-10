@@ -78,8 +78,8 @@ def _load_profile():
         )
     ):
         raise ValueError("invalid event profile")
-    # Scale the existing bust-risk heuristic by the share paid for last place.
-    bust_discount = 0.06 * (points[-1] / sum(points)) / (4 / 100)
+    # Scale the bust-risk discount by the loss from an equal share to last place.
+    bust_discount = 0.06 * (1 / 6 - points[-1] / sum(points)) / (1 / 6 - 0.04)
     return (metric, cap, stack, blinds), bust_discount
 
 
