@@ -1,0 +1,41 @@
+diff --git a/src/allin/hand.py b/src/allin/hand.py
+index c158962..5c30dc3 100644
+--- a/src/allin/hand.py
++++ b/src/allin/hand.py
+@@ -101,6 +101,7 @@ def play_hand(
+     seed: int,
+     hand_number: int = 1,
+     blind_level: int = 1,
++    ante: int = 0,
+ ) -> HandRecord:
+     """Play one hand. Seats with no chips sit out; the button must be on a seat with chips."""
+     seats = len(bots)
+@@ -116,7 +117,7 @@ def play_hand(
+         return tuple(values[player[seat]] if seat in player else sitting_out for seat in range(seats))
+ 
+     state = NoLimitTexasHoldem.create_state(
+-        AUTOMATIONS, True, 0, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
++        AUTOMATIONS, True, ante, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
+     )
+     state.deck_cards = deque(shuffled_deck(seed))
+ 
+diff --git a/src/allin/table.py b/src/allin/table.py
+index 95bac65..c8efb9b 100644
+--- a/src/allin/table.py
++++ b/src/allin/table.py
+@@ -27,6 +27,7 @@ class Structure:
+     )
+     hands_per_level: int = 25  # after the last level, blinds stay there
+     max_hands: int = 200
++    ante_bb_divisor: int = 2  # every seat posts big blind // this before the deal
+ 
+ 
+ EVENT_STRUCTURE = Structure()
+@@ -59,6 +60,7 @@ def play_table(bots: Sequence[Bot], seed: int, structure: Structure = EVENT_STRU
+             seed=rng.getrandbits(64),
+             hand_number=hand_number,
+             blind_level=level + 1,
++            ante=structure.blind_levels[level][1] // structure.ante_bb_divisor,
+         )
+         hands.append(record)
+         stacks = list(record.final_stacks)

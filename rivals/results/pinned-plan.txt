@@ -1,0 +1,10 @@
+A-ours|ours,tag,tag,caller,caller,random|41|400
+A-astra|astra,tag,tag,caller,caller,random|41|400
+B-ours|ours,starter,starter,starter,starter,starter|42|400
+B-astra|astra,starter,starter,starter,starter,starter|42|400
+C-ours|ours,starter,starter,tag,pressure,pressure|43|400
+C-astra|astra,starter,starter,tag,pressure,pressure|43|400
+MIXED|ours,astra,starter,starter,tag,pressure|44|1000
+3v3|ours,ours,ours,astra,astra,astra|45|1000
+ours-among-astra|ours,astra,astra,astra,astra,astra|46|400
+astra-among-ours|astra,ours,ours,ours,ours,ours|47|400
