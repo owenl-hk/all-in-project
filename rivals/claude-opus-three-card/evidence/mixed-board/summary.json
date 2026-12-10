@@ -1,0 +1,56 @@
+{
+  "version-2": {
+    "mean_points": 26.4075,
+    "total_points": 10563.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 739,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "version-3": {
+    "mean_points": 24.41,
+    "total_points": 9764.0,
+    "died": 0,
+    "error": 0,
+    "timeout": 437,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "devin-2": {
+    "mean_points": 17.77091875,
+    "total_points": 7108.3675,
+    "died": 0,
+    "error": 0,
+    "timeout": 290,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "starter-1": {
+    "mean_points": 10.8148,
+    "total_points": 4325.92,
+    "died": 0,
+    "error": 0,
+    "timeout": 299,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "starter-2": {
+    "mean_points": 10.0938,
+    "total_points": 4037.52,
+    "died": 0,
+    "error": 0,
+    "timeout": 283,
+    "invalid": 0,
+    "adjusted": 0
+  },
+  "starter-3": {
+    "mean_points": 10.50298125,
+    "total_points": 4201.1925,
+    "died": 1,
+    "error": 0,
+    "timeout": 251,
+    "invalid": 0,
+    "adjusted": 0
+  }
+}

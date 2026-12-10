@@ -1,0 +1,141 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "practice_patch_sha256": "0bf5d519b3934f02a3749f4dab5f2c4791a375030fd6d7db429eefa675f995f8",
+  "kit_path": "/home/ubuntu/repos/three-card-practice-kit",
+  "project_git_sha": "85703f1b40bcf2311ae7eba2ded60b9a4e892814",
+  "project_dirty": false,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "5b3ac73cfada65bf8d9cab56b8cd5e39636679621bbc6429fa686615f21e7287"
+  },
+  "python": "3.11.18 (main, Nov 19 2026, 01:16:57) [GCC 11.4.0]",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "mode": "official-local",
+  "status": "complete",
+  "tables": 400,
+  "seed": 20261703,
+  "started_at_utc": "2026-12-10T12:31:39.411086+00:00",
+  "points": [
+    40,
+    25,
+    15,
+    10,
+    6,
+    4
+  ],
+  "event_structure": {
+    "starting_stack": 2000,
+    "blind_levels": [
+      [
+        10,
+        20
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        25,
+        50
+      ],
+      [
+        50,
+        100
+      ],
+      [
+        75,
+        150
+      ],
+      [
+        100,
+        200
+      ],
+      [
+        150,
+        300
+      ],
+      [
+        200,
+        400
+      ]
+    ],
+    "hands_per_level": 25,
+    "max_hands": 200
+  },
+  "limits": {
+    "decision_us": 1000,
+    "backstop_us": 20000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 250000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "bots": {
+    "version-2": {
+      "path": "/home/ubuntu/repos/three-card-practice-runs/pair-bundle/bot.py",
+      "bundle_sha256": "c714ca89226f3e630c7a99d018e5b595a3a16c5db372e72544d10491eccdfb4a",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "2e165d2d2f248ac21f7723f220f750ad0fe8f1d31a827f43d34c158d9bde0d3b",
+        "tables.npz": "d6635949ecab6ab8108acc7ab6312ddcbf538872c3e7ebc1fe2761473300adc6"
+      }
+    },
+    "version-3": {
+      "path": "/home/ubuntu/repos/three-card-practice-runs/full-board-bundle/bot.py",
+      "bundle_sha256": "9869a2381a4b74ea56a8f9d81872fb096dc64ae598ec51521be4f2a60e9beacb",
+      "entry_point": "bot.py",
+      "files": {
+        "board-ranks.npz": "2ac16ca3f646e54dec0f0d88a035d7c537f8e8aca5ea04c397ad157c670cd3c6",
+        "bot.py": "09bdabacfd2d8d9b4ddca317b2cd2b90da8a64f6088898d7eb92cc646cf07c3d",
+        "three-card.npz": "7e166c44e1faf5d0a501afb48da1779365b490d1c2189a11b5cbfed927f0ad8e",
+        "three_card_eval.py": "97a0cf3540a1cae8d5985c1154b22bb52663e23ec4df653d42710998400251df"
+      }
+    },
+    "devin-2": {
+      "path": "/home/ubuntu/repos/three-card-practice-runs/devin2-bundle/bot.py",
+      "bundle_sha256": "0a0eeef6b4c01a22fb7209ef4ec3882dcc0b6d429d4be923e5ef52d8e38c787c",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "7acc5b615bdd197b25ef9ee9f1512a219d0efb1fffd890f33fa027991fa0982f"
+      }
+    },
+    "starter-1": {
+      "path": "/home/ubuntu/repos/three-card-practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "15c6418bcd3e89f50889b4e7c92713adc3241680b991e54aa4cc86c45c69aa5f",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "6c5c834d538990c84d790d97e43ab320a3e9953e437471d1a1364321c9fa4ef1"
+      }
+    },
+    "starter-2": {
+      "path": "/home/ubuntu/repos/three-card-practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "15c6418bcd3e89f50889b4e7c92713adc3241680b991e54aa4cc86c45c69aa5f",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "6c5c834d538990c84d790d97e43ab320a3e9953e437471d1a1364321c9fa4ef1"
+      }
+    },
+    "starter-3": {
+      "path": "/home/ubuntu/repos/three-card-practice-kit/examples/starter_bot.py",
+      "bundle_sha256": "15c6418bcd3e89f50889b4e7c92713adc3241680b991e54aa4cc86c45c69aa5f",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "6c5c834d538990c84d790d97e43ab320a3e9953e437471d1a1364321c9fa4ef1"
+      }
+    }
+  },
+  "finished_at_utc": "2026-12-10T12:38:00.554316+00:00"
+}
