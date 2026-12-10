@@ -1,0 +1,104 @@
+{
+  "field-a/part-a": {
+    "tables": 200,
+    "eliminations": 962,
+    "heads_up_hand_starts": 12614,
+    "engine_problems": 0,
+    "decisions": 23364,
+    "postflop": 6258,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "field-a/fallback": {
+    "tables": 200,
+    "eliminations": 966,
+    "heads_up_hand_starts": 12100,
+    "engine_problems": 0,
+    "decisions": 23599,
+    "postflop": 6332,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "self-play/part-a": {
+    "tables": 200,
+    "eliminations": 1000,
+    "heads_up_hand_starts": 5564,
+    "engine_problems": 0,
+    "decisions": 155563,
+    "postflop": 8587,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "self-play/fallback": {
+    "tables": 200,
+    "eliminations": 999,
+    "heads_up_hand_starts": 5468,
+    "engine_problems": 0,
+    "decisions": 155506,
+    "postflop": 8603,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "shallow/part-a": {
+    "tables": 12,
+    "eliminations": 60,
+    "heads_up_hand_starts": 100,
+    "engine_problems": 0,
+    "decisions": 1956,
+    "postflop": 3,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "shallow/fallback": {
+    "tables": 12,
+    "eliminations": 60,
+    "heads_up_hand_starts": 100,
+    "engine_problems": 0,
+    "decisions": 1956,
+    "postflop": 3,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "three/part-a": {
+    "tables": 12,
+    "eliminations": 24,
+    "heads_up_hand_starts": 286,
+    "engine_problems": 0,
+    "decisions": 3514,
+    "postflop": 303,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "three/fallback": {
+    "tables": 12,
+    "eliminations": 24,
+    "heads_up_hand_starts": 286,
+    "engine_problems": 0,
+    "decisions": 3514,
+    "postflop": 303,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "heads-up/part-a": {
+    "tables": 12,
+    "eliminations": 12,
+    "heads_up_hand_starts": 953,
+    "engine_problems": 0,
+    "decisions": 1584,
+    "postflop": 90,
+    "exceptions": 0,
+    "KeyError": 0
+  },
+  "heads-up/fallback": {
+    "tables": 12,
+    "eliminations": 12,
+    "heads_up_hand_starts": 953,
+    "engine_problems": 0,
+    "decisions": 1584,
+    "postflop": 90,
+    "exceptions": 0,
+    "KeyError": 0
+  }
+}
+part-a: 436 tables, 185981 decisions, 15241 postflop, 0 exceptions, 0 engine problems
+fallback: 436 tables, 186159 decisions, 15331 postflop, 0 exceptions, 0 engine problems
