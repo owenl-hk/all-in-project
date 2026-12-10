@@ -37,3 +37,8 @@ samples and its last-column masking behavior.
 eight run-outs, rather than reducing to it after slow turns. It uses the
 same evaluation as `claude-opus-fast-c-work` and does not change bet
 sizes. This variant can change actions, even with frozen clocks.
+
+`../claude-opus-fast-c-bet/` retains the adaptive run-out policy, but
+only scores the 70%-pot raise and the existing eligible jam postflop
+(instead of also trying 40% and 110%). Checking/calling, folding and
+minimum/maximum raise handling are unchanged.

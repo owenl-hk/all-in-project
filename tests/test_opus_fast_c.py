@@ -41,3 +41,14 @@ class OpusFastCTest(unittest.TestCase):
             for state in warm_up_states():
                 bot.act(state)
         self.assertEqual([call.args[2] for call in study.call_args_list], [8, 8])
+
+    def test_fewer_bets_reduces_deep_flop_to_one_raise_candidate(self):
+        preflop, flop, _ = warm_up_states()
+        for name, candidates in (("claude-opus-fast-c-work", 3),
+                                 ("claude-opus-fast-c-bet", 1)):
+            variant = load_variant(name)
+            bot = variant.RangeBot()
+            bot.act(preflop)
+            with patch.object(variant, "bisect_left", wraps=variant.bisect_left) as evaluate:
+                bot.act(flop)
+            self.assertEqual(evaluate.call_count, candidates)
