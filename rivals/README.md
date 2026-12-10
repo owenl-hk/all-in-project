@@ -7,8 +7,49 @@ approved for competition entry. Owen decides that on Friday.
 | Bot | Author | Received | SHA-256 |
 | --- | --- | --- | --- |
 | `chatgpt-astra/bot.py` | ChatGPT 6.2 Astra (medium), sent by Owen | 10 Dec 2026 | `782da0d6…e87540` |
+| `claude-opus/bot.py` | Claude Opus (xhigh), sent by Owen in two parts and joined | 10 Dec 2026 | `a85543e2…b9a68f` |
 
-## Results, 10 December 2026
+## Three-way contest: Claude Opus leads
+
+Mean points per table, 95% percentile-bootstrap intervals, plans fixed before each run.
+"Ours" is Devin's `challenger/entry/` at `e9200ba`. **The winner's author and the judge (HQ) are
+both Claude, so someone else should confirm this.**
+
+| Line-up | Tables | Opus | ChatGPT | Ours | Opus − ChatGPT |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All three, starter, tag, pressure | 1,000 | 27.70 | 19.74 | 14.71 | +7.96 [6.31, 9.58] |
+| The same, fresh seeds | 1,000 | 27.95 | 20.07 | 14.66 | +7.88 [6.10, 9.55] |
+| Three Opus, three ChatGPT | 1,000 | 20.31 | 13.02 | | +7.29 [6.62, 7.95] |
+| The same, fresh seeds | 1,000 | 20.09 | 13.24 | | +6.85 [6.18, 7.54] |
+| Two of each | 1,000 | 22.36 | 14.71 | 12.93 | +7.65 [6.65, 8.63] |
+| Three Opus, three ours | 500 | 22.59 | | 10.74 | |
+| One Opus among five ChatGPT | 400 | 21.80 | 15.64 | | +6.15 [4.64, 7.67] |
+| One ChatGPT among five Opus | 400 | 17.99 | 10.06 | | +7.93 [6.81, 9.01] |
+| Practice twist: all three, starter, tag, pressure | 500 | 31.83 | 26.00 | 12.99 | +5.83 [2.50, 9.14] |
+| Practice twist: three against three | 500 | 20.54 | 12.80 | | +7.74 [6.47, 8.99] |
+
+As the only strong bot at the table (400 tables each, same seeds for every bot):
+
+| Field | Opus | ChatGPT | Ours |
+| --- | ---: | ---: | ---: |
+| House bots | 28.93 | **33.11** | 30.48 |
+| Five starters | **39.18** | 34.82 | 27.54 |
+| Starters, tag, pressure | **34.59** | 27.96 | 22.03 |
+
+No errors, invalid actions or adjustments. Opus catches its own exceptions and gives up the hand,
+which the kit can't see. `arena.py` counts those from outside, and there were none.
+
+**Speed is the open risk.** CPU in `act()` alone during 150 real tables on an Apple Silicon Mac,
+postflop: Opus p50 149 µs, p99 325 µs, max 753 µs; ChatGPT 44, 89 and 434 µs. After a decision over
+500 µs, Opus simulates fewer run-outs for the rest of the table. That saves only about a tenth of
+the time. Starting it in its lowest setting, it still beat ChatGPT's by +6.08 [3.70, 8.61] at the
+all-three table and +5.67 [4.65, 6.68] three against three, 500 tables each.
+
+**It depends on the rules staying close to these.** It assumes a 52-card deck, two hole cards and
+five board cards. On anything else it would probably raise inside `decide` and give up every hand
+without the kit reporting an error.
+
+## First round: ChatGPT against ours, 10 December 2026
 
 Mean points per table, with 95% percentile-bootstrap intervals. Plans were fixed before the
 runs, on seeds not used before. "Ours" is `challenger/entry/` at `e9200ba`.

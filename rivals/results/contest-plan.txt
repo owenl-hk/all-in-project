@@ -1,0 +1,9 @@
+A-opus|opus,tag,tag,caller,caller,random|41|400
+B-opus|opus,starter,starter,starter,starter,starter|42|400
+C-opus|opus,starter,starter,tag,pressure,pressure|43|400
+ALL|opus,astra,ours,starter,tag,pressure|61|1000
+OPUS-v-ASTRA 3v3|opus,opus,opus,astra,astra,astra|62|1000
+OPUS-v-OURS 3v3|opus,opus,opus,ours,ours,ours|63|500
+2-2-2|opus,opus,astra,astra,ours,ours|64|1000
+opus-among-astra|opus,astra,astra,astra,astra,astra|65|400
+astra-among-opus|astra,opus,opus,opus,opus,opus|66|400

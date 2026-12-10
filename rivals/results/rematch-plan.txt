@@ -1,0 +1,2 @@
+REMATCH ALL|opus,astra,ours,starter,tag,pressure|71|1000
+REMATCH 3v3|opus,opus,opus,astra,astra,astra|72|1000

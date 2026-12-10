@@ -15,12 +15,20 @@ BOTS = dict(a.split("=", 1) for a in sys.argv[3:])
 def job(a):
     label, names, seed, tables = a
     cls = {n: load_bot_class(Path(BOTS[n])) for n in names if n in BOTS}
+    hidden = Counter()  # exceptions a bot catches itself, which the kit never sees
+    for n, c in cls.items():
+        if hasattr(c, "decide"):
+            def wrapped(self, st, real=c.decide, n=n):
+                try: return real(self, st)
+                except Exception as e: hidden[n, "hidden " + type(e).__name__ + ": " + str(e)[:60]] += 1; raise
+            c.decide = wrapped
     line = [Entrant(n, (lambda _, c=cls[n]: c()) if n in BOTS else HOUSE_BOTS[n], house=True) for n in names]
     out = []
     for t in play_match(line, tables, seed).tables:
         pr = Counter((names[t.entrants[p.seat]], p.kind) for h in t.result.hands for p in h.problems)
         out.append({"label": label, "seed": seed, "names": names, "points": [PTS(t)[t.entrants.index(e)] for e in range(len(names))],
                     "hands": len(t.result.hands), "problems": [[*k, v] for k, v in pr.items()]})
+    if out: out[0]["problems"] += [[*k, v] for k, v in hidden.items()]
     return out
 def ci(v, n=4000):
     r = random.Random(0); m = sorted(statistics.fmean(r.choices(v, k=len(v))) for _ in range(n)); return m[int(.025*n)], m[int(.975*n)]
@@ -39,8 +47,9 @@ if __name__ == "__main__":
         print(f"\n{label}: {len(rs)} tables, {','.join(names)}")
         for n in sorted(u, key=lambda n: -statistics.fmean(per[n])):
             lo, hi = ci(per[n]); print(f"  {n:10} {statistics.fmean(per[n]):6.2f}  [{lo:.2f}, {hi:.2f}]")
-        if "ours" in per and "astra" in per:
-            d = [a - o for a, o in zip(per["astra"], per["ours"])]; lo, hi = ci(d); print(f"  astra - ours {statistics.fmean(d):+.2f}  [{lo:+.2f}, {hi:+.2f}]")
+        from itertools import combinations
+        for x, y in combinations([n for n in u if n in BOTS and n not in ("starter", "pressure")], 2):
+            d = [a - o for a, o in zip(per[x], per[y])]; lo, hi = ci(d); print(f"  {x} - {y} {statistics.fmean(d):+.2f}  [{lo:+.2f}, {hi:+.2f}]")
         pr = Counter()
         for r in rs:
             for n, k, v in r["problems"]: pr[n, k] += v
