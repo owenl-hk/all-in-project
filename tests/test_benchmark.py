@@ -15,6 +15,8 @@ from allin.hand import TIMEOUT, Problem, Timing
 from allin.house import HOUSE_BOTS
 from allin.local import Entrant, parse_lineup
 from allin.runner import EVENT_LIMITS
+from allin.scoring import POINTS
+from allin.table import EVENT_STRUCTURE
 
 from experiments.benchmark import (
     KIT, REPLAY_LIMITS, bot_identity, comparison, decision_health, finishing_positions, main,
@@ -45,6 +47,9 @@ class BenchmarkTests(unittest.TestCase):
                     manifest = json.loads((target / "manifest.json").read_text())
                     self.assertEqual(summary["status"], "complete")
                     self.assertEqual(manifest["status"], "complete")
+                    self.assertEqual(manifest["event_structure"]["max_hands"], EVENT_STRUCTURE.max_hands)
+                    self.assertEqual(manifest["points"], list(POINTS))
+                    self.assertEqual(manifest["rule_source"], {"max_hands": "kit", "points": "kit"})
                     self.assertEqual(manifest["comparison_suitability"], summary["comparison_suitability"])
                     rows = list(map(json.loads, (target / "tables.jsonl").read_text().splitlines()))
                     self.assertEqual(len(rows), 2)
@@ -157,6 +162,47 @@ class BenchmarkTests(unittest.TestCase):
                     main([*args, "--seed", "19", "--seed", seed])
                 self.assertEqual(error.exception.code, 2)
                 self.assertIn(f"match seeds must be {message}", stderr.getvalue())
+
+    def test_cli_rejects_bad_rule_overrides(self):
+        args = ["--baseline", "baseline.py", "--candidate", "candidate.py", "--output", "output", "--seed", "19"]
+        for option, value, message in (
+            ("--max-hands", "0", "must be at least 1"),
+            ("--points", "1,2,3,4,5", "exactly six"),
+            ("--points", "1,2,3,4,5,6,7", "exactly six"),
+            ("--points", "1,2,3,4,5,nan", "finite numbers"),
+            ("--points", "1,2,3,4,5,inf", "finite numbers"),
+            ("--points", "1,2,3,4,5,six", "finite numbers"),
+        ):
+            with self.subTest(option=option, value=value), redirect_stderr(StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as error:
+                    main([*args, option, value])
+                self.assertEqual(error.exception.code, 2)
+                self.assertIn(message, stderr.getvalue())
+
+    def test_cli_plays_and_records_rule_overrides(self):
+        starter = str(KIT / "examples" / "starter_bot.py")
+        with TemporaryDirectory() as directory, redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr:
+            target = Path(directory) / "output"
+            self.assertEqual(main([
+                "--baseline", starter, "--candidate", starter,
+                "--seed", "19", "--tables", "1", "--mode", "seeded-replay",
+                "--max-hands", "1", "--points", "1.5,1.5,1.5,1.5,1.5,1.5",
+                "--output", str(target),
+            ]), 0, stderr.getvalue())
+            manifest = json.loads((target / "manifest.json").read_text())
+            summary = json.loads(stdout.getvalue())
+            self.assertEqual(manifest["event_structure"]["max_hands"], 1)
+            self.assertEqual(manifest["points"], [1.5] * 6)
+            self.assertEqual(manifest["rule_source"], {"max_hands": "command line", "points": "command line"})
+            for key in ("event_structure", "points", "rule_source"):
+                self.assertEqual(summary[key], manifest[key])
+            self.assertIn("max_hands from command line", stderr.getvalue())
+            self.assertIn("Points (command line)", stderr.getvalue())
+            rows = list(map(json.loads, (target / "tables.jsonl").read_text().splitlines()))
+            self.assertEqual([row["hands"] for row in rows], [1, 1])
+            for row in rows:
+                for seat in row["seats"]:
+                    self.assertAlmostEqual(seat["points"], 1.5)
 
     def test_same_seed_repeats_schedule_and_outcome_without_timing(self):
         lineup = [
