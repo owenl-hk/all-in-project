@@ -30,6 +30,10 @@ Each timing script ran three times per interpreter, back to back, with the hand-
 
 - **`microbench.py`** times every loop with `time.process_time_ns()`. That is the process CPU clock (`CLOCK_PROCESS_CPUTIME_ID`, 1 µs resolution, all threads), which is what the event server charges.
 - **`startup_cost.py`** runs each workload in a fresh child interpreter. It charges the child its user + system CPU from `resource.getrusage(RUSAGE_CHILDREN)` deltas, at 1 µs resolution.
+  - **What a row covers: whole-child CPU from launch through exit.** The usage is read only after the child exits. Every row therefore includes interpreter start-up and shutdown, and the `harness-start` row also includes everything the child does after replying `ready`: it reads end of input and exits.
+  - **So `harness-start` is not the start-to-ready interval.** The kit charges startup from its first usage sample after launch to the pause after `ready` (`runner.py:409,458–459`). This row bounds that interval from above, but it does not measure it.
+  - **Control.** HQ measured a child that replies `ready` at once at 12.8 ms. The same child doing 120 ms of CPU work after `ready` measured 132.7 ms. Rerun here with the same `run` function, the figures were 15.0 and 135.7 ms. Claims about start-to-ready need a boundary measurement.
+  - **Script hash.** `machine.txt` records `d0254f32…`, the version that produced these files (as at `c1508ab`). v1.4 changed only its docstring, which is also its `--help` text, giving `c05fc17f…`. Its code and these outputs are unchanged.
 - Both scripts exit nonzero and name the failed workload if anything fails. [`negative-checks.txt`](negative-checks.txt) shows five failure cases:
   - a missing kit path;
   - a bot that raises at import;
@@ -61,16 +65,16 @@ This is a lower bound on the harness's share, because it excludes the stdin read
 | 3.11.18 | 887–902 µs (21,704 tracked objects) | 0.1 µs |
 | 3.15.2 | 1,165–1,228 µs (24,233 tracked objects) | 0.1 µs |
 
-**M3. Startup, CPU ms per child process** (7 repeats per run):
+**M3. Startup: whole-child CPU ms, launch through exit** (7 repeats per run):
 
 | Workload | 3.11.18 | 3.15.2 |
 | --- | ---: | ---: |
 | Bare interpreter (`-I -B -c pass`) | 8.1–8.9 | 12.0–13.0 |
 | + the harness's imports | 22.6–22.8 | 28.3–29.3 |
 | + `import numpy` | 47.9–49.8 | 58.2–59.2 |
-| Real harness answering `start` with the kit starter: load, three spare warm-up turns, real instance, `ready` | 25.3–26.5 | 30.7–32.9 |
+| Real harness with the kit starter, given one `start` and then end of input: load, three spare warm-up turns, real instance, `ready`, exit. **Not start-to-ready:** it includes the work after `ready` and interpreter shutdown. | 25.3–26.5 | 30.7–32.9 |
 
-The starter imports no numpy. Our bot's startup will therefore be at least the `+ import numpy` row plus our own import work, which §8.2 budgets.
+The starter imports no numpy. On the same whole-child measure, our bot will therefore cost at least the `+ import numpy` row plus our own import work, which §8.2 budgets.
 
 **M4. numpy dispatch.**
 - Elementwise and index calls on arrays up to 1,000 elements cost 0.33–0.88 µs on both versions.

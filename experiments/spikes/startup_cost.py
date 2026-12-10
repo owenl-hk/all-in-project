@@ -4,13 +4,20 @@ Runs each workload in a fresh child interpreter, one at a time, and charges it t
 process CPU (user + system, all threads) from resource.getrusage(RUSAGE_CHILDREN) deltas.
 That is a process CPU clock with microsecond resolution, unlike /usr/bin/time's 10 ms.
 
+Every row is whole-child CPU from launch through exit, interpreter start-up and shutdown
+included. The usage is read only after the child has exited, so no row marks an interval
+inside the child.
+
 Workloads, each started with -I -B like the harness:
   bare             the interpreter alone
   harness-imports  the modules the harness imports before loading a bot
   +numpy           the same, plus import numpy
-  harness-start    the kit's harness answering a real start request: load BOT, run the spare
-                   copy's three warm-up turns, build the real bot, reply ready (the startup the
-                   server times, minus process launch)
+  harness-start    the kit's harness given one start request and then end of input: load BOT,
+                   run the spare copy's three warm-up turns, build the real bot, reply ready,
+                   read end of input, exit. Work after ready is counted too, so this row is
+                   NOT the start-to-ready interval the kit charges (runner.py:409,458-459). A
+                   control that replies ready at once and then burns 120 ms of CPU adds about
+                   120 ms here. Start-to-ready claims need a boundary measurement.
 
 The kit's src directory and the bot path are passed to the child as arguments, never pasted
 into program text. Any workload that exits nonzero, or a harness that does not reply ready,
