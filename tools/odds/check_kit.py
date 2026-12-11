@@ -132,8 +132,9 @@ def main():
         gains = np.array(hand.final_stacks) - CHIPS
         # a split pot can leave a few odd chips, so compare against the losers' equal loss
         won = gains > gains.min() + 5 if gains.max() - gains.min() > 5 else np.ones(PLAYERS, bool)
-        even = np.ptp(gains[won]) < PLAYERS  # tied winners get equal shares, give or take odd chips
-        if not (even and np.array_equal(won, values == values.max())):
+        odd = -PLAYERS * gains.min() % won.sum()  # chips left over when the pot doesn't divide equally
+        paid = gains.sum() == 0 and np.ptp(gains[won]) <= odd  # no chips lost, and tied winners get equal shares
+        if not (paid and np.array_equal(won, values == values.max())):
             wrong.append((hand.hole_cards, hand.board, hand.final_stacks, values.tolist()))
         kinds = strength(value, game, values).tolist()
         made.update(kinds)

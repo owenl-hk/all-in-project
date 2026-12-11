@@ -136,11 +136,11 @@ class OddsTests(unittest.TestCase):
             with self.subTest(rules=wrong):
                 self.assertEqual(self.check_kit(*wrong).returncode, 1)
 
-    def check_pretend_kit(self, game, *rules, shuffled=None, tip=0):
+    def check_pretend_kit(self, game, *rules, shuffled=None, tip=0, rake=0):
         """Run the check on a stand-in for a released kit that plays ``game``. Returns (exit code, output).
 
         ``shuffled`` is the game whose deck the kit shuffles, if it drops cards only when dealing. ``tip``
-        is what one tied winner takes from another."""
+        is what one tied winner takes from another, and ``rake`` is what the house keeps from each pot."""
         value = Evaluator(game)
 
         def shuffled_deck(seed):
@@ -162,6 +162,7 @@ class OddsTests(unittest.TestCase):
             if won.sum() == 2:
                 first, second = np.flatnonzero(won)
                 final[first], final[second] = final[first] + tip, final[second] - tip
+            final[int(np.argmax(won))] -= rake
             return SimpleNamespace(hole_cards=hole, board=board, final_stacks=final)
 
         out, code = io.StringIO(), 0
@@ -196,8 +197,11 @@ class OddsTests(unittest.TestCase):
         self.assertEqual(code, 0, said)
 
     def test_kit_check_notices_uneven_shares_of_a_split_pot(self):
-        self.assertEqual(self.check_pretend_kit(Game(), tip=1)[0], 0)  # odd chips are normal
-        self.assertEqual(self.check_pretend_kit(Game(), tip=10)[0], 1)
+        for tip in (1, 2, 10):
+            self.assertEqual(self.check_pretend_kit(Game(), tip=tip)[0], 1)
+
+    def test_kit_check_notices_missing_chips(self):
+        self.assertEqual(self.check_pretend_kit(Game(), rake=1)[0], 1)
 
     def test_kit_check_notices_a_split_pot_decided_by_suit(self):
         """The pinned kit, changed so that tied five-high straights are decided by suit."""

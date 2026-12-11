@@ -42,7 +42,7 @@ the slow one had measured 8.9% inside a single process.
 **Expect the quick version to be most of the gain.** In the practice, the first version scored about 19 points a table
 more than the starter. About 45 later changes gained nothing we could prove. To replace a bot that already
 passes, a change must win on at least 1,000 fresh tables with the interval above zero. One change looked 1.6 points
-better over 400 tables and was level over 2,000.
+better over 400 tables, then 0.9 over 1,000 and level in a separate run of 2,000.
 
 **The kit's runner ignores `PYTHONPATH`,** so from HQ's own environment it loads the old kit inside each bot. In the
 practice this crashed the starter's test game, and `drop.py` hid it. `drop.py` now installs the new kit in `E/venv`,
@@ -77,7 +77,8 @@ is unknown.
 export PYTHONPATH="$E/kit/src"
 .venv/bin/python -B tools/odds/check_kit.py FLAGS &&               # our reading of the rule; about 10 s
   .venv/bin/python -B tools/odds/odds.py FLAGS --out "$E/odds.npz" # new odds, only if that passed; 3 to 15 s
-.venv/bin/python -B tools/friday/gate.py "$E" claude=x.zip devin=y.zip   # pass or fail, and which is better; 20 to 75 s
+.venv/bin/python -B tools/friday/gate.py "$E" claude=x.zip devin=y.zip   # pass or fail; 20 to 75 s
+TABLES=1000 .venv/bin/python -B tools/friday/gate.py "$E" current=x.zip new=y.zip   # may "new" replace "current"?
 ```
 
 The flags for each rule are in `tools/odds/README.md`. If the check says `NOT PROVEN`, read the listed hands against
