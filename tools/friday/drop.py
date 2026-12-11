@@ -143,9 +143,39 @@ def fetch(args, folder):
         with (folder / "kit.diff").open("a") as out:
             out.write(text + "\n" if text else "")
         if text and name == "pyproject.toml":
-            say("pyproject.toml CHANGED: compare the dependencies before trusting the checks below")
+            say("pyproject.toml changed. If a dependency did, trust only the real table below until .venv is updated")
     say(f"Full changes: {folder / 'kit.diff'}")
     return kit
+
+
+def install(kit, folder):
+    """A separate Python with the new kit installed. The kit's runner starts each bot in a clean process that ignores
+    PYTHONPATH, so from HQ's own environment the bots would load the old kit."""
+    python = folder / "venv/bin/python"
+    code, said = run("uv", "venv", "-q", "--python", "3.11", folder / "venv")
+    for extra in ([], ["--offline"]):
+        if not code:
+            code, said = run("uv", "pip", "install", "-q", *extra, "--python", python, kit)
+        if not code:
+            break
+        code = 0 if not extra else code
+    where = run(python, "-I", "-c", "import allin; print(allin.__file__)", cwd=folder)[1]
+    if code or not where.startswith(str(folder / "venv")):
+        return None, f"couldn't install the new kit: {said or where}"
+    return python, ""
+
+
+def real_tables(folder, bot, tables):
+    """Play through the kit's own runner, each bot in its own process. Returns (whether it was clean, the output).
+    Timeouts don't count: this laptop measures waiting time, and the server measures computing time."""
+    code, said = run(folder / "venv/bin/allin", "play", bot, "--tables", str(tables), "--seed", "1211", cwd=folder)
+    rows = [line.split() for line in said.splitlines()]
+    head = next((r for r in rows if r[:2] == ["bot", "points"]), [])
+    mine = next((r for r in rows if r and r[0] == Path(bot).stem and len(r) > 8 and r is not head), [])
+    if code or not mine or not {"errors", "invalid", "deaths"} <= set(head):
+        return False, said
+    faults = {name: int(mine[head.index(name)]) for name in ("errors", "invalid", "deaths")}
+    return not any(faults.values()), said
 
 
 def starter(kit, folder):
@@ -158,11 +188,16 @@ def starter(kit, folder):
     env = {**os.environ, "PYTHONPATH": str(kit / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
     python = HQ / ".venv/bin/python"
     code, said = run(python, "-m", "experiments.check_submission", bot, "--startup", cwd=desk, env=env)
-    played, table = run(python, "-c", "from allin.cli import main; main()", "play", bot, "--tables", "1", "--seed", "1211",
-                        cwd=desk, env=env)
+    fresh, table = install(kit, folder)
+    played = False
+    if fresh:
+        played, table = real_tables(folder, bot, 1)
+    good = [code == 0, played]
     (folder / "starter.log").write_text(f"{said}\n\n{table}\n")
-    say("SAFETY UPLOAD " + ("passes its checks" if code == 0 == played else "FAILED A CHECK") + f" (log: {folder}/starter.log)")
-    print(f"    {bot}\n    SHA-256 {sha256(bot.read_bytes()).hexdigest()}\n" + "\n".join("    " + x for x in said.splitlines()[-3:]))
+    say(f"SAFETY UPLOAD: upload check {'passed' if good[0] else 'FAILED'}, real table {'played' if good[1] else 'FAILED'}"
+        + ("" if all(good) else "  <-- READ THE LOG BEFORE UPLOADING") + f" (log: {folder}/starter.log)")
+    print(f"    {bot}\n    SHA-256 {sha256(bot.read_bytes()).hexdigest()}")
+    print("\n".join("    " + x for x in (table if good[0] else said).splitlines()[-14:]))
 
 
 def triage(kit):

@@ -2,8 +2,8 @@
 
     .venv/bin/python -B tools/friday/gate.py EVIDENCE_FOLDER name=path/to/entry.zip [name2=...]
 
-For each ZIP it runs the upload check on the new kit, counts failures (including ones the bot hides), and compares
-it with the new kit's own starter. Then it plays all the ZIPs against each other. Speed on the server is Devin's
+For each ZIP it runs the upload check on the new kit, plays 3 tables through the kit's own runner, counts failures
+(including ones the bot hides), and compares it with the new kit's own starter. Then it plays all the ZIPs against each other. Speed on the server is Devin's
 check, on Linux.
 """
 
@@ -31,7 +31,7 @@ def main():
         sys.path.insert(0, str(kit / "src"))
     zips = dict(a.split("=", 1) for a in sys.argv[2:])
     bots = {"starter": str(kit / "examples/starter_bot.py")}
-    from drop import run
+    from drop import real_tables, run
 
     passed = {}
     for label, path in zips.items():
@@ -44,8 +44,12 @@ def main():
         bots[label] = str(next(home.rglob("bot.py")))
         code, said = run(HQ / ".venv/bin/python", "-B", "-m", "experiments.check_submission", path, "--startup",
                          cwd=folder / "check")
-        passed[label] = code == 0
-        print(f"{label}: upload check {'passed' if code == 0 else 'FAILED'}, {path.stat().st_size:,} bytes, SHA-256 {digest}")
+        clean, table = real_tables(folder, bots[label], 3)
+        passed[label] = code == 0 and clean
+        print(f"{label}: upload check {'passed' if code == 0 else 'FAILED'}, real tables {'clean' if clean else 'FAILED'}, "
+              f"{path.stat().st_size:,} bytes, SHA-256 {digest}")
+        if not clean:
+            print("   " + table.replace("\n", "\n   "))
         if code:
             print("   " + said.replace("\n", "\n   "))
 
