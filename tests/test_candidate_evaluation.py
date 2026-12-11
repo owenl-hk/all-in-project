@@ -1,7 +1,10 @@
 from contextlib import redirect_stdout
+from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -16,6 +19,23 @@ SPEC.loader.exec_module(evaluator)
 
 
 class CandidateEvaluationTests(TestCase):
+    def test_reference_sha_mismatch_is_rejected_before_creating_evidence(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = root / "candidate.zip"
+            reference = root / "reference.zip"
+            output = root / "evidence"
+            candidate.write_bytes(b"candidate")
+            reference.write_bytes(b"reference")
+            result = subprocess.run([
+                sys.executable, "-B", str(SCRIPT), str(candidate), "--sha256", sha256(b"candidate").hexdigest(),
+                "--reference", str(reference), "--reference-sha256", sha256(b"different").hexdigest(),
+                "--only", "unseen", "--output", str(output),
+            ], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("reference SHA-256 does not match", result.stderr)
+            self.assertFalse(output.exists())
+
     def test_pass_rule_requires_fresh_table_count_and_positive_ci_on_either_house_field(self):
         scores = {
             field: {"n": n, "mean": delta, "ci95": [lower, delta + 2],

@@ -95,8 +95,8 @@ def fields(out):
             "strong": [*paths, "tag", "tag"]}, strong
 
 
-def corpus(seeds, output):
-    cls = load_bot_class(BASE)
+def corpus(seeds, output, reference=BASE):
+    cls = load_bot_class(reference)
     starter_cls = load_bot_class(STARTER)
     streams = {}
 
@@ -245,8 +245,8 @@ def hidden_probe(path, seeds, output):
 
 
 def match_job(job):
-    field, count, seed, opponents, candidate, output = job
-    lineups = {"baseline": BASE, "candidate": candidate}
+    field, count, seed, opponents, reference, candidate, output = job
+    lineups = {"baseline": reference, "candidate": candidate}
     order = tuple(lineups) if seed % 2 == 0 else tuple(reversed(lineups))
     rows = {}
     raw_path = output / f"{field}-{seed}.jsonl.gz"
@@ -303,7 +303,8 @@ def strength(jobs, workers):
 
 def report_summary(scores, cpu, hidden, smoke):
     statuses = {}
-    print("\nMetric             N   current  candidate       delta [paired 95% CI]   rule / result")
+    reference_name = "reference" if "reference" in cpu else "current"
+    print(f"\nMetric             N {reference_name:>9}  candidate       delta [paired 95% CI]   rule / result")
     for field, row in scores.items():
         minimum = 1000 if field in ("TAG", "caller") else 200 if field == "unseen" else 1
         limit = row["ci95"]
@@ -322,7 +323,7 @@ def report_summary(scores, cpu, hidden, smoke):
     candidate = cpu["candidate"]
     share = candidate["postflop_share"]
     statuses["cpu"] = "INCONCLUSIVE" if share is None else "PASS" if share < .05 else "FAIL"
-    current = cpu["current"]["postflop_share"]
+    current = cpu[reference_name]["postflop_share"]
     print(f"{'Postflop >1ms':14} {candidate['postflop']:5} "
           f"{(f'{current:.2%}' if current is not None else 'n/a'):>9} "
           f"{(f'{share:.2%}' if share is not None else 'n/a'):>10} {'':31}  <5%: {statuses['cpu']}")
@@ -349,11 +350,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("zip", type=Path)
     p.add_argument("--sha256", required=True, help="expected complete SHA-256, independently published by HQ")
+    p.add_argument("--reference", type=Path, help="use this ZIP instead of the pinned current bot")
+    p.add_argument("--reference-sha256", help="expected complete SHA-256 of the reference ZIP")
     p.add_argument("--output", type=Path, help="new evidence directory (default: sibling uf-runs/)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--only", choices=("unseen", "timing", "hidden", "strong"),
                    help="run one stage and report its results without a qualification verdict")
-    p.add_argument("--unseen-tables", type=int, choices=(100, 200), default=100, help="pairs per unseen lineup")
+    p.add_argument("--unseen-tables", type=int, choices=(100, 200, 400), default=100, help="pairs per unseen lineup")
     p.add_argument("--strong-tables", type=int, choices=(200, 800), default=200, help="pairs in the strong field")
     p.add_argument("--dry-run", action="store_true", help="run every stage at small scale; never prints a qualification pass")
     args = p.parse_args()
@@ -375,12 +378,27 @@ def main():
     print(f"Candidate SHA-256: {digest}; {len(zip_data):,} bytes", flush=True)
     if digest != args.sha256.lower():
         p.error("candidate SHA-256 does not match")
+    if bool(args.reference) != bool(args.reference_sha256):
+        p.error("--reference and --reference-sha256 must be used together")
+    reference = BASE
+    reference_info = None
+    if args.reference:
+        args.reference = args.reference.resolve(strict=True)
+        if args.reference.suffix != ".zip" or args.reference.stat().st_size > check_submission.MAX_ZIP_BYTES:
+            p.error("reference must be a .zip file of at most 4 MB")
+        reference_data = args.reference.read_bytes()
+        reference_digest = sha256(reference_data).hexdigest()
+        if reference_digest != args.reference_sha256.lower():
+            p.error("reference SHA-256 does not match")
+        print(f"Reference SHA-256: {reference_digest}; {len(reference_data):,} bytes", flush=True)
+        reference_info = {"input": str(args.reference), "sha256": reference_digest, "size": len(reference_data)}
     provenance = benchmark.provenance()
     if provenance["kit_git_sha"] != KIT_SHA:
         p.error("not using the pinned standard kit")
-    for rel in ("bot.py", "tables.npz"):
-        if BASE.with_name(rel).read_bytes() != git_bytes("show", f"{CONTROL}:rivals/claude-opus-fallback/{rel}"):
-            p.error(f"current bot {rel} does not match {CONTROL}")
+    if not args.reference:
+        for rel in ("bot.py", "tables.npz"):
+            if BASE.with_name(rel).read_bytes() != git_bytes("show", f"{CONTROL}:rivals/claude-opus-fallback/{rel}"):
+                p.error(f"current bot {rel} does not match {CONTROL}")
     out = (args.output or EVIDENCE / f"candidate-{digest[:12]}-{uuid4().hex[:10]}").resolve()
     out.mkdir(parents=True, exist_ok=False)
     zip_path = out / "candidate.zip"
@@ -412,10 +430,17 @@ def main():
     bundle = out / "candidate"
     bundle.mkdir()
     candidate = check_submission.stage_submission(zip_path, bundle)
+    if reference_info:
+        reference_zip = out / "reference.zip"
+        reference_zip.write_bytes(reference_data)
+        reference_bundle = out / "reference"
+        reference_bundle.mkdir()
+        reference = check_submission.stage_submission(reference_zip, reference_bundle)
     manifest = {**provenance, "status": "incomplete", "started_at_utc": benchmark.timestamp(), "dry_run": args.dry_run,
                 "only": args.only,
-                "evaluator": benchmark.file_identity(__file__), "baseline_commit": CONTROL,
-                "baseline": benchmark.bot_identity(BASE), "starter": benchmark.file_identity(STARTER),
+                "evaluator": benchmark.file_identity(__file__), "baseline_commit": None if reference_info else CONTROL,
+                "reference_zip": reference_info, "baseline": benchmark.bot_identity(reference),
+                "starter": benchmark.file_identity(STARTER),
                 "candidate": {"input": str(args.zip), "sha256": digest, "expected_sha256": args.sha256,
                               "size": len(zip_data), "bundle": benchmark.bot_identity(candidate)},
                 "opponents": {name: [benchmark.file_identity(Path(x)) if x not in HOUSE_BOTS else x for x in lineup]
@@ -431,12 +456,13 @@ def main():
         runtime = check_submission.probe_runtime(sys.executable)
         if runtime is None or not runtime["numpy_parent"]:
             p.error("cannot locate the Python 3.11 + NumPy harness runtime")
-        streams = corpus([seeds[f"timing/{i}"] for i in range(timing_n)], out / "states.jsonl.gz")
-        timing_result = timing(runtime, {"current": BASE, "candidate": candidate, "starter": STARTER}, streams, out,
+        streams = corpus([seeds[f"timing/{i}"] for i in range(timing_n)], out / "states.jsonl.gz", reference)
+        reference_name = "reference" if reference_info else "current"
+        timing_result = timing(runtime, {reference_name: reference, "candidate": candidate, "starter": STARTER}, streams, out,
                                repeats, [seeds[label] for label in startup_labels])
         benchmark.write_json(out / "timing-summary.json", timing_result)
         manifest["corpus"] = benchmark.file_identity(out / "states.jsonl.gz")
-    jobs = [(field, count, seeds[f"{field}/{i}"], all_fields[field], candidate, out)
+    jobs = [(field, count, seeds[f"{field}/{i}"], all_fields[field], reference, candidate, out)
             for field, (batches, count) in sizes.items() for i in range(batches)]
     scores = strength(jobs, args.workers) if jobs else {}
     hidden = hidden_probe(candidate, [seeds[f"hidden/{i}"] for i in range(hidden_n)], out / "hidden.jsonl.gz") if hidden_n else {}
