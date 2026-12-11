@@ -16,7 +16,13 @@ a limit of 1 ms. It was at about 22 points a table at 16:50 after a few tables. 
 **To go back:** Owen presses **Use again** next to an earlier upload. Every upload starts the practice score from zero,
 and practice doesn't count towards the final.
 
-## Next up, 16:54
+## Update, 16:56: lowball-v2.zip is live
+
+Owen uploaded it at 16:54:55, where the page calls it **v4**. It passed every check: start 0.14 s, slowest move 0.8 ms, no
+timeouts. 19.8 after 4 tables. The page only shows the last few hands of a version's first table. **The page's v2 was
+uploaded by Khalid at 16:53 and isn't HQ's file.** The newest upload is the one that counts.
+
+## Earlier, 16:54
 
 `~/all-in-friday-2026/UPLOAD/lowball-v2.zip` (SHA-256 `ecaad551ca519ae046b9736e7e4a4b298f674ec45c1caee6529500344e77ba32`, `low-v2/` on
 `practice/entries`) passed everything: the same play as v1 on about 99% of moves, and much faster. HQ has recommended it
