@@ -136,17 +136,21 @@ class OddsTests(unittest.TestCase):
             with self.subTest(rules=wrong):
                 self.assertEqual(self.check_kit(*wrong).returncode, 1)
 
-    def check_pretend_kit(self, game, *rules):
-        """Run the check on a stand-in for a released kit that plays ``game``. Returns (exit code, output)."""
+    def check_pretend_kit(self, game, *rules, shuffled=None, tip=0):
+        """Run the check on a stand-in for a released kit that plays ``game``. Returns (exit code, output).
+
+        ``shuffled`` is the game whose deck the kit shuffles, if it drops cards only when dealing. ``tip``
+        is what one tied winner takes from another."""
         value = Evaluator(game)
 
         def shuffled_deck(seed):
-            deck = [name(c) for c in game.deck().tolist()]
+            deck = [name(c) for c in (shuffled or game).deck().tolist()]
             random.Random(seed).shuffle(deck)
             return deck
 
         def play_hand(bots, stacks, button, blinds, seed):
-            deck = check_kit.engine.shuffled_deck(seed)
+            deck, kept = check_kit.engine.shuffled_deck(seed), {name(c) for c in game.deck().tolist()}
+            deck = [c for c in deck if c in kept]
             hole = [tuple(deck[i :: len(bots)][: game.hole]) for i in range(len(bots))]
             board = tuple(deck[len(bots) * game.hole :][: game.board])
             at = np.array(check_kit.numbers([c for h in hole for c in h] + list(board)))
@@ -155,6 +159,9 @@ class OddsTests(unittest.TestCase):
             share = sum(stacks) // len(stacks) // 100
             pot = share * len(stacks)
             final = [s - share + (pot // int(won.sum()) if w else 0) for s, w in zip(stacks, won)]
+            if won.sum() == 2:
+                first, second = np.flatnonzero(won)
+                final[first], final[second] = final[first] + tip, final[second] - tip
             return SimpleNamespace(hole_cards=hole, board=board, final_stacks=final)
 
         out, code = io.StringIO(), 0
@@ -172,6 +179,25 @@ class OddsTests(unittest.TestCase):
             with self.subTest(kit=kit, rules=rules):
                 code, said = self.check_pretend_kit(Game(jokers=kit), "--jokers", str(rules))
                 self.assertEqual(code, expected, said)
+
+    def test_kit_check_notices_whether_an_ace_can_be_low(self):
+        """The trap in Friday's practice: with an ace always high, A-2-3-4-5 is ace high, not a straight."""
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True), "--ace-high")[0], 0)
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True))[0], 1)
+        low = Evaluator(Game(lowest=True, ace_high=True))
+        hands = [low(cards("As2c"), cards(b))[0] for b in ("3d4s5h", "3d4s6h")] + [low(cards("7s5c"), cards("4d3s2h"))[0]]
+        self.assertEqual(hands[2], low.table.max())
+        self.assertGreater(hands[0], hands[1])  # A-5-4-3-2 is the lowest ace-high hand
+
+    def test_kit_check_uses_the_cards_that_are_dealt(self):
+        dealt = Game(remove=("2c",))
+        self.assertEqual(self.check_pretend_kit(dealt, shuffled=Game())[0], 1)
+        code, said = self.check_pretend_kit(dealt, "--remove", "2c", shuffled=Game())
+        self.assertEqual(code, 0, said)
+
+    def test_kit_check_notices_uneven_shares_of_a_split_pot(self):
+        self.assertEqual(self.check_pretend_kit(Game(), tip=1)[0], 0)  # odd chips are normal
+        self.assertEqual(self.check_pretend_kit(Game(), tip=10)[0], 1)
 
     def test_kit_check_notices_a_split_pot_decided_by_suit(self):
         """The pinned kit, changed so that tied five-high straights are decided by suit."""

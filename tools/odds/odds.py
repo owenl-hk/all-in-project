@@ -59,6 +59,7 @@ class Game:
     jokers: int = 0
     order: str = ORDERS["standard"]  # weakest category first
     lowest: bool = False  # the weakest five cards win
+    ace_high: bool = False  # an ace never counts as low, so A-2-3-4-5 isn't a straight
 
     def __post_init__(self):
         assert 1 <= self.hole <= 4, "1 to 4 hole cards; five make a file too big to upload"
@@ -132,7 +133,7 @@ def value_table(game):
     present = [r for r, rank in enumerate(RANKS) if rank in game.ranks]
     top = np.full(len(ranks), -1)
     runs = [(list(range(low, low + 5)), low + 4) for low in range(9)]
-    if 12 in present and present[3] - present[0] == 3:
+    if 12 in present and present[3] - present[0] == 3 and not game.ace_high:
         runs.append((present[:4] + [12], present[3]))  # the ace also plays low
     for run, high in runs:
         top[distinct & (bits == sum(1 << r for r in run))] = high
@@ -413,12 +414,14 @@ def add_rules(parser):
     parser.add_argument("--jokers", type=int, default=0, help="wild jokers added to the deck")
     parser.add_argument("--order", default="standard", help="standard, short-deck, or all ten categories, weakest first")
     parser.add_argument("--lowest", action="store_true", help="the weakest five cards win")
+    parser.add_argument("--ace-high", action="store_true", help="an ace is never low, so A-2-3-4-5 isn't a straight")
 
 
 def rules(args):
     split = lambda text: tuple(t for t in text.replace(" ", "").split(",") if t)
     return Game(args.hole, args.board, tuple(int(u) for u in split(args.use)), args.ranks, split(args.remove),
-                split(args.wild), args.jokers, ORDERS.get(args.order, args.order.replace(",", " ")), args.lowest)
+                split(args.wild), args.jokers, ORDERS.get(args.order, args.order.replace(",", " ")), args.lowest,
+                args.ace_high)
 
 
 def main():

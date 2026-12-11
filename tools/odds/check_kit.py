@@ -48,11 +48,6 @@ def label(card):
     return repr(card) if not isinstance(card, str) else card
 
 
-def plain(card):
-    """A card's label, with anything that isn't a normal card counted as a joker."""
-    return label(card) if label(card) in NORMAL else "**"
-
-
 def strength(value, game, values):
     """The hand type of each value, numbered so that the type that wins has the higher number."""
     kinds = value.category[values].astype(int)
@@ -128,23 +123,24 @@ def main():
         hands += [play(0, deck) for deck in rare(value, game, args.hands // 4)]
     except Exception as error:  # the released kit may deal differently
         problems.append(f"rare hands were NOT tested, because the kit's deck couldn't be arranged ({error!r})")
-    wrong, seen, met, made, shared = [], set(), set(), set(), set()
+    wrong, deck, met, made, shared = [], Counter(), set(), set(), set()
     for hand in hands:
         cards = [c for h in hand.hole_cards for c in h] + list(hand.board)
-        seen.update(c if c in NORMAL else "**" for c in cards)
+        deck |= Counter(c if c in NORMAL else "**" for c in cards)  # the most copies seen in one hand
         at = np.array(numbers(cards))
         values = value(at[: -game.board].reshape(PLAYERS, game.hole), at[None, -game.board :])
         gains = np.array(hand.final_stacks) - CHIPS
         # a split pot can leave a few odd chips, so compare against the losers' equal loss
         won = gains > gains.min() + 5 if gains.max() - gains.min() > 5 else np.ones(PLAYERS, bool)
-        if not np.array_equal(won, values == values.max()):
+        even = np.ptp(gains[won]) < PLAYERS  # tied winners get equal shares, give or take odd chips
+        if not (even and np.array_equal(won, values == values.max())):
             wrong.append((hand.hole_cards, hand.board, hand.final_stacks, values.tolist()))
         kinds = strength(value, game, values).tolist()
         made.update(kinds)
         met.update((low, max(kinds)) for low in kinds if low < max(kinds))
         if 1 < (values == values.max()).sum() < PLAYERS:
             shared.add(max(kinds))
-    print(f"Winners agree on {len(hands) - len(wrong)} of {len(hands)} showdowns.")
+    print(f"Winners and shares agree on {len(hands) - len(wrong)} of {len(hands)} showdowns.")
     for hole, board, stacks, values in wrong[:3]:
         print("  board", *board)
         for h, c, v in zip(hole, stacks, values):
@@ -152,15 +148,11 @@ def main():
     print("Split pots compared for:", ", ".join(order[k] for k in sorted(shared)) or "none")
 
     if wrong:
-        problems.append("the kit paid different winners")
+        problems.append("the kit paid different winners or shares")
     ours = Counter(name(c) for c in game.deck().tolist())
-    try:
-        kit = Counter(plain(c) for c in engine.shuffled_deck(0))  # counts copies, such as a second joker
-    except Exception:  # already reported above
-        kit, ours = Counter(seen), Counter(set(ours))
-    if kit != ours or seen - set(ours):
-        more, fewer = sorted((kit - ours).elements()), sorted((ours - kit).elements())
-        problems.append(f"the deck differs: only in the kit {more or sorted(seen - set(ours))}, only in the rules {fewer}")
+    if deck != ours:  # cards actually dealt, whatever the kit's shuffle holds
+        more, fewer = sorted((deck - ours).elements()), sorted((ours - deck).elements())
+        problems.append(f"the deck differs: only in the kit {more}, only in the rules {fewer}")
     if problems:
         sys.exit("FAILED: do not use odds built with these rules yet.\n  - " + "\n  - ".join(problems))
 
