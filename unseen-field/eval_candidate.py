@@ -291,6 +291,8 @@ def strength(jobs, workers):
             if name == field or field == "unseen" and name in ("UA", "UB"):
                 pairs.extend(rows)
                 problems.update(issues)
+        if not pairs:
+            continue
         score = benchmark.stats([b - a for a, b in pairs])
         report[field] = {"baseline": sum(a for a, _ in pairs) / len(pairs),
                          "candidate": sum(b for _, b in pairs) / len(pairs),
@@ -349,6 +351,9 @@ def main():
     p.add_argument("--sha256", required=True, help="expected complete SHA-256, independently published by HQ")
     p.add_argument("--output", type=Path, help="new evidence directory (default: sibling uf-runs/)")
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--only", choices=("unseen", "timing", "hidden", "strong"),
+                   help="run one stage and report its results without a qualification verdict")
+    p.add_argument("--unseen-tables", type=int, choices=(100, 200), default=100, help="pairs per unseen lineup")
     p.add_argument("--dry-run", action="store_true", help="run every stage at small scale; never prints a qualification pass")
     args = p.parse_args()
     if not sys.platform.startswith("linux") or sys.version_info[:2] != (3, 11):
@@ -380,16 +385,25 @@ def main():
     zip_path = out / "candidate.zip"
     zip_path.write_bytes(zip_data)
     print(f"Evidence: {out}", flush=True)
-    sizes = {"TAG": (2, 2), "caller": (2, 2), "UA": (2, 2), "UB": (2, 2), "strong": (2, 2)} if args.dry_run else {
-        "TAG": (40, 25), "caller": (40, 25), "UA": (5, 20), "UB": (5, 20), "strong": (10, 20)}
-    timing_n, hidden_n, repeats = (3, 3, 1) if args.dry_run else (18, 24, 3)
+    sizes = {"TAG": (40, 25), "caller": (40, 25), "UA": (args.unseen_tables // 20, 20),
+             "UB": (args.unseen_tables // 20, 20), "strong": (10, 20)}
+    selected = {"unseen": ("UA", "UB"), "timing": (), "hidden": (), "strong": ("strong",)}
+    if args.only:
+        sizes = {field: sizes[field] for field in selected[args.only]}
+    if args.dry_run:
+        sizes = dict.fromkeys(sizes, (2, 2))
+    do_timing = args.only in (None, "timing")
+    timing_n = (3 if args.dry_run else 18) if do_timing else 0
+    hidden_n = (3 if args.dry_run else 24) if args.only in (None, "hidden") else 0
+    repeats = 1 if args.dry_run else 3
     all_fields, strong = fields(out)
     labels = [f"{field}/{i}" for field, (batches, _) in sizes.items() for i in range(batches)]
-    startup_labels = [f"startup/{i}" for i in range(6)]
+    startup_labels = [f"startup/{i}" for i in range(6)] if do_timing else []
     seeds = fresh_seeds(out.as_posix(), [*labels, *(f"timing/{i}" for i in range(timing_n)),
                                         *(f"hidden/{i}" for i in range(hidden_n)), *startup_labels])
     with (out / "check_submission.log").open("w") as log:
-        static = subprocess.run([sys.executable, "-B", "-m", "experiments.check_submission", str(zip_path), "--startup"],
+        static = subprocess.run([sys.executable, "-B", "-m", "experiments.check_submission", str(zip_path),
+                                 *(["--startup"] if do_timing else [])],
                                 cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=False)
     print((out / "check_submission.log").read_text().strip(), flush=True)
     if static.returncode:
@@ -397,34 +411,41 @@ def main():
     bundle = out / "candidate"
     bundle.mkdir()
     candidate = check_submission.stage_submission(zip_path, bundle)
-    runtime = check_submission.probe_runtime(sys.executable)
-    if runtime is None or not runtime["numpy_parent"]:
-        p.error("cannot locate the Python 3.11 + NumPy harness runtime")
     manifest = {**provenance, "status": "incomplete", "started_at_utc": benchmark.timestamp(), "dry_run": args.dry_run,
+                "only": args.only,
                 "evaluator": benchmark.file_identity(__file__), "baseline_commit": CONTROL,
                 "baseline": benchmark.bot_identity(BASE), "starter": benchmark.file_identity(STARTER),
                 "candidate": {"input": str(args.zip), "sha256": digest, "expected_sha256": args.sha256,
                               "size": len(zip_data), "bundle": benchmark.bot_identity(candidate)},
                 "opponents": {name: [benchmark.file_identity(Path(x)) if x not in HOUSE_BOTS else x for x in lineup]
-                              for name, lineup in all_fields.items()},
+                              for name, lineup in all_fields.items() if name in sizes},
                 "strong_pins": strong, "seeds": seeds, "batches_and_tables_per_batch": sizes, "workers": args.workers,
                 "structure": asdict(EVENT_STRUCTURE), "points": POINTS, "limits": asdict(benchmark.REPLAY_LIMITS),
                 "timing_affinity": sorted(os.sched_getaffinity(0)), "timing_passes": repeats,
                 "bootstrap": {"samples": benchmark.BOOTSTRAP_SAMPLES, "seed": benchmark.BOOTSTRAP_SEED,
                               "unit": "table pair"}}
     benchmark.write_json(out / "manifest.json", manifest)
-    streams = corpus([seeds[f"timing/{i}"] for i in range(timing_n)], out / "states.jsonl.gz")
-    timing_result = timing(runtime, {"current": BASE, "candidate": candidate, "starter": STARTER}, streams, out,
-                           repeats, [seeds[label] for label in startup_labels])
-    benchmark.write_json(out / "timing-summary.json", timing_result)
+    timing_result = {}
+    if do_timing:
+        runtime = check_submission.probe_runtime(sys.executable)
+        if runtime is None or not runtime["numpy_parent"]:
+            p.error("cannot locate the Python 3.11 + NumPy harness runtime")
+        streams = corpus([seeds[f"timing/{i}"] for i in range(timing_n)], out / "states.jsonl.gz")
+        timing_result = timing(runtime, {"current": BASE, "candidate": candidate, "starter": STARTER}, streams, out,
+                               repeats, [seeds[label] for label in startup_labels])
+        benchmark.write_json(out / "timing-summary.json", timing_result)
+        manifest["corpus"] = benchmark.file_identity(out / "states.jsonl.gz")
     jobs = [(field, count, seeds[f"{field}/{i}"], all_fields[field], candidate, out)
             for field, (batches, count) in sizes.items() for i in range(batches)]
-    scores = strength(jobs, args.workers)
-    hidden = hidden_probe(candidate, [seeds[f"hidden/{i}"] for i in range(hidden_n)], out / "hidden.jsonl.gz")
-    gate = report_summary(scores, timing_result, hidden, args.dry_run)
-    benchmark.write_json(out / "summary.json", {"strength": scores, "timing": timing_result, "hidden": hidden, "gate": gate})
-    manifest.update(status="complete", finished_at_utc=benchmark.timestamp(),
-                    corpus=benchmark.file_identity(out / "states.jsonl.gz"))
+    scores = strength(jobs, args.workers) if jobs else {}
+    hidden = hidden_probe(candidate, [seeds[f"hidden/{i}"] for i in range(hidden_n)], out / "hidden.jsonl.gz") if hidden_n else {}
+    summary = {"strength": scores, "timing": timing_result, "hidden": hidden}
+    if args.only:
+        print(json.dumps({"only": args.only, "dry_run": args.dry_run, **{k: v for k, v in summary.items() if v}}, indent=2))
+    else:
+        summary["gate"] = report_summary(scores, timing_result, hidden, args.dry_run)
+    benchmark.write_json(out / "summary.json", summary)
+    manifest.update(status="complete", finished_at_utc=benchmark.timestamp())
     benchmark.write_json(out / "manifest.json", manifest)
 
 
