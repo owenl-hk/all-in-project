@@ -27,6 +27,7 @@ FIELDS = {  # tonight's lowball rule: mc and mcl simulate their odds, rival is t
     "callers": ["caller"] * 5,
     "starters": ["starter"] * 5,
     "strong": ["mc", "mcl", "rival", "mc", "rival"],
+    "sticky": ["sticky", "sticky", "rival", "mc", "sticky"],
     "likely": ["starter", "tag", "mc", "mcl", "rival"],
     "easy mix": ["starter", "starter", "tag", "caller", "random"],
 }
@@ -46,7 +47,7 @@ def main():
     current, new, *chosen = sys.argv[1:]
     low = HQ.parent / "evidence/reveal-163417/hq"
     bots = {"current": entry(current), "new": entry(new), "starter": KIT / "examples/starter_bot.py",
-            "mc": low / "mc.py", "mcl": low / "mc_loose.py", "rival": entry(os.environ.get("RIVAL", low / "mc.py"))}
+            "mc": low / "mc.py", "mcl": low / "mc_loose.py", "sticky": low / "mc_sticky.py", "rival": entry(os.environ.get("RIVAL", low / "mc.py"))}
     sys.argv = ["arena.py", "", "", *(f"{n}={p}" for n, p in bots.items())]
     sys.path.insert(0, str(HQ / "rivals"))
     import arena
