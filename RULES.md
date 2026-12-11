@@ -4,6 +4,15 @@ Source: official starter kit README at <https://github.com/KernlDigital/all-in-k
 
 The kit is the source of the local simulator contract, not proof of the private event server's behavior. See [ENGINEERING_REPORT.md](ENGINEERING_REPORT.md) for source citations, discrepancies with the public event site, and server- or organiser-only rules. Re-audit when upstream changes or another official source is supplied.
 
+## Final twist and server contract — 2026-12-11
+
+- Showdown uses ace-to-five lowball: the lowest best five cards win, aces count as one, and straights and flushes are ignored. A-2-3-4-5 is best. The final kit's `allin.cards.low_rank` orders hands with lower values first. Deal, betting, blinds, and table points are unchanged.
+- The server documents Python 3.14 with NumPy 2.4.6 and permits only the standard library, NumPy, `allin.bot`, `allin.cards`, and `allin.house` in bot code. A bundle is limited to 4 MB unzipped and the process to 256 MB. No network or subprocesses. The project tests Python 3.11 as well, and uses `bot.py` at the ZIP root.
+- The documented server limits are 1 ms CPU per move, a 20 ms wall backstop, death at 10 ms CPU on one move, and 1 second CPU / 5 seconds wall for startup. HQ targets under 500 ms startup CPU and at most 5% of postflop moves over 1 ms; under 0.5 ms per move is advisory.
+- The upload check includes five tricky turns, then 60 hands against three TAGs, a caller, and a random bot. Every hand starts at 2,000 chips, and blinds rise every 10 hands. Crashes, non-actions, or more than 10% timeouts fail.
+
+Sources: [HQ reveal](https://github.com/owenl-hk/all-in-project/pull/10#issuecomment-7627352270), [HQ testing update](https://github.com/owenl-hk/all-in-project/pull/10#issuecomment-7627383141), and [final kit rules](https://github.com/KernlDigital/all-in-kit/blob/b33d1efe27a2f3fcd7ddd81c87b847da2e6469b0/RULES.md).
+
 ## Event and setup
 
 - Competition: All In, Friday 11 December 2026 at Central Tech, Liverpool.

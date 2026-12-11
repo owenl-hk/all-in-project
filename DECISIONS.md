@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-11 — Port V2 to ace-to-five for the quick build
+
+**Decision:** Regenerate the ranking and starting-hand equity data for the revealed rule, leaving V2's betting and opponent reads intact. Validate the ZIP against the final kit in a separate checkout without moving the pinned vendor submodule.
+
+**Why:** The high-hand values and the practice lowball flush treatment do not apply to ace-to-five. Keeping the strategy fixed limits the changes that need validating under the quick-build deadline.
+
+**Reopen when:** Fresh paired results or the runtime checks show a reason to change the strategy or evaluator.
+
 ## 2026-12-11 — HQ hands out every job from one message
 
 **Decision:** Owen pastes the secret rule to HQ once. HQ then sends Devin its job on pull request #10, messages the Claude chat that wrote the bot, and puts ChatGPT's prompt into its chat. If Devin hasn't posted `START` by 16:20, Owen pastes the rule into Devin's own chat. HQ reads the code in any ZIP from a chat before running it. Uploads, and the choice of which bot to enter, stay with Owen. A new version replaces one that already passes only if it wins on at least 1,000 fresh tables with the 95% interval above zero.
