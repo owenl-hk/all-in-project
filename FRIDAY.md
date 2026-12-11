@@ -21,15 +21,15 @@ the last column are from Friday morning's practice, when the invented rule was "
 | Liverpool time | What happens | Practice |
 | --- | --- | ---: |
 | 16:15 | **Owen** pastes the rule into the HQ chat | 0:00 |
-| at once | **HQ** runs `drop.py`. It posts Devin's job on pull request #10, writes the other jobs and checks the new starter | 0:05 |
+| at once | **HQ** runs `drop.py`. It posts Devin's job on pull request #10, writes the other jobs, then checks the new starter and plays a real table with it | 0:07 |
 | +1 min | **HQ** messages the Claude chat that wrote the bot, and pastes ChatGPT's job into "Poker Research Report" in Chrome | 0:30 |
 | +2 min | **HQ** checks our reading of the rule against the kit, builds the new odds and sends both to the builders | 1:30 |
 | +5 min | **ChatGPT** sends one page on how to play | 2:30 |
-| by 16:30 | **HQ** names the starter file. **Owen** uploads it as soon as uploads open | 0:05 |
+| by 16:30 | **HQ** names the starter file. **Owen** uploads it as soon as uploads open | 0:07 |
 | by 16:45 | **Devin and the Claude chat** each send a quick version. **HQ** reads the code, then runs `gate.py` | 5:00 |
 | straight after | HQ puts the Claude chat's ZIP on a GitHub branch, and **Devin** times both on Linux | 10:30 |
 | first full pass | **Owen** says yes or no to replacing the starter | 10:30 |
-| until 17:35 | Both keep improving. HQ checks each version against the best so far | |
+| until 17:35 | **Both builders work on the best version so far,** each on different parts. HQ checks every change against it | 29:00 |
 | 17:45 | **Owen** makes the final upload. HQ confirms the receipt. Nothing changes after that | |
 
 **Don't upload an old bot "for now".** In the practice all of them ran without a single error and still scored no
@@ -38,6 +38,14 @@ better than the new starter, because they were playing for high hands. The new k
 **Nothing replaces the starter before Devin's Linux timing.** On the Mac, the two quick versions were level. On Linux
 one was over 1 ms on 0.56% of its moves after the flop, and the other on 54%. Time bots through the kit's own harness:
 the slow one had measured 8.9% inside a single process.
+
+**Expect the quick version to be most of the gain.** In the practice, the first version scored about 19 points a table
+more than the starter. About 45 later changes gained nothing we could prove. If a change doesn't beat the current best
+on at least 400 tables with the interval above zero, keep the current best.
+
+**The kit's runner ignores `PYTHONPATH`,** so from HQ's own environment it loads the old kit inside each bot. In the
+practice this crashed the starter's test game, and `drop.py` hid it. `drop.py` now installs the new kit in `E/venv`,
+and both commands play real tables with `E/venv/bin/allin`.
 
 **Which bot to build from:** Claude Opus's bot with the starter fallback, `rivals/claude-opus-fallback` on
 `devin/opus-fallback` (`0c2cee8`). The backup is `rivals/devin-2` on `hq/friday`, the only other rival that kept
