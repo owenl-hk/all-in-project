@@ -59,8 +59,7 @@ def strength(bot, out):
                            "--output", str(out)])
 
 
-def verify(bot, raw):
-    cls = load_bot_class(bot)
+def verify_ranks(cls):
     low_values = cls.decide.__globals__["low_values"]
     rng = random.Random(20261211)
     deals = np.array([rng.sample(range(52), 9) for _ in range(8192)])
@@ -82,6 +81,9 @@ def verify(bot, raw):
     mismatches = sum(actual != expected for actual, expected in zip(results, want, strict=True))
     print(f"PokerKit: {mismatches} mismatches / {len(deals)} random river showdowns", flush=True)
     assert not mismatches
+
+
+def observe(cls, raw):
     original_decide, original_act = cls.decide, cls.act
     errors, faults, counts = Counter(), Counter(), Counter()
     with raw.open("w") as output:
@@ -162,5 +164,8 @@ if __name__ == "__main__":
         raise SystemExit(strength(bot, bundle.parent / "strength"))
     if mode == "startup":
         startup(Path(archive), bot)
-    elif mode == "verify":
-        verify(bot, bundle.parent / "cpu.jsonl")
+    elif mode in ("verify", "observe"):
+        cls = load_bot_class(bot)
+        if mode == "verify":
+            verify_ranks(cls)
+        observe(cls, bundle.parent / "cpu.jsonl")

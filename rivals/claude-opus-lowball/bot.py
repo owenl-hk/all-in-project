@@ -7,6 +7,7 @@ from bisect import bisect_left
 from hashlib import sha256
 from io import BytesIO
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -51,21 +52,24 @@ WIDTHS = (0.04, 0.08, 0.13, 0.2, 0.3, 0.42, 0.56, 0.75, 1.0)
 
 
 DATA_SHA256 = "4ed5c06cc152032dff4fdbd88ef7c36df51356ce55b65741de2823c7bf81e0f9"
+RANKS_SHA256 = "9449bb9b3c9c4b4d65b4ed9581ac2ecc9de601111aa60ca922014563cd35275f"
 
 
-def _load_tables():
-    path = Path(__file__).with_name("tables.npz")
+def _checked_bytes(file, digest):
+    path = Path(__file__).with_name(file)
     try:
         payload = path.read_bytes()
     except OSError as error:
         raise RuntimeError(f"Opus Fast cannot read required data file {path.name}: {error}") from error
-    if sha256(payload).hexdigest() != DATA_SHA256:
+    if sha256(payload).hexdigest() != digest:
         raise RuntimeError(f"Opus Fast data file {path.name} is damaged or wrong (SHA-256 mismatch)")
-    with np.load(BytesIO(payload), allow_pickle=False) as arrays:
-        return arrays["names"].tolist(), arrays["equity"], arrays["table"]
+    return BytesIO(payload)
 
 
-ORDER, _eq, FIVE_CARD = _load_tables()
+with np.load(_checked_bytes("tables.npz", DATA_SHA256), allow_pickle=False) as _arrays:
+    ORDER, _eq, FIVE_CARD = _arrays["names"].tolist(), _arrays["equity"], _arrays["table"]
+with np.load(_checked_bytes("ranks.npz", RANKS_SHA256), allow_pickle=False) as _arrays:
+    BOARD_RANK, FLUSH_RANK = _arrays["values"], _arrays["flush"]
 # Villain holdings (card = rank * 4 + suit): every pair and suited hand, and 4 of the 12 suit
 # mixes of each offsuit hand, with each suit once on either card. Those count three times.
 PAIRS = np.array([
@@ -163,28 +167,53 @@ def icm(stacks, me):
 BINS = 64
 RANK_BIN = np.arange(SIZE) * BINS // SIZE
 FIVE_BASE = 14 ** 5
-BOARD_PICKS = [tuple(combinations(range(5), n)) for n in (5, 4, 3)]
+FIVE_PICKS = np.array(tuple(combinations(range(7), 5)))
+FIVE_POWERS = 14 ** np.arange(4, -1, -1)
+BOARD_COLEX = np.array([[comb(rank + i, i + 1) for rank in range(13)] for i in range(5)])
+MASK_COUNTS = np.array([mask.bit_count() for mask in range(8192)])
+
+
+def _five_options(cards):
+    picks = cards[:, FIVE_PICKS]
+    suits = picks & 3
+    flush = (suits == suits[:, :, :1]).all(2)
+    addresses = (picks >> 2) @ FIVE_POWERS + flush * FIVE_BASE
+    return FIVE_CARD[addresses].max(1)
 
 
 def low_values(hole, board):
     """Exact best five of seven in 2–7 lowball: ace high only, 7-5-4-3-2 best."""
-    hr, br = (hole >> 2).astype(np.int32), (board >> 2).astype(np.int32)
-    hs, bs = 1 << (hole & 3), 1 << (board & 3)
-    best = np.full((len(hole), len(board)), -1, np.int16)
-    prefixes = ((0, 15), (hr[:, 0], hs[:, 0]), (hr[:, 1], hs[:, 1]),
-                (14 * hr[:, 0] + hr[:, 1], hs[:, 0] & hs[:, 1]))
-    for used, picks in enumerate(BOARD_PICKS):
-        for pick in picks:
-            rank, suit = br[:, pick[0]], bs[:, pick[0]]
-            for i in pick[1:]:
-                rank = rank * 14 + br[:, i]
-                suit = suit & bs[:, i]
-            for extra_rank, extra_suit in prefixes[slice((0, 1, 3)[used], (1, 3, 4)[used])]:
-                addr = np.asarray(extra_rank)[..., None] * 14 ** len(pick) + rank
-                if suit.any():
-                    addr = addr + ((np.asarray(extra_suit)[..., None] & suit) != 0) * FIVE_BASE
-                np.maximum(best, FIVE_CARD[addr], out=best)
-    return best
+    high, low = np.maximum(hole[:, 0], hole[:, 1]) >> 2, np.minimum(hole[:, 0], hole[:, 1]) >> 2
+    pair = high * (high + 1) // 2 + low
+    index = BOARD_COLEX[np.arange(5), np.sort(board >> 2, axis=1)].sum(1)
+    result = BOARD_RANK[index, pair[:, None]]
+    # Only holdings that can make a flush can differ from the rank-only lookup.
+    suits = (board[..., None] & 3) == np.arange(4)
+    counts = suits.sum(1)
+    candidates = np.flatnonzero(counts.max(1) >= 3)
+    if not len(candidates):
+        return result
+    suit = counts[candidates].argmax(1)
+    matches = (hole[:, None, :] & 3) == suit[:, None]
+    rows, candidate = np.nonzero(matches.sum(2) + counts[candidates, suit] >= 5)
+    if not len(rows):
+        return result
+    columns = candidates[candidate]
+    cards = np.concatenate((hole[rows], board[columns]), axis=1)
+    suited = (cards & 3) == suit[candidate, None]
+    total = suited.sum(1)
+    ranks = cards >> 2
+    mask = np.bitwise_or.reduce(np.where(suited, 1 << ranks, 0), axis=1)
+    low = np.where(suited, 13, ranks).min(1)
+    high = np.where(suited, -1, ranks).max(1)
+    off = np.where(total == 5, high * (high + 1) // 2 + low, np.where(total == 6, 91 + low, 104))
+    fixed = FLUSH_RANK[mask, off]
+    # Range comparisons include impossible holdings. Preserve their old bucket ordering too.
+    duplicate = MASK_COUNTS[mask] != total
+    if duplicate.any():
+        fixed[duplicate] = _five_options(cards[duplicate])
+    result[rows, columns] = fixed
+    return result
 
 
 def study(hole, board, width):
