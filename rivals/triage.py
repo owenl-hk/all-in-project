@@ -8,7 +8,8 @@ For each bot it plays 60 tables and reports:
   kit       errors and illegal moves that the kit reports
   cards     how often the bot changes its first move when one hole card is swapped, card by card.
             About 0% means it ignores that card.
-Speed is not checked here.
+"RUNS" only means nothing failed. A bot built for the old rule can run perfectly and still play the wrong way
+round, so any bot that doesn't outscore the new kit's starter is marked "RUNS, WEAK". Speed is not checked here.
 """
 
 import multiprocessing as mp
@@ -103,6 +104,7 @@ def main():
     print("Kit:", KIT)
     with mp.Pool(min(6, os.cpu_count() or 2)) as pool:
         rows = pool.map(play, [(n, p, 900 + k) for n, p in chosen.items() for k in range(4)], chunksize=1)
+    average = {}
     for label in chosen:
         mine = [r for r in rows if r[0] == label]
         points = [p for r in mine for p in r[1]]
@@ -113,7 +115,10 @@ def main():
         cards = " ".join(f"{100 * statistics.fmean(c):3.0f}%" for c in zip(*changed)) or "-"
         failures = sum(broken.values())
         ignores = [str(i + 1) for i, c in enumerate(zip(*changed)) if statistics.fmean(c) < 0.01]
-        verdict = "BROKEN" if failures or kit or not points else f"IGNORES CARD {','.join(ignores)}" if ignores else "works"
+        average[label] = statistics.fmean(points) if points else 0
+        weak = label != "starter" and "starter" in average and average[label] <= average["starter"]
+        verdict = "BROKEN" if failures or kit or not points else f"IGNORES CARD {','.join(ignores)}" if ignores else \
+            "RUNS, WEAK" if weak else "RUNS"
         print(f"{label:24} {verdict:16} points {score}  broken {failures}/{turns}  kit {sum(kit.values())}  cards {cards}")
         for what, count in broken.most_common(2):
             print(f"{'':27}{count} x {what}")
