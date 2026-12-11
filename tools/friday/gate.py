@@ -89,13 +89,15 @@ def main():
             if b == "starter":
                 passed[a] &= low > 0
             elif a == best:
-                better[b] = high < 0
+                better[b] = (high < 0, len(gap))
     print()
+    failed = {who for who, _ in trouble}
     for label in zips:
         bad = {what: n for (who, what), n in trouble.items() if who == label}
         print(f"{label}: {'PASSES' if passed[label] and not bad else 'DOES NOT PASS'}. Failures: {bad or 'none'}")
-    for label, wins in better.items():
-        answer = "NO" if not wins else "YES" if TABLES >= 1000 else "NOT YET, run it again with TABLES=1000"
+    for label, (wins, played) in better.items():
+        answer = "NO, it doesn't pass" if not passed[label] or label in failed else "NO" if not wins else \
+            f"NOT YET: {played} tables played, so run it again with TABLES=1000" if played < 1000 else "YES"
         print(f"May {label} replace {best}? {answer}")
     print(f"({time.time() - began:.0f} s of play. Still to check: Linux speed, and Owen's yes.)")
 
