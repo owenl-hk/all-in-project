@@ -22,14 +22,13 @@ import allin
 HQ = Path(__file__).resolve().parents[2]
 KIT = Path(allin.__file__).resolve().parents[2]
 TABLES, SEED = int(os.environ.get("TABLES", 1000)), int(os.environ.get("SEED", time.time() % 1_000_000))
-FIELDS = {
+FIELDS = {  # tonight's lowball rule: mc and mcl simulate their odds, rival is the other builder's bot
     "careful": ["tag"] * 5,
     "callers": ["caller"] * 5,
     "starters": ["starter"] * 5,
-    "random": ["random"] * 5,
+    "strong": ["mc", "mcl", "rival", "mc", "rival"],
+    "likely": ["starter", "tag", "mc", "mcl", "rival"],
     "easy mix": ["starter", "starter", "tag", "caller", "random"],
-    "strong": ["opus", "astra", "devin2", "astra", "devin2"],
-    "likely": ["starter", "tag", "tag", "devin2", "astra"],
 }
 
 
@@ -45,9 +44,9 @@ def entry(path):
 
 def main():
     current, new, *chosen = sys.argv[1:]
+    low = HQ.parent / "evidence/reveal-163417/hq"
     bots = {"current": entry(current), "new": entry(new), "starter": KIT / "examples/starter_bot.py",
-            "opus": HQ / "rivals/claude-opus-fallback/bot.py", "astra": HQ / "rivals/chatgpt-astra/bot.py",
-            "devin2": HQ / "rivals/devin-2/bot.py"}
+            "mc": low / "mc.py", "mcl": low / "mc_loose.py", "rival": entry(os.environ.get("RIVAL", low / "mc.py"))}
     sys.argv = ["arena.py", "", "", *(f"{n}={p}" for n, p in bots.items())]
     sys.path.insert(0, str(HQ / "rivals"))
     import arena

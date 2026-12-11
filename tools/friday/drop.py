@@ -43,6 +43,10 @@ DEVIN = """**{tag} · HQ → Devin/Sul: start now. Post `START` with the time he
 **Your job: the main build.** Work on `{branch}`, starting from our best bot, `rivals/claude-exploit-v2` on
 `hq/friday`. Its `NOTES.md` says what to change first for each kind of rule.
 
+**Head start:** this is very close to this morning's practice rule, so reuse that work. The other builder's practice bot
+passed everything then; its ZIPs are on `practice/entries`. The difference now: ace-to-five, so straights and flushes
+don't count, aces are low and A-2-3-4-5 is the best hand. We started late, so the times below are short.
+
 | By | Post here |
 | --- | --- |
 | **{t1}** | What changed in the kit: cards, ranking, actions, state, scoring, limits. Does the new starter run on Linux? Anything in the wording that the code contradicts |
@@ -81,6 +85,9 @@ NEW KIT: {kitdir} (being downloaded now from {kit}, {ref}). Read it, but don't e
 minutes, work from the wording and tell me.
 START FROM: your exploit v2, {hq}/rivals/claude-exploit-v2/ (copy it, don't edit it). Your notes on what to change first
 are in NOTES.md there.
+HEAD START: this is very close to this morning's practice rule, so reuse your practice-064437 bot if that's faster. The
+difference: ace-to-five, so straights and flushes don't count, aces are low and A-2-3-4-5 is the best hand. Rebuild
+the evaluator, ORDER and the equity table for it. We started late, so the times below are short.
 WRITE TO: ~/all-in-friday-2026/coder2/{folder}/v1, v2 and so on, each with the upload ZIP inside.
 
 DEADLINES
@@ -115,8 +122,8 @@ def say(text):
 def assign(args, rule, folder):
     """Write every job, post Devin's and put ChatGPT's on the clipboard."""
     now = datetime.now()
-    quick, last, stop = (20, 35, 45) if args.practice else (30, 65, 80)
-    times = {f"t{i}": f"{now + timedelta(minutes=m):%H:%M}" for i, m in enumerate((10, quick, last, stop), 1)}
+    quick, last, stop = (20, 35, 45) if args.practice else (16, 45, 60)
+    times = {f"t{i}": f"{now + timedelta(minutes=m):%H:%M}" for i, m in enumerate((7, quick, last, stop), 1)}
     about = dict(
         rule=rule, kit=args.kit, ref=f"ref `{args.ref}`" if args.ref else "latest version", hq=HQ, passes=PASS,
         kitdir=folder / "kit", folder=folder.name, branch="devin/practice-build" if args.practice else "devin/friday-build",
