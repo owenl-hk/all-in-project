@@ -9,8 +9,8 @@ Run from the venue checkout, on the kit version the organisers released. `R` hol
 
 ```sh
 R="--hole 3"
-uv run python tools/odds/check_kit.py ${=R}          # must print PASSED
-uv run python tools/odds/odds.py ${=R} --out odds.npz
+uv run python tools/odds/check_kit.py ${=R} &&       # the odds are only built if this passes
+  uv run python tools/odds/odds.py ${=R} --out odds.npz
 ```
 
 `${=R}` is zsh; in bash write `$R`. **Run the check first.** In about 10 seconds it plays 1,000 ordinary
@@ -21,7 +21,7 @@ are split. It ends in one of three ways:
 | --- | ---: | --- |
 | `PASSED` | 0 | The kit agreed on every deal tried |
 | `FAILED` | 1 | The kit paid someone else, its deck differs, or its deck couldn't be arranged. Don't use the odds |
-| `NOT PROVEN` | 3 | The kit agreed, but the listed hand types were never compared. Check those by hand, then carry on |
+| `NOT PROVEN` | 3 | The kit agreed, but the listed hand types were never compared. Check those by hand, then run `odds.py` yourself |
 
 **`PASSED` is a sample, not a proof.** A rule that only matters on one exact board can slip through. Devin showed
 this with a made-up rule that splits tied straights by suit on an A-2-3-4-9 board. Always read the announcement and
