@@ -1,6 +1,6 @@
 # Liverpool reveal card · Friday 11 December
 
-**Owen's job at 16:15 GMT:** paste the organiser's words or a screenshot into the existing HQ chat. Include an announced kit ref or a clarification if supplied. Keep your upload link on your laptop. The rest of the team can start from this one message.
+**Owen's job at 16:15 GMT:** paste the organiser's words or a screenshot into the existing HQ chat. Include an announced kit ref or a clarification if supplied. Keep your upload link on your laptop. **HQ gives every AI its job from this one message.**
 
 > Friday reveal — [exact words or screenshot]. Organiser kit ref, if given: [ref]. Please compare with the pin, tell Devin and Claude what changed, and return the first upload recommendation with filename and SHA-256.
 
@@ -15,16 +15,25 @@
 
 ## Plan for a big rule change
 
-Understand first, get something simple playing, then improve it. On 10 December we practised with an invented rule of
-three hole cards. A quick version took 4 minutes and the full one 22.
+Understand first, get something simple playing, then improve it. One message from Owen starts everything. The times in
+the last column are from Friday morning's practice, when the invented rule was "the lowest hand wins".
 
-| Liverpool time | Owen | HQ (Claude Code, venue Mac) | Devin | ChatGPT and the second coder |
-| --- | --- | --- | --- | --- |
-| 16:15 Understand | Paste the rule to HQ first, then send prompts 1 and 2 | Read the rule and kit diff. Run the bot check and, if cards or rankings changed, the rules check | Run the smoke test. Report what changed in the kit | ChatGPT: how good play changes. Claude chat: start on its version |
-| 16:30 Safety entry | Upload the starter and check the receipt | Name the starter file. Choose the bot to build from | Start the quick version | |
-| 16:30–17:00 Quick version | | Test each version as it arrives | Every hand played sensibly, with no failures | Claude chat: send its version |
-| 17:00–17:40 Improve | Upload a version that passes, if you approve it | Compare versions and name the file | Full version, one change at a time | |
-| 17:45 | Final upload | Confirm the live file and its receipt | Stop changing things | |
+| Liverpool time | What happens | Practice |
+| --- | --- | ---: |
+| 16:15 | **Owen** pastes the rule into the HQ chat | 0:00 |
+| at once | **HQ** runs `drop.py`. It posts Devin's job on pull request #10, writes the other jobs and checks the new starter | 0:05 |
+| +1 min | **HQ** messages the Claude chat that wrote the bot, and pastes ChatGPT's job into "Poker Research Report" in Chrome | 0:30 |
+| +2 min | **HQ** checks our reading of the rule against the kit, builds the new odds and sends both to the builders | 1:30 |
+| +5 min | **ChatGPT** sends one page on how to play | 2:30 |
+| by 16:30 | **HQ** names the starter file. **Owen** uploads it as soon as uploads open | 0:05 |
+| by 16:45 | **Devin and the Claude chat** each send a quick version. **HQ** reads the code, then runs `gate.py` | 5:00 |
+| 16:45 | HQ shares the Claude chat's ZIP on GitHub, and **Devin** times both on Linux | |
+| first pass | **Owen** says yes or no to replacing the starter | 5:30 |
+| until 17:35 | Both keep improving. HQ checks each version against the best so far | |
+| 17:45 | **Owen** makes the final upload. HQ confirms the receipt. Nothing changes after that | |
+
+**Don't upload an old bot "for now".** In the practice all of them ran without a single error and still scored no
+better than the new starter, because they were playing for high hands. The new kit's starter goes in first.
 
 **Which bot to build from:** Claude Opus's bot with the starter fallback, `rivals/claude-opus-fallback` on
 `devin/opus-fallback` (`0c2cee8`). The backup is `rivals/devin-2` on `hq/friday`, the only other rival that kept
@@ -34,8 +43,8 @@ little as possible. Choosing a bot to build from doesn't approve entering it. Ow
 **A version can replace the starter when** all of these hold on the released kit:
 
 1. `check_submission --startup` passes on the exact ZIP, with startup CPU under 500 ms on Linux.
-2. The bot check says `works`: no failures, no kit errors, and every hole card affects its play.
-3. It beats the starter in at least 200 tables, and the 95% interval is above zero.
+2. No failures, including ones it hides, and no kit errors. Every hole card affects its play.
+3. It beats the new kit's starter in at least 200 tables, and the 95% interval is above zero.
 4. On Linux, no more than 5% of its moves after the flop take over 1 ms.
 5. Owen says yes.
 
@@ -45,24 +54,29 @@ servers 1.5, 2 and 3 times slower. It still beat ChatGPT's bot by 2.9 to 7.1 poi
 twice as slow it lost 40% of those moves, and at three times as slow Devin 2 drew level with it. The server's real speed
 is unknown.
 
-**HQ commands**, in `~/all-in-friday-2026/hq` (branch `hq/friday`), with `NEW` set to a checkout of the released kit:
+`gate.py` checks 1 to 3, apart from the Linux timing and the hole-card test. The bot check does that test.
+
+**HQ commands**, in `~/all-in-friday-2026/hq` (branch `hq/friday`). `drop.py` prints the evidence folder, `E`:
 
 ```sh
-export PYTHONPATH="$NEW/src"
-.venv/bin/python -B rivals/triage.py                          # which bots still work; about 20 s
-.venv/bin/python -B tools/odds/check_kit.py --hole 3 &&       # our reading of the rule; about 10 s
-  .venv/bin/python -B tools/odds/odds.py --hole 3 --out odds.npz   # new odds, only if that passed; 3 to 15 s
+.venv/bin/python -B tools/friday/drop.py rule.txt                  # add --ref TAG or --kit URL if they name one
+.venv/bin/python -B tools/friday/drop.py rule.txt --kit-only       # again, if the kit is published late
+export PYTHONPATH="$E/kit/src"
+.venv/bin/python -B tools/odds/check_kit.py FLAGS &&               # our reading of the rule; about 10 s
+  .venv/bin/python -B tools/odds/odds.py FLAGS --out "$E/odds.npz" # new odds, only if that passed; 3 to 15 s
+.venv/bin/python -B tools/friday/gate.py "$E" claude=x.zip devin=y.zip   # pass or fail, and which is better; 20 to 75 s
 ```
 
-`--hole 3` is an example. Use the flags in `tools/odds/README.md` that match the announced rule. If the check says
-`NOT PROVEN`, read the listed hands against the announcement before building the odds. The bot check is a quick
-sample: it doesn't replace gates 1, 3 and 4.
+The flags for each rule are in `tools/odds/README.md`. If the check says `NOT PROVEN`, read the listed hands against
+the announcement before building the odds. Devin only watches pull request #10, so HQ posts nothing for Devin elsewhere.
 
 **Before running a ZIP that came from a chat,** HQ reads its code first. It must not use the network or touch files
 outside its own folder.
 
 **If the new kit isn't on the organisers' GitHub page,** Owen gives HQ the file or link and HQ passes it to Devin.
 **If Devin hasn't posted `START` on pull request #10 by 16:20,** Owen pastes the rule into Devin's own chat.
+**If HQ can't reach ChatGPT or the Claude chat,** Owen pastes in the prompts below. `drop.py` also writes both, with the
+rule filled in, to the `jobs` folder inside `E`.
 
 **Prompt 1, to the ChatGPT chat that wrote the [cheat sheet](research/FRIDAY_TWIST_CHEAT_SHEET.pdf):**
 

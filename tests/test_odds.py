@@ -180,6 +180,15 @@ class OddsTests(unittest.TestCase):
                 code, said = self.check_pretend_kit(Game(jokers=kit), "--jokers", str(rules))
                 self.assertEqual(code, expected, said)
 
+    def test_kit_check_notices_whether_an_ace_can_be_low(self):
+        """The trap in Friday's practice: with an ace always high, A-2-3-4-5 is ace high, not a straight."""
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True), "--ace-high")[0], 0)
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True))[0], 1)
+        low = Evaluator(Game(lowest=True, ace_high=True))
+        hands = [low(cards("As2c"), cards(b))[0] for b in ("3d4s5h", "3d4s6h")] + [low(cards("7s5c"), cards("4d3s2h"))[0]]
+        self.assertEqual(hands[2], low.table.max())
+        self.assertGreater(hands[0], hands[1])  # A-5-4-3-2 is the lowest ace-high hand
+
     def test_kit_check_uses_the_cards_that_are_dealt(self):
         dealt = Game(remove=("2c",))
         self.assertEqual(self.check_pretend_kit(dealt, shuffled=Game())[0], 1)

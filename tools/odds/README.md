@@ -40,6 +40,7 @@ the kit's changes too.
 | Fewer board cards | `--board 4` |
 | Cards removed | `--remove Qc,2d` |
 | Weakest hand wins | `--lowest` |
+| An ace is never low, so A-2-3-4-5 isn't a straight | `--ace-high` |
 | Any other ranking | `--order "high pair two-pair ..."`, all ten categories, weakest first |
 
 Flags combine. The output prints the best hands, the hand at each cut-off and what usually wins.
