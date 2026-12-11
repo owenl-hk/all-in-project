@@ -27,13 +27,17 @@ the last column are from Friday morning's practice, when the invented rule was "
 | +5 min | **ChatGPT** sends one page on how to play | 2:30 |
 | by 16:30 | **HQ** names the starter file. **Owen** uploads it as soon as uploads open | 0:05 |
 | by 16:45 | **Devin and the Claude chat** each send a quick version. **HQ** reads the code, then runs `gate.py` | 5:00 |
-| 16:45 | HQ shares the Claude chat's ZIP on GitHub, and **Devin** times both on Linux | |
-| first pass | **Owen** says yes or no to replacing the starter | 5:30 |
+| straight after | HQ puts the Claude chat's ZIP on a GitHub branch, and **Devin** times both on Linux | 10:30 |
+| first full pass | **Owen** says yes or no to replacing the starter | 10:30 |
 | until 17:35 | Both keep improving. HQ checks each version against the best so far | |
 | 17:45 | **Owen** makes the final upload. HQ confirms the receipt. Nothing changes after that | |
 
 **Don't upload an old bot "for now".** In the practice all of them ran without a single error and still scored no
 better than the new starter, because they were playing for high hands. The new kit's starter goes in first.
+
+**Nothing replaces the starter before Devin's Linux timing.** On the Mac, the two quick versions were level. On Linux
+one was over 1 ms on 0.56% of its moves after the flop, and the other on 54%. Time bots through the kit's own harness:
+the slow one had measured 8.9% inside a single process.
 
 **Which bot to build from:** Claude Opus's bot with the starter fallback, `rivals/claude-opus-fallback` on
 `devin/opus-fallback` (`0c2cee8`). The backup is `rivals/devin-2` on `hq/friday`, the only other rival that kept
