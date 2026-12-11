@@ -354,6 +354,7 @@ def main():
     p.add_argument("--only", choices=("unseen", "timing", "hidden", "strong"),
                    help="run one stage and report its results without a qualification verdict")
     p.add_argument("--unseen-tables", type=int, choices=(100, 200), default=100, help="pairs per unseen lineup")
+    p.add_argument("--strong-tables", type=int, choices=(200, 800), default=200, help="pairs in the strong field")
     p.add_argument("--dry-run", action="store_true", help="run every stage at small scale; never prints a qualification pass")
     args = p.parse_args()
     if not sys.platform.startswith("linux") or sys.version_info[:2] != (3, 11):
@@ -386,7 +387,7 @@ def main():
     zip_path.write_bytes(zip_data)
     print(f"Evidence: {out}", flush=True)
     sizes = {"TAG": (40, 25), "caller": (40, 25), "UA": (args.unseen_tables // 20, 20),
-             "UB": (args.unseen_tables // 20, 20), "strong": (10, 20)}
+             "UB": (args.unseen_tables // 20, 20), "strong": (args.strong_tables // 20, 20)}
     selected = {"unseen": ("UA", "UB"), "timing": (), "hidden": (), "strong": ("strong",)}
     if args.only:
         sizes = {field: sizes[field] for field in selected[args.only]}
