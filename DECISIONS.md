@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-10 — Build Friday's bot from Claude Opus's, quick version first
+
+**Decision:** Once the twist is known, adapt Claude Opus's bot with the starter fallback (`0c2cee8`). The second Devin's bot is the backup. Get a quick version playing before starting a full one. Replace the 500 µs speed target with a limit of 5% of moves after the flop over 1 ms on Linux. Owen still decides on the day whether any bot replaces the starter.
+
+**Why:** It led every line-up that included the other rivals in HQ's four-way contest. It also stayed ahead of ChatGPT's bot in simulations of a server up to three times slower than Devin's. It loses to ChatGPT's bot against the easy house bots, by about 4 points a table on Devin's seeds. In the three-card practice a quick version took 4 minutes and scored far above the starter. The evidence is in `rivals/README.md` on `hq/friday`.
+
+**Reopen when:** The bot check shows the released rules break it beyond a quick repair, or the server proves much slower than Devin's machine.
+
 ## 2026-12-10 — Friday's first upload is the official starter
 
 **Decision:** Owen confirmed that the official starter goes in first as the safety upload. If HQ has not named a file by 16:35 on Friday, Owen uploads the starter without waiting. A tested better bot can replace it until the 18:00 lock. This does not approve entering the challenger, which Owen decides on Friday.

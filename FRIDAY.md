@@ -13,6 +13,80 @@
 | Through 17:30 board freeze | Devin tests one change at a time against the passing baseline. HQ reviews the paired scores, faults and timing. Owen can upload a verified improvement. Include the receipt on each change. |
 | 17:45 team target / 18:00 lock | Keep the newest confirmed passing entry unless a tested replacement is ready. After a rejected upload, verify which file the portal lists as current. Keep the previous passing file available for rollback. |
 
+## Plan for a big rule change
+
+Understand first, get something simple playing, then improve it. On 10 December we practised with an invented rule of
+three hole cards. A quick version took 4 minutes and the full one 22.
+
+| Liverpool time | Owen | HQ (Claude Code, venue Mac) | Devin | ChatGPT and the second coder |
+| --- | --- | --- | --- | --- |
+| 16:15 Understand | Paste the rule to HQ first, then send prompts 1 and 2 | Read the rule and kit diff. Run the bot check and, if cards or rankings changed, the rules check | Run the smoke test. Report what changed in the kit | ChatGPT: how good play changes. Claude chat: start on its version |
+| 16:30 Safety entry | Upload the starter and check the receipt | Name the starter file. Choose the bot to build from | Start the quick version | |
+| 16:30–17:00 Quick version | | Test each version as it arrives | Every hand played sensibly, with no failures | Claude chat: send its version |
+| 17:00–17:40 Improve | Upload a version that passes, if you approve it | Compare versions and name the file | Full version, one change at a time | |
+| 17:45 | Final upload | Confirm the live file and its receipt | Stop changing things | |
+
+**Which bot to build from:** Claude Opus's bot with the starter fallback, `rivals/claude-opus-fallback` on
+`devin/opus-fallback` (`0c2cee8`). The backup is `rivals/devin-2` on `hq/friday`, the only other rival that kept
+playing in the three-card practice. If only points, blinds or antes change, start from the same bot and change as
+little as possible. Choosing a bot to build from doesn't approve entering it. Owen decides that on the day.
+
+**A version can replace the starter when** all of these hold on the released kit:
+
+1. `check_submission --startup` passes on the exact ZIP, with startup CPU under 500 ms on Linux.
+2. The bot check says `works`: no failures, no kit errors, and every hole card affects its play.
+3. It beats the starter in at least 200 tables, and the 95% interval is above zero.
+4. On Linux, no more than 5% of its moves after the flop take over 1 ms.
+5. Owen says yes.
+
+Gate 4 replaces the 500 µs target, which no version of the Claude bot met. On Devin's Linux machine 1.1% of its moves
+after the flop went over 1 ms. HQ then replayed the contest with moves lost at that rate, and at the rates expected on
+servers 1.5, 2 and 3 times slower. It still beat ChatGPT's bot by 2.9 to 7.1 points a table in every case. At
+twice as slow it lost 40% of those moves, and at three times as slow Devin 2 drew level with it. The server's real speed
+is unknown.
+
+**HQ commands**, in `~/all-in-friday-2026/hq` (branch `hq/friday`), with `NEW` set to a checkout of the released kit:
+
+```sh
+PYTHONPATH=$NEW/src .venv/bin/python -B rivals/triage.py          # which bots still work; about 20 s
+PYTHONPATH=$NEW/src .venv/bin/python -B tools/odds/check_kit.py --hole 3   # our reading of the rule; about 8 s
+PYTHONPATH=$NEW/src .venv/bin/python -B tools/odds/odds.py --hole 3 --out odds.npz   # new odds; 3 to 15 s
+```
+
+The flags for other rules are in `tools/odds/README.md`.
+
+**Prompt 1, to the ChatGPT chat that wrote the [cheat sheet](research/FRIDAY_TWIST_CHEAT_SHEET.pdf):**
+
+```text
+The secret rule is: [PASTE THE EXACT WORDS]
+
+Using your cheat sheet, answer within 5 minutes and keep it to one page. No code.
+1. What changes about which hands are strong, with numbers.
+2. The simplest strong strategy for 6 players with short stacks, before and after the flop, with cut-offs we can code.
+3. Two worked examples where the right move is now different.
+4. The mistake most bots will make.
+5. Anything in the wording we should ask the organisers about.
+```
+
+**Prompt 2, to the Claude chat that wrote the bot, with `~/all-in-friday-2026/send/claude-bot.zip` attached:**
+
+```text
+The secret rule is: [PASTE THE EXACT WORDS]
+
+The organisers' new code is at https://github.com/KernlDigital/all-in-kit [VERSION, IF THEY NAMED ONE].
+The attached ZIP is the current version of the poker bot you wrote. Adapt it to the new rule.
+
+- Send a simple version that plays every hand sensibly within 20 minutes, then improve it.
+- Give me each version as a ZIP I can download, not as pasted code.
+- Check it uses every card it is dealt, and that decide() never fails. Failures now fall back to a simple rule and
+  print one line, so count them in your own tests.
+- Limits: Python 3.11, numpy and the standard library only, 1 ms of CPU per move, 1 second to start, ZIP under 4 MB.
+  It may read files shipped in the ZIP, but must not use the network.
+- For each version, tell me what changed, how you tested it and what you are unsure about.
+```
+
+HQ posts Devin's instructions on pull request #10.
+
 ## Prepare once, before Friday
 
 Devin or Claude can run these blocks on the venue laptop. Each block is a subshell and stops on error. Set ALLIN_DESK to use a different private directory. The setup uses a separate checkout of team main. Keep competition credentials and the private upload URL out of that checkout.
