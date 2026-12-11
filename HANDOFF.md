@@ -28,6 +28,7 @@ Changes in points a table against v2, with 95% intervals:
 | v3: expects raisers to fold more | +0.8 ± 0.4 (6,000), +1.3 [+0.6, +1.9] (2,000) | -0.8 [-1.6, 0.0], -0.5 ± 0.7 | Out: a bet on how others play |
 | ChatGPT's two bug fixes | -0.2 ± 0.4 (4,000), -0.3 [-0.7, +0.1] (1,500), +0.9 [0.0, +1.8] (1,000) | -0.1 ± 0.6, +0.4 [-0.3, +1.2] | Out: correct, but no gain |
 | C: REJAM 30, JAM 16, OPEN x0.85 | +1.3 [+0.7, +1.9] (3,060) | **-1.6 [-2.2, -1.0]** (Devin), -0.1 ± 0.5, -0.1 [-0.8, +0.6] | Out: a clear loss in one test |
+| Khalid's: all in or fold at 16 big blinds with 4 or fewer left | +0.40 [+0.03, +0.79] (Devin, 2,000), +0.12 ± 0.52 (builder, 2,500) | -0.23 [-0.51, +0.06], -0.26 ± 0.49. Devin's unseen opponents: -0.30 [-0.62, +0.02] | Out, HQ's judgement: Devin's run met the rule as written and the builder's didn't. Every line-up outside our own family of bots leaned negative |
 | 20 or so single settings | None passed on fresh tables | | Out |
 
 ## Update, 16:56: lowball-v2.zip is live
