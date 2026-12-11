@@ -2,6 +2,14 @@
 
 Newest entries first. Each entry records the decision, why it was made, and what would reopen it.
 
+## 2026-12-11 — HQ hands out every job from one message
+
+**Decision:** Owen pastes the secret rule to HQ once. HQ then sends Devin its job on pull request #10, messages the Claude chat that wrote the bot, and puts ChatGPT's prompt into its chat. If Devin hasn't posted `START` by 16:20, Owen pastes the rule into Devin's own chat. HQ reads the code in any ZIP from a chat before running it. Uploads, and the choice of which bot to enter, stay with Owen. A new version replaces one that already passes only if it wins on at least 1,000 fresh tables with the 95% interval above zero.
+
+**Why:** Owen asked for the jobs to go out as soon as the rule drops. In Friday morning's practice Devin started 15 seconds after the rule, and two separate builders each had a bot that beat the new starter within 6 minutes. Code from a chat runs with the account's own permissions, so it has to be read first. In the practice, one change looked 1.6 points better over 400 tables, then 0.9 over 1,000 and level in a separate run of 2,000.
+
+**Reopen when:** A chat can't be reached from the venue laptop, or Owen wants to send the jobs.
+
 ## 2026-12-10 — Build Friday's bot from Claude Opus's, quick version first
 
 **Decision:** Once the twist is known, adapt Claude Opus's bot with the starter fallback (`0c2cee8`). The second Devin's bot is the backup. Get a quick version playing before starting a full one. Replace the 500 µs speed target with a limit of 5% of moves after the flop over 1 ms on Linux. Owen still decides on the day whether any bot replaces the starter.

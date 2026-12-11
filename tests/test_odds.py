@@ -1,10 +1,16 @@
 """The odds calculator must agree with PokerKit, the kit and well-known hold'em odds."""
 
+from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
+import io
 from pathlib import Path
+import random
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import numpy as np
 from pokerkit import OmahaHoldemHand, ShortDeckHoldemHand, StandardHighHand
@@ -12,6 +18,7 @@ from pokerkit import OmahaHoldemHand, ShortDeckHoldemHand, StandardHighHand
 TOOLS = Path(__file__).resolve().parents[1] / "tools" / "odds"
 sys.path.insert(0, str(TOOLS))
 
+import check_kit  # noqa: E402
 from lookup import Odds  # noqa: E402
 from odds import ORDERS, Evaluator, Game, Hands, build, combo_index, name, number  # noqa: E402
 
@@ -128,6 +135,112 @@ class OddsTests(unittest.TestCase):
         for wrong in (["--hole", "3"], ["--remove", "2c"], ["--use", "2"], ["--lowest"], ["--order", swapped]):
             with self.subTest(rules=wrong):
                 self.assertEqual(self.check_kit(*wrong).returncode, 1)
+
+    def check_pretend_kit(self, game, *rules, shuffled=None, tip=0, rake=0):
+        """Run the check on a stand-in for a released kit that plays ``game``. Returns (exit code, output).
+
+        ``shuffled`` is the game whose deck the kit shuffles, if it drops cards only when dealing. ``tip``
+        is what one tied winner takes from another, and ``rake`` is what the house keeps from each pot."""
+        value = Evaluator(game)
+
+        def shuffled_deck(seed):
+            deck = [name(c) for c in (shuffled or game).deck().tolist()]
+            random.Random(seed).shuffle(deck)
+            return deck
+
+        def play_hand(bots, stacks, button, blinds, seed):
+            deck, kept = check_kit.engine.shuffled_deck(seed), {name(c) for c in game.deck().tolist()}
+            deck = [c for c in deck if c in kept]
+            hole = [tuple(deck[i :: len(bots)][: game.hole]) for i in range(len(bots))]
+            board = tuple(deck[len(bots) * game.hole :][: game.board])
+            at = np.array(check_kit.numbers([c for h in hole for c in h] + list(board)))
+            values = value(at[: -game.board].reshape(len(bots), game.hole), at[None, -game.board :])
+            won = values == values.max()
+            share = sum(stacks) // len(stacks) // 100
+            pot = share * len(stacks)
+            final = [s - share + (pot // int(won.sum()) if w else 0) for s, w in zip(stacks, won)]
+            if won.sum() == 2:
+                first, second = np.flatnonzero(won)
+                final[first], final[second] = final[first] + tip, final[second] - tip
+            final[int(np.argmax(won))] -= rake
+            return SimpleNamespace(hole_cards=hole, board=board, final_stacks=final)
+
+        out, code = io.StringIO(), 0
+        with mock.patch.multiple(check_kit.engine, shuffled_deck=shuffled_deck, play_hand=play_hand), \
+                mock.patch.object(sys, "argv", ["check_kit.py", "--hands", "400", *rules]), \
+                redirect_stdout(out), redirect_stderr(out):
+            try:
+                check_kit.main()
+            except SystemExit as stop:
+                code = stop.code
+        return (code, out.getvalue()) if isinstance(code, int) else (1, out.getvalue() + code)
+
+    def test_kit_check_counts_jokers(self):
+        for kit, rules, expected in ((2, 2, 0), (2, 1, 1), (1, 2, 1), (1, 1, 0), (1, 0, 1)):
+            with self.subTest(kit=kit, rules=rules):
+                code, said = self.check_pretend_kit(Game(jokers=kit), "--jokers", str(rules))
+                self.assertEqual(code, expected, said)
+
+    def test_kit_check_notices_whether_an_ace_can_be_low(self):
+        """The trap in Friday's practice: with an ace always high, A-2-3-4-5 is ace high, not a straight."""
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True), "--ace-high")[0], 0)
+        self.assertEqual(self.check_pretend_kit(Game(ace_high=True))[0], 1)
+        low = Evaluator(Game(lowest=True, ace_high=True))
+        hands = [low(cards("As2c"), cards(b))[0] for b in ("3d4s5h", "3d4s6h")] + [low(cards("7s5c"), cards("4d3s2h"))[0]]
+        self.assertEqual(hands[2], low.table.max())
+        self.assertGreater(hands[0], hands[1])  # A-5-4-3-2 is the lowest ace-high hand
+
+    def test_kit_check_uses_the_cards_that_are_dealt(self):
+        dealt = Game(remove=("2c",))
+        self.assertEqual(self.check_pretend_kit(dealt, shuffled=Game())[0], 1)
+        code, said = self.check_pretend_kit(dealt, "--remove", "2c", shuffled=Game())
+        self.assertEqual(code, 0, said)
+
+    def test_kit_check_notices_uneven_shares_of_a_split_pot(self):
+        for tip in (1, 2, 10):
+            self.assertEqual(self.check_pretend_kit(Game(), tip=tip)[0], 1)
+
+    def test_kit_check_notices_missing_chips(self):
+        self.assertEqual(self.check_pretend_kit(Game(), rake=1)[0], 1)
+
+    def test_kit_check_notices_a_split_pot_decided_by_suit(self):
+        """The pinned kit, changed so that tied five-high straights are decided by suit."""
+        value, real, changed = Evaluator(Game()), check_kit.engine.play_hand, []
+        wheel = value(cards("As2c"), cards("3d4s5h"))[0]
+
+        def play_hand(*args, **kwargs):
+            hand = real(*args, **kwargs)
+            values = value(cards("".join(c for h in hand.hole_cards for c in h)).reshape(-1, 2),
+                           cards("".join(hand.board)))
+            won = np.flatnonzero(values == values.max())
+            if values.max() != wheel or len(won) < 2 or len(won) == len(values):
+                return hand
+            changed.append(hand)
+            best = max(won, key=lambda i: max(c[1] for c in hand.hole_cards[i]))
+            final = [min(hand.final_stacks)] * len(values)
+            final[best] += sum(hand.final_stacks) - sum(final)
+            return replace(hand, final_stacks=tuple(final))
+
+        out = io.StringIO()
+        with mock.patch.object(check_kit.engine, "play_hand", play_hand), redirect_stdout(out), \
+                mock.patch.object(sys, "argv", ["check_kit.py"]), self.assertRaisesRegex(SystemExit, "FAILED"):
+            check_kit.main()
+        self.assertTrue(changed)
+
+    def test_kit_check_does_not_reject_rules_it_cannot_fully_compare(self):
+        code, said = self.check_pretend_kit(Game(board=3), "--board", "3")
+        self.assertEqual(code, 3, said)  # quads need a pair on the board, which rules out a straight flush
+        self.assertIn("straight-flush over quads never met", said)
+        unused = "high pair two-pair trips straight flush full-house quads five-kind straight-flush"
+        self.assertEqual(self.check_pretend_kit(Game(), "--order", unused)[0], 0)
+
+    def test_kit_check_compares_winning_hands_when_the_lowest_wins(self):
+        low = Game(lowest=True, board=3)
+        code, said = self.check_pretend_kit(low, "--lowest", "--board", "3")
+        self.assertEqual(code, 3, said)
+        self.assertNotIn("pair", said.split("NOT PROVEN")[1])
+        swapped = ORDERS["standard"].replace("pair two-pair", "two-pair pair")
+        self.assertEqual(self.check_pretend_kit(low, "--lowest", "--board", "3", "--order", swapped)[0], 1)
 
 
 if __name__ == "__main__":
