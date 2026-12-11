@@ -36,7 +36,7 @@ The house bots are `tag` (tight-aggressive), `caller` (calls everything) and `ra
 
 ## The game
 
-- No-limit Texas hold'em, 6 bots to a table, 2,000 chips each.
+- No-limit hold'em, 6 bots to a table, 2,000 chips each. The lowest five-card hand wins the showdown.
 - Blinds start at 10/20 and go up every 25 hands: 15/30, 25/50, 50/100, 75/150, 100/200, 150/300, then 200/400.
 - A table ends when one bot has every chip, or after 200 hands.
 - Points go by finishing place: 40, 25, 15, 10, 6 and 4. Bots still in at hand 200 share the places left by ICM on their stacks.
@@ -57,7 +57,11 @@ Use your private link from our emails. Name your bot there on the night. Uploads
 
 ## The twist
 
-At 4:15pm on the night we reveal a twist that changes the game. Run `git pull` in this folder to get it. If git refuses, clone the kit again into a new folder and copy your bot across.
+The lowest hand wins. Each player still makes a five-card hand from their two cards and the board, but at the showdown the lowest one takes the pot. The deal, the betting, the blinds and the points haven't changed.
+
+`low_rank` and `low_start` in `allin.cards` are new, and the starter and the house bots use them.
+
+Run `git pull` in this folder to get it. If git refuses, clone the kit again into a new folder and copy your bot across.
 
 ---
 

@@ -1,4 +1,4 @@
-"""Play one hand of no-limit hold'em between bots, using PokerKit for the rules.
+"""Play one hand of no-limit low hold'em between bots, using PokerKit for the rules.
 
 PokerKit handles betting, all-ins, side pots and showdowns. This module maps table
 seats onto PokerKit's players, deals from a seeded deck, builds the game state each
@@ -16,7 +16,7 @@ from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from pokerkit import Automation, Card, Deck, NoLimitTexasHoldem, State
+from pokerkit import Automation, Card, Deck, NoLimitTexasHoldem, StandardLowHand, State
 
 from allin.bot import CALL, CHECK, FOLD, RAISE, Action, Bot, GameState, Move
 
@@ -33,6 +33,12 @@ AUTOMATIONS = (
     Automation.CHIPS_PUSHING,
     Automation.CHIPS_PULLING,
 )
+
+
+class NoLimitLowHoldem(NoLimitTexasHoldem):
+    """Hold'em dealing and betting, but the lowest hand wins the showdown."""
+
+    hand_types = (StandardLowHand,)
 
 
 ERROR = "error"  # the bot raised an exception
@@ -115,7 +121,7 @@ def play_hand(
     def by_seat(values, sitting_out):
         return tuple(values[player[seat]] if seat in player else sitting_out for seat in range(seats))
 
-    state = NoLimitTexasHoldem.create_state(
+    state = NoLimitLowHoldem.create_state(
         AUTOMATIONS, True, 0, blinds, blinds[1], [stacks[seat] for seat in order], len(order)
     )
     state.deck_cards = deque(shuffled_deck(seed))

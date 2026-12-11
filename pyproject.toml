@@ -1,6 +1,6 @@
 [project]
 name = "allin"
-version = "2026.12.4"
+version = "2026.12.11"
 description = "Build and test bots for All In, the pokerbot tournament"
 readme = "README.md"
 authors = [{ name = "Kernl Digital" }]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from collections.abc import Sequence
+from itertools import combinations
 
 RANKS = "23456789TJQKA"
 
@@ -17,7 +18,7 @@ def rank(card: str) -> int:
 
 
 def category(cards: Sequence[str]) -> int:
-    """The best hand category among the cards, from HIGH_CARD (0) to STRAIGHT_FLUSH (8).
+    """The highest hand category among the cards, from HIGH_CARD (0) to STRAIGHT_FLUSH (8).
     Works with any number of cards; fewer than five can still make pairs and trips."""
     ranks = [rank(card) for card in cards]
     counts = sorted(Counter(ranks).values(), reverse=True) + [0, 0]
@@ -43,8 +44,8 @@ def category(cards: Sequence[str]) -> int:
 
 
 def chen(hole: Sequence[str]) -> int:
-    """Bill Chen's quick score for two hole cards: 20 for a pair of aces, down to
-    about -1 for the worst hands. Around 10 or more is a strong starting hand."""
+    """Bill Chen's quick score for two hole cards in the ordinary high game: 20 for a pair
+    of aces, down to about -1. For tonight's game see low_start."""
     high, low = sorted((rank(card) for card in hole), reverse=True)
     score = {14: 10, 13: 8, 12: 7, 11: 6}.get(high, high / 2)
     if high == low:
@@ -56,6 +57,49 @@ def chen(hole: Sequence[str]) -> int:
     if gap <= 1 and high < 12:
         score += 1
     return math.ceil(score)
+
+
+def low_rank(cards: Sequence[str]) -> tuple[int, ...]:
+    """The lowest five-card hand among five or more cards, as a tuple to compare: the
+    smaller one wins the showdown, and equal ones split. It starts with the category, then
+    the ranks that decide it, so a nine-high hand starts (HIGH_CARD, 9, ...)."""
+    hand = [(rank(card), card[1]) for card in cards]
+    lowest = sorted({r for r, _ in hand})[:5]
+    suits = [suit for _, suit in hand]
+    if len(lowest) == 5 and lowest[4] - lowest[0] > 4 and max(map(suits.count, "cdhs")) < 5:
+        return (HIGH_CARD, *reversed(lowest))  # the usual case, without trying every five
+    return min(map(_low_five, combinations(hand, 5)))
+
+
+def low_start(hole: Sequence[str]) -> float:
+    """A quick score for two hole cards in the low game: 19 for the best, down to about -6
+    for the worst. Around 14 or more is a strong starting hand."""
+    high, low = sorted((rank(card) for card in hole), reverse=True)
+    score = 20 - (high - 2) - (low - 2) / 2
+    return score - 8 if high == low else score
+
+
+_SHAPES = {
+    (1, 1, 1, 1, 1): HIGH_CARD,
+    (2, 1, 1, 1): PAIR,
+    (2, 2, 1): TWO_PAIR,
+    (3, 1, 1): TRIPS,
+    (3, 2): FULL_HOUSE,
+    (4, 1): QUADS,
+}
+
+
+def _low_five(five: Sequence[tuple[int, str]]) -> tuple[int, ...]:
+    ranks = [r for r, _ in five]
+    groups = sorted(((ranks.count(r), r) for r in set(ranks)), reverse=True)
+    kind = _SHAPES[tuple(count for count, _ in groups)]
+    if kind == HIGH_CARD:
+        straight = groups[0][1] - groups[4][1] == 4
+        if len({suit for _, suit in five}) == 1:
+            kind = STRAIGHT_FLUSH if straight else FLUSH
+        elif straight:
+            kind = STRAIGHT
+    return (kind, *(r for _, r in groups))
 
 
 def _has_straight(ranks: Sequence[int]) -> bool:

@@ -24,6 +24,8 @@ What it can do (return one of these):
 
     Action.fold()   Action.check()   Action.call()   Action.raise_to(amount)
 
+The lowest hand wins the showdown. `low_rank` and `low_start` in allin.cards help with that.
+
 Raise amounts are totals for the street: if you've bet 20 and raise to 60, you add 40.
 
 Scoring is by finishing place at each table (40, 25, 15, 10, 6 and 4 points), so
@@ -43,17 +45,19 @@ How it's run on the night:
 """
 
 from allin.bot import Action, Bot
-from allin.cards import PAIR, category, chen
+from allin.cards import HIGH_CARD, low_rank, low_start
 
 
 class StarterBot(Bot):
     def act(self, state):
         if state.street == "preflop":
-            strength = chen(state.hole_cards)  # 20 for aces, about 10+ is strong
-            if strength >= 9 and state.min_raise_to is not None:
+            strength = low_start(state.hole_cards)  # 19 at best, about 14+ is strong
+            if strength >= 15 and state.min_raise_to is not None:
                 return Action.raise_to(state.min_raise_to)
-            if strength >= 6 and state.to_call <= 2 * state.big_blind:
+            if strength >= 12 and state.to_call <= 2 * state.big_blind:
                 return Action.call()
-        elif category(state.hole_cards + state.board) >= PAIR and state.to_call <= state.pot // 3:
-            return Action.call()  # any pair, even one that's only on the board
+        elif state.to_call <= state.pot // 3:
+            kind, highest = low_rank(state.hole_cards + state.board)[:2]
+            if kind == HIGH_CARD and highest <= 10:
+                return Action.call()  # ten-high or lower, even if it's only on the board
         return Action.check() if state.to_call == 0 else Action.fold()
