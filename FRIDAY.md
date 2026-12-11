@@ -40,8 +40,9 @@ one was over 1 ms on 0.56% of its moves after the flop, and the other on 54%. Ti
 the slow one had measured 8.9% inside a single process.
 
 **Expect the quick version to be most of the gain.** In the practice, the first version scored about 19 points a table
-more than the starter. About 45 later changes gained nothing we could prove. If a change doesn't beat the current best
-on at least 400 tables with the interval above zero, keep the current best.
+more than the starter. About 45 later changes gained nothing we could prove. To replace a bot that already
+passes, a change must win on at least 1,000 fresh tables with the interval above zero. One change looked 1.6 points
+better over 400 tables and was level over 2,000.
 
 **The kit's runner ignores `PYTHONPATH`,** so from HQ's own environment it loads the old kit inside each bot. In the
 practice this crashed the starter's test game, and `drop.py` hid it. `drop.py` now installs the new kit in `E/venv`,
