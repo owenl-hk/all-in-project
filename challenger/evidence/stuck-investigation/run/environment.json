@@ -1,0 +1,93 @@
+{
+  "kit_git_sha": "5b2b58fe4558e87c3bc6c4835041a9321900a8db",
+  "project_git_sha": "72d70a15618289d1d6bcc85080b2ff07f22d187a",
+  "project_dirty": true,
+  "benchmark": {
+    "path": "experiments/benchmark.py",
+    "sha256": "c24c240ca6ff98a5179449e6c217e2c1091339d8d5e161ab946aa08d9785974c"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.16"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "original_platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "python_path": "/home/ubuntu/.local/share/uv/python/cpython-3.11.16-linux-x86_64-gnu/bin/python3.11",
+  "python_executable_sha256": "1e761eb19d6f2594ab8dc64bd99ad4e1753589f3bf1ec199e4eef3aaa21e3930",
+  "dependencies": {
+    "allin": "2026.12.4",
+    "numpy": "2.4.6",
+    "pokerkit": "0.7.7"
+  },
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "clock_ticks_per_second": 100,
+  "kernel": "6.8.0-1060-aws",
+  "launcher": [
+    "/home/ubuntu/repos/all-in-project/.venv/bin/python",
+    "-I",
+    "-B",
+    "-m",
+    "allin.harness",
+    "<bot.py>"
+  ],
+  "runner_limits": {
+    "decision_us": 1000,
+    "backstop_us": 20000,
+    "stuck_us": 10000,
+    "stuck_wall_us": 250000,
+    "stuck_behind": 10,
+    "startup_us": 1000000,
+    "startup_wall_us": 5000000,
+    "deaths": 3,
+    "reply_bytes": 1024,
+    "output_bytes": 65536
+  },
+  "seed": 20261212,
+  "tables": 6,
+  "opponents": [
+    "tag",
+    "tag",
+    "caller",
+    "caller",
+    "random"
+  ],
+  "bundles": {
+    "candidate": {
+      "path": "challenger/entry/bot.py",
+      "bundle_sha256": "7f27c6f162d1596c1fbc0b4c6c84129460a68d6bfa504cd7ed6fa29841b0bbe7",
+      "entry_point": "bot.py",
+      "files": {
+        "bot.py": "97a2a5bc85e6a12626edab88fe2dd67f988b3250415d83441766a345b4218adf",
+        "event.toml": "0e347f72ad14226d80963005e9a32fab2612b4bf27183c72c25d1c20b3a7628f"
+      }
+    },
+    "baseline": {
+      "path": "vendor/all-in-kit/examples/starter_bot.py",
+      "bundle_sha256": "262f42dcabb5af226946dd5a6cd91d7467bbe451926cbae96ea71eb23826f473",
+      "entry_point": "starter_bot.py",
+      "files": {
+        "starter_bot.py": "daf840f6bd06cdbbc0be1d8a385fb1a419c9fb98e24c218f443dbfe9c2e67bec"
+      }
+    }
+  },
+  "zip": {
+    "name": "72d70a1-preflight.zip",
+    "sha256": "b57c75cd848d9f27499e58db466c641d910ecda4e1f664ddb81339b009dc39bd",
+    "members": {
+      "bot.py": {
+        "bytes": 8071,
+        "sha256": "97a2a5bc85e6a12626edab88fe2dd67f988b3250415d83441766a345b4218adf"
+      },
+      "event.toml": {
+        "bytes": 184,
+        "sha256": "0e347f72ad14226d80963005e9a32fab2612b4bf27183c72c25d1c20b3a7628f"
+      }
+    }
+  },
+  "protocol_sha256": "b27c86d22ab5ee711483f9970751dae5302711d2ca73e97b2dc15d0f7ddf75db"
+}

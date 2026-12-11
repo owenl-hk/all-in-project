@@ -1,0 +1,244 @@
+{
+  "state_count": 28507,
+  "corpus_sha256": "4b7d0baa2e9c87366babaae8615a848c7e774640f9f78aac7e933bc187e010ab",
+  "action_mismatches": 0,
+  "internal_before": {
+    "development/starter": {
+      "decisions": 8180,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "development/incumbent": {
+      "decisions": 7770,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "held_out/starter": {
+      "decisions": 5974,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "held_out/incumbent": {
+      "decisions": 6583,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    }
+  },
+  "internal_after": {
+    "development/starter": {
+      "decisions": 8180,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "development/incumbent": {
+      "decisions": 7770,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "held_out/starter": {
+      "decisions": 5974,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    },
+    "held_out/incumbent": {
+      "decisions": 6583,
+      "missing_profiles": 0,
+      "strategy_exceptions": 0,
+      "validation_exceptions": 0,
+      "invalid_strategy_actions": 0,
+      "starter_fallbacks": 0,
+      "starter_exceptions": 0,
+      "invalid_starter_actions": 0
+    }
+  },
+  "whole_decision_thread_cpu": {
+    "incumbent_then_candidate": [
+      {
+        "all": {
+          "n": 28507,
+          "p50_us": 9.263,
+          "p95_us": 28.17,
+          "p99_us": 53.994,
+          "max_us": 8519.574
+        },
+        "flop": {
+          "n": 4321,
+          "p50_us": 25.316,
+          "p95_us": 33.068,
+          "p99_us": 83.024,
+          "max_us": 7608.021
+        },
+        "preflop": {
+          "n": 18558,
+          "p50_us": 7.944,
+          "p95_us": 10.983,
+          "p99_us": 31.529,
+          "max_us": 5471.617
+        },
+        "river": {
+          "n": 2656,
+          "p50_us": 26.258499999999998,
+          "p95_us": 33.009,
+          "p99_us": 76.494,
+          "max_us": 8519.574
+        },
+        "turn": {
+          "n": 2972,
+          "p50_us": 25.518,
+          "p95_us": 31.228,
+          "p99_us": 71.732,
+          "max_us": 2647.451
+        }
+      },
+      {
+        "all": {
+          "n": 28507,
+          "p50_us": 8.836,
+          "p95_us": 13.373,
+          "p99_us": 39.809,
+          "max_us": 8228.295
+        },
+        "flop": {
+          "n": 4321,
+          "p50_us": 12.355,
+          "p95_us": 15.543,
+          "p99_us": 53.788,
+          "max_us": 8228.295
+        },
+        "preflop": {
+          "n": 18558,
+          "p50_us": 7.764,
+          "p95_us": 10.486,
+          "p99_us": 34.136,
+          "max_us": 5782.682
+        },
+        "river": {
+          "n": 2656,
+          "p50_us": 10.501000000000001,
+          "p95_us": 13.611,
+          "p99_us": 41.6,
+          "max_us": 1308.738
+        },
+        "turn": {
+          "n": 2972,
+          "p50_us": 11.4245,
+          "p95_us": 13.711,
+          "p99_us": 46.546,
+          "max_us": 2484.823
+        }
+      }
+    ],
+    "candidate_then_incumbent": [
+      {
+        "all": {
+          "n": 28507,
+          "p50_us": 8.64,
+          "p95_us": 12.824,
+          "p99_us": 18.367,
+          "max_us": 4078.717
+        },
+        "flop": {
+          "n": 4321,
+          "p50_us": 12.09,
+          "p95_us": 13.646,
+          "p99_us": 21.285,
+          "max_us": 1636.18
+        },
+        "preflop": {
+          "n": 18558,
+          "p50_us": 7.639,
+          "p95_us": 10.118,
+          "p99_us": 15.836,
+          "max_us": 3097.547
+        },
+        "river": {
+          "n": 2656,
+          "p50_us": 10.179,
+          "p95_us": 12.858,
+          "p99_us": 22.591,
+          "max_us": 4078.717
+        },
+        "turn": {
+          "n": 2972,
+          "p50_us": 11.223,
+          "p95_us": 13.047,
+          "p99_us": 25.757,
+          "max_us": 951.587
+        }
+      },
+      {
+        "all": {
+          "n": 28507,
+          "p50_us": 8.935,
+          "p95_us": 26.736,
+          "p99_us": 29.22,
+          "max_us": 160.82
+        },
+        "flop": {
+          "n": 4321,
+          "p50_us": 24.854,
+          "p95_us": 26.881,
+          "p99_us": 31.801,
+          "max_us": 59.179
+        },
+        "preflop": {
+          "n": 18558,
+          "p50_us": 7.714,
+          "p95_us": 10.409,
+          "p99_us": 11.616,
+          "max_us": 49.735
+        },
+        "river": {
+          "n": 2656,
+          "p50_us": 25.810499999999998,
+          "p95_us": 28.732,
+          "p99_us": 33.436,
+          "max_us": 160.82
+        },
+        "turn": {
+          "n": 2972,
+          "p50_us": 25.2075,
+          "p95_us": 27.227,
+          "p99_us": 32.399,
+          "max_us": 50.656
+        }
+      }
+    ]
+  },
+  "incumbent_development_cprofile": "         1294336 function calls in 0.543 seconds\n\n   Ordered by: cumulative time\n   List reduced from 50 to 17 due to restriction <17>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n    15950    0.012    0.000    0.607    0.000 /home/ubuntu/challenger-incumbent/bot.py:176(act)\n    15950    0.055    0.000    0.580    0.000 /home/ubuntu/challenger-incumbent/bot.py:158(_decide)\n     6106    0.007    0.000    0.371    0.000 /home/ubuntu/challenger-incumbent/bot.py:134(_postflop)\n     6106    0.016    0.000    0.354    0.000 /home/ubuntu/challenger-incumbent/bot.py:105(_postflop_strength)\n    12212    0.040    0.000    0.315    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:19(category)\n     9844    0.035    0.000    0.134    0.000 /home/ubuntu/challenger-incumbent/bot.py:74(_preflop)\n    19511    0.015    0.000    0.117    0.000 {built-in method builtins.any}\n    12152    0.011    0.000    0.110    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:61(_has_straight)\n   174915    0.048    0.000    0.076    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:14(rank)\n    48848    0.033    0.000    0.059    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:24(<listcomp>)\n    34384    0.020    0.000    0.048    0.000 {built-in method builtins.sorted}\n     9844    0.018    0.000    0.044    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:45(chen)\n    12212    0.014    0.000    0.040    0.000 /home/ubuntu/repos/all-in-project/vendor/all-in-kit/src/allin/cards.py:22(<listcomp>)\n    57150    0.019    0.000    0.037    0.000 {built-in method builtins.all}\n    12212    0.010    0.000    0.033    0.000 /home/ubuntu/.local/share/uv/python/cpython-3.11.16-linux-x86_64-gnu/lib/python3.11/collections/__init__.py:587(__init__)\n   174915    0.028    0.000    0.028    0.000 {method 'index' of 'str' objects}\n    12212    0.007    0.000    0.023    0.000 /home/ubuntu/.local/share/uv/python/cpython-3.11.16-linux-x86_64-gnu/lib/python3.11/collections/__init__.py:660(update)\n\n\n"
+}

@@ -1,0 +1,58 @@
+{
+  "mode": "official-local",
+  "status": "complete",
+  "comparison_suitability": {
+    "suitable": true,
+    "issues": [],
+    "timing_affected": true,
+    "timeouts_by_arm": {
+      "baseline": 63,
+      "candidate": 11
+    }
+  },
+  "decisions": {
+    "baseline": {
+      "decision_total": 6064,
+      "died": 0,
+      "error": 0,
+      "timeout": 63,
+      "invalid": 0,
+      "adjusted": 0
+    },
+    "candidate": {
+      "decision_total": 6534,
+      "died": 0,
+      "error": 0,
+      "timeout": 11,
+      "invalid": 0,
+      "adjusted": 0
+    }
+  },
+  "baseline": {
+    "n": 40,
+    "mean": 19.6774375,
+    "sample_stddev": 7.91069817329307,
+    "ci95": [
+      17.274511718750002,
+      22.125432812499998
+    ]
+  },
+  "candidate": {
+    "n": 40,
+    "mean": 24.77571440095149,
+    "sample_stddev": 9.896239696567644,
+    "ci95": [
+      21.752099629332598,
+      27.739674464309918
+    ]
+  },
+  "candidate_minus_baseline": {
+    "n": 40,
+    "mean": 5.0982769009514906,
+    "sample_stddev": 11.777336181104415,
+    "ci95": [
+      1.4516771025692738,
+      8.662272621285453
+    ]
+  }
+}
