@@ -27,6 +27,7 @@ KIT = "https://github.com/KernlDigital/all-in-kit"
 REPO, THREAD = "owenl-hk/all-in-project", "10"
 PASS = """1. Every hand is played sensibly and every card dealt to it matters. Count failures inside `decide()`, including any
    it hides by falling back: the target is zero. "No errors" isn't enough, because a broken bot can quietly fold.
+   Keep the method name `decide`, because our checks watch it for hidden failures.
 2. It beats the new kit's own starter: 200 tables or more, 95% interval above zero.
 3. Limits: Python 3.11, numpy and the standard library, under 500 ms of CPU to start, at most 5% of moves after the
    flop over 1 ms of CPU, ZIP under 4 MB, no network."""
