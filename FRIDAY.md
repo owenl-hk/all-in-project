@@ -48,12 +48,21 @@ is unknown.
 **HQ commands**, in `~/all-in-friday-2026/hq` (branch `hq/friday`), with `NEW` set to a checkout of the released kit:
 
 ```sh
-PYTHONPATH=$NEW/src .venv/bin/python -B rivals/triage.py          # which bots still work; about 20 s
-PYTHONPATH=$NEW/src .venv/bin/python -B tools/odds/check_kit.py --hole 3   # our reading of the rule; about 8 s
-PYTHONPATH=$NEW/src .venv/bin/python -B tools/odds/odds.py --hole 3 --out odds.npz   # new odds; 3 to 15 s
+export PYTHONPATH="$NEW/src"
+.venv/bin/python -B rivals/triage.py                          # which bots still work; about 20 s
+.venv/bin/python -B tools/odds/check_kit.py --hole 3 &&       # our reading of the rule; about 10 s
+  .venv/bin/python -B tools/odds/odds.py --hole 3 --out odds.npz   # new odds, only if that passed; 3 to 15 s
 ```
 
-The flags for other rules are in `tools/odds/README.md`.
+`--hole 3` is an example. Use the flags in `tools/odds/README.md` that match the announced rule. If the check says
+`NOT PROVEN`, read the listed hands against the announcement before building the odds. The bot check is a quick
+sample: it doesn't replace gates 1, 3 and 4.
+
+**Before running a ZIP that came from a chat,** HQ reads its code first. It must not use the network or touch files
+outside its own folder.
+
+**If the new kit isn't on the organisers' GitHub page,** Owen gives HQ the file or link and HQ passes it to Devin.
+**If Devin hasn't posted `START` on pull request #10 by 16:20,** Owen pastes the rule into Devin's own chat.
 
 **Prompt 1, to the ChatGPT chat that wrote the [cheat sheet](research/FRIDAY_TWIST_CHEAT_SHEET.pdf):**
 
