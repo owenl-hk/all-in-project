@@ -27,6 +27,10 @@ are split. It ends in one of three ways:
 this with a made-up rule that splits tied straights by suit on an A-2-3-4-9 board. Always read the announcement and
 the kit's changes too.
 
+**Odd chips are only checked roughly.** Today's blinds make a 120-chip pot that always divides equally. If new antes or
+blinds leave an odd chip, a fair split can be reported as a mismatch, and one misplaced chip can be missed. Read the
+showdowns it prints: a one-chip difference doesn't affect the odds.
+
 `NOT PROVEN` is normal in some games. With a three-card board, quads and a straight flush can't meet. With
 `--lowest`, the biggest hands almost never reach a showdown.
 
