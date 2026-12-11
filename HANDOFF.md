@@ -16,6 +16,12 @@ a limit of 1 ms. It was at about 22 points a table at 16:50 after a few tables. 
 **To go back:** Owen presses **Use again** next to an earlier upload. Every upload starts the practice score from zero,
 and practice doesn't count towards the final.
 
+## Next up, 16:54
+
+`~/all-in-friday-2026/UPLOAD/lowball-v2.zip` (SHA-256 `ecaad551ca519ae046b9736e7e4a4b298f674ec45c1caee6529500344e77ba32`, `low-v2/` on
+`practice/entries`) passed everything: the same play as v1 on about 99% of moves, and much faster. HQ has recommended it
+to Owen. v3, in progress, stops going all in over raises from players who never fold after raising.
+
 ## Who is doing what
 
 | Who | Job | How to reach them |
