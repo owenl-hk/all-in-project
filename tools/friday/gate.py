@@ -5,6 +5,9 @@
 For each ZIP it runs the upload check on the new kit, plays 3 tables through the kit's own runner, counts failures
 (including ones the bot hides), and compares it with the new kit's own starter. Then it plays all the ZIPs against each other. Speed on the server is Devin's
 check, on Linux.
+
+Name the current best first. Another ZIP may replace it only after winning on 1,000 or more tables (TABLES=1000).
+Every run uses new deals; set SEED to repeat one.
 """
 
 import multiprocessing as mp
@@ -20,6 +23,7 @@ from zipfile import ZipFile
 
 HQ = Path(__file__).resolve().parents[2]
 TABLES = int(os.environ.get("TABLES", 400))
+SEED = int(os.environ.get("SEED", time.time() % 1_000_000))
 
 
 def main():
@@ -63,7 +67,8 @@ def main():
     if len(zips) > 1:
         names = (list(zips) * 6)[: 6 - 6 % len(zips) if len(zips) < 4 else len(zips)]
         fields["all together"] = (names + ["starter"] * 6)[:6]
-    jobs = [(f, names, 1_211_000 + 1000 * i + k, 20) for i, (f, names) in enumerate(fields.items()) for k in range(TABLES // 20)]
+    print(f"Deals: SEED={SEED}")
+    jobs = [(f, names, 10_000 * SEED + 1000 * i + k, 20) for i, (f, names) in enumerate(fields.items()) for k in range(TABLES // 20)]
     began = time.time()
     with mp.get_context("fork").Pool(max((os.cpu_count() or 4) - 2, 2)) as pool:
         rows = [r for rs in pool.imap_unordered(arena.job, jobs) for r in rs]
@@ -71,6 +76,7 @@ def main():
     for r in rows:
         for who, what, count in r["problems"]:
             trouble[who, what] += count
+    best, better = next(iter(zips)), {}
     for field, names in fields.items():
         tables = [r["points"] for r in rows if r["label"] == field]
         mean = {n: [fmean(p for p, m in zip(t, names) if m == n) for t in tables] for n in dict.fromkeys(names)}
@@ -82,10 +88,15 @@ def main():
             print(f"   {a} minus {b}: {fmean(gap):+.1f} points a table, 95% interval {low:+.1f} to {high:+.1f}")
             if b == "starter":
                 passed[a] &= low > 0
+            elif a == best:
+                better[b] = high < 0
     print()
     for label in zips:
         bad = {what: n for (who, what), n in trouble.items() if who == label}
         print(f"{label}: {'PASSES' if passed[label] and not bad else 'DOES NOT PASS'}. Failures: {bad or 'none'}")
+    for label, wins in better.items():
+        answer = "NO" if not wins else "YES" if TABLES >= 1000 else "NOT YET, run it again with TABLES=1000"
+        print(f"May {label} replace {best}? {answer}")
     print(f"({time.time() - began:.0f} s of play. Still to check: Linux speed, and Owen's yes.)")
 
 
