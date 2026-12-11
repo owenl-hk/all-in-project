@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(allin.__file__).resolve().parents[2]
 BOTS = {
     "starter": KIT / "examples/starter_bot.py",
+    "our-best": ROOT / "rivals/claude-exploit-v2/bot.py",
     "claude-opus": ROOT / "rivals/claude-opus-fallback/bot.py",
     "chatgpt-astra": ROOT / "rivals/chatgpt-astra/bot.py",
     "devin-2": ROOT / "rivals/devin-2/bot.py",

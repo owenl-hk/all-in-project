@@ -40,18 +40,19 @@ DEVIN = """**{tag} · HQ → Devin/Sul: start now. Post `START` with the time he
 ```
 **New kit:** {kit}, {ref}. If that doesn't work, use the pinned kit, say so here and carry on from the wording.
 
-**Your job: the main build.** Work on `{branch}`, starting from `rivals/claude-opus-fallback` at `0c2cee8`.
+**Your job: the main build.** Work on `{branch}`, starting from our best bot, `rivals/claude-exploit-v2` on
+`hq/friday`. Its `NOTES.md` says what to change first for each kind of rule.
 
 | By | Post here |
 | --- | --- |
 | **{t1}** | What changed in the kit: cards, ranking, actions, state, scoring, limits. Does the new starter run on Linux? Anything in the wording that the code contradicts |
 | **{t2}** | **A quick version that works.** ZIP on the branch, SHA-256, failures inside `decide`, startup CPU |
-| **{t3}** | The full version, changing one thing at a time. Post each improvement as you get it, with its result against the starter |
+| **until {t3}** | **Then switch from building to testing.** HQ will name the best quick version and post each new one here. For each: Linux speed through the harness, failures inside `decide`, and the same-seat result against the current best, including opponents its builder hasn't seen |
 
 **What counts as a pass:**
 {passes}
 
-A second Claude session is building its own version on Owen's Mac, so don't wait for it. Stop at {t3} with whatever works. Don't merge or upload anything.
+A second Claude session is building its own quick version on Owen's Mac, so don't wait for it. It carries on improving the best one while you test. Stop at {t3}. Don't merge or upload anything.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 """
@@ -75,8 +76,8 @@ THE RULE, WORD FOR WORD
 
 NEW KIT: {kitdir} (being downloaded now from {kit}, {ref}). Read it, but don't edit it. If it isn't there after two
 minutes, work from the wording and tell me.
-START FROM: your original, {hq}/rivals/claude-opus/bot.py, or the faster copy with a starter fallback in
-{hq}/rivals/claude-opus-fallback/. Your choice, so say which.
+START FROM: your exploit v2, {hq}/rivals/claude-exploit-v2/ (copy it, don't edit it). Your notes on what to change first
+are in NOTES.md there.
 WRITE TO: ~/all-in-friday-2026/coder2/{folder}/v1, v2 and so on, each with the upload ZIP inside.
 
 DEADLINES
@@ -86,7 +87,8 @@ DEADLINES
 WHAT COUNTS AS A PASS
 {passes}
 
-Devin is building its own version separately, so don't wait for it. For each version, message me with the ZIP's path,
+Devin builds its own quick version separately, so don't wait for it. HQ then names the best one. From there you improve
+it, and Devin tests each version on Linux and on opponents you haven't seen. For each version, message me with the ZIP's path,
 its SHA-256, what changed, how you tested it and what you're unsure about. Don't upload, commit or merge anything.
 """
 
