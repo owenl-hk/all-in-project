@@ -46,13 +46,16 @@ DEVIN = """**{tag} · HQ → Devin/Sul: start now. Post `START` with the time he
 | By | Post here |
 | --- | --- |
 | **{t1}** | What changed in the kit: cards, ranking, actions, state, scoring, limits. Does the new starter run on Linux? Anything in the wording that the code contradicts |
-| **{t2}** | **A quick version that works.** ZIP on the branch, SHA-256, failures inside `decide`, startup CPU |
-| **until {t3}** | **Then switch from building to testing.** HQ will name the best quick version and post each new one here. For each: Linux speed through the harness, failures inside `decide`, and the same-seat result against the current best, including opponents its builder hasn't seen |
+| **{t2}** | **A quick version that works.** ZIP on the branch, SHA-256, failures inside `decide`, startup CPU. It's a safety net, so keep it simple |
+| **until {t4}** | **Then switch from building to testing.** HQ will name the best quick version and post each new one here. For each: Linux speed through the harness, failures inside `decide`, and the same-seat result against the current best, including opponents its builder hasn't seen. The last new version arrives at {t3}, and the rest of the time is for confirming it |
 
 **What counts as a pass:**
 {passes}
 
-A second Claude session is building its own quick version on Owen's Mac, so don't wait for it. It carries on improving the best one while you test. Stop at {t3}. Don't merge or upload anything.
+**Quality comes first.** A version replaces the current best only after a win on 1,000 fresh tables with the interval
+above zero. Time a bot only when nothing else is running on that machine. Run your big tests on Linux, not on Owen's Mac.
+
+A second Claude session is building its own quick version on Owen's Mac, so don't wait for it. It carries on improving the best one while you test. Stop at {t4}. Don't merge or upload anything.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 """
@@ -81,11 +84,18 @@ are in NOTES.md there.
 WRITE TO: ~/all-in-friday-2026/coder2/{folder}/v1, v2 and so on, each with the upload ZIP inside.
 
 DEADLINES
-- {t2}: a quick version that plays every hand sensibly under the new rule. Simple is fine.
-- {t3}: your best version. Send each improvement as it's ready, then stop.
+- {t2}: a quick version that plays every hand sensibly under the new rule. It's a safety net, so keep it simple.
+- {t3}: your last new version. Send each improvement as it's ready. After this, only confirming and fixing, until {t4}.
 
 WHAT COUNTS AS A PASS
 {passes}
+
+QUALITY COMES FIRST. A version replaces the current best only after a win on 1,000 fresh tables with the interval above
+zero, so confirm a gain on new deals before you send it.
+
+TAKING TURNS ON THIS MAC. Only one of us runs big tests at a time. Until {t2} it's your turn, apart from HQ's short
+check of the new kit, which takes under a minute. After that, HQ says whose turn it is in each message. When it isn't
+yours, use 4 workers at most. Don't judge speed here while anything else is running: Devin times every version on Linux.
 
 Devin builds its own quick version separately, so don't wait for it. HQ then names the best one. From there you improve
 it, and Devin tests each version on Linux and on opponents you haven't seen. For each version, message me with the ZIP's path,
@@ -105,8 +115,8 @@ def say(text):
 def assign(args, rule, folder):
     """Write every job, post Devin's and put ChatGPT's on the clipboard."""
     now = datetime.now()
-    quick, stop = (20, 45) if args.practice else (30, 80)
-    times = {f"t{i}": f"{now + timedelta(minutes=m):%H:%M}" for i, m in enumerate((10, quick, stop), 1)}
+    quick, last, stop = (20, 35, 45) if args.practice else (30, 65, 80)
+    times = {f"t{i}": f"{now + timedelta(minutes=m):%H:%M}" for i, m in enumerate((10, quick, last, stop), 1)}
     about = dict(
         rule=rule, kit=args.kit, ref=f"ref `{args.ref}`" if args.ref else "latest version", hq=HQ, passes=PASS,
         kitdir=folder / "kit", folder=folder.name, branch="devin/practice-build" if args.practice else "devin/friday-build",
