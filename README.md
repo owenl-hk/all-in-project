@@ -1,60 +1,43 @@
-# All In Liverpool Poker AI Competition
+# All In Liverpool: Poker Bot (2nd place)
 
-Private team repository for the **All In Liverpool Poker AI Competition**. This repository coordinates research, architecture, decisions, experiments, results and submissions for our competition bot.
+Our entry for the **All In Liverpool Poker AI Competition** (11 December 2026), where teams of one or two had 90 minutes to build a Python poker bot. A secret rule change was announced on the night: the game became **lowball** (the lowest hand wins, aces are low, straights and flushes don't count).
 
-The official starter kit is kept separately as an unmodified git submodule at [`vendor/all-in-kit`](vendor/all-in-kit), pinned to a known upstream commit.
+**Result: 2nd place.** Team: Owen Leung (team lead), with teammate Khalid.
 
-## Current status
+## How we worked
 
-Repository setup only. No poker strategy or competition bot implementation has been started.
+I led the team and made every decision about what to enter. The code was written and tested by AI coding agents that I directed, which the competition allowed:
 
-## Quick start
+- **Claude** wrote the bot and ran the team's checks
+- **ChatGPT** researched strategy and reviewed changes
+- **Devin** ran benchmarks and timed every version on Linux
 
-```sh
-git clone --recurse-submodules git@github.com:owenl-hk/all-in-project.git
-cd all-in-project
-uv sync
-uv run python -m unittest discover -s tests -v
-```
+Before the event we built rival bots, played them against each other and kept the strongest as the base. On the night:
 
-If the repository was cloned without submodules:
-
-```sh
-git submodule update --init --recursive
-```
-
-## Repository layout
-
-| Path | Purpose |
+| Time | What happened |
 | --- | --- |
-| `AGENTS.md` | Responsibilities and operating rules for ChatGPT, Claude and Devin |
-| `RULES.md` | Verified competition requirements from the official starter kit |
-| `RESEARCH.md` | ChatGPT-owned research notes |
-| `ARCHITECTURE.md` | Claude-owned architecture notes |
-| `DECISIONS.md` | Shared decision log |
-| `bot.py` | Placeholder for the future competition bot |
-| `tests/` | Automated repository and bot tests |
-| `experiments/` | Simulation and experiment scripts |
-| `results/` | Benchmark outputs and summaries |
-| `submissions/` | Submission backups and metadata |
-| `vendor/all-in-kit/` | Official starter kit submodule, unmodified |
+| 16:34 | Lowball rule announced |
+| 16:48 | Version 1 live |
+| 16:55 | Version 2 live: the same play, much faster |
+| 17:30 | Final decision: keep version 2 |
 
-## Upstream starter-kit updates
+## How the bot plays
 
-The official kit remains a separate upstream repository. Never edit files inside `vendor/all-in-kit`; update it only by moving the submodule pin:
+Version 2 counts lowball hands exactly (suits never matter, so a hand is just two ranks), uses all-in-or-fold ranges when stacks are short, and adjusts to how each opponent plays.
 
-```sh
-git submodule update --remote vendor/all-in-kit
-git add vendor/all-in-kit
-git commit -m "Update official all-in-kit submodule"
-```
+## How we chose what to enter
 
-Review upstream changes before committing the updated pin, especially after the competition twist is published. If the pin must be inspected locally, use `git -C vendor/all-in-kit log` and `git -C vendor/all-in-kit diff <old-commit>..<new-commit>`.
+A new version could replace the live one only if it won over at least **1,000 fresh simulated tables**, with a 95% confidence interval above zero, and didn't lose against strong opponents. About 20 single-setting changes and four larger variants were tested, and none passed, so version 2 stayed.
 
-## Collaboration model
+## Where things are
 
-Work happens on short-lived branches and is merged through pull requests. ChatGPT, Claude and Devin have separate primary ownership areas defined in `AGENTS.md`; shared files are changed only through pull requests with the decision recorded in `DECISIONS.md`. See `AGENTS.md` for access and conflict-avoidance rules.
+| What | Where |
+| --- | --- |
+| Final entry (version 2) | [`low-v2/opus-low-v2.zip`](https://github.com/owenl-hk/all-in-project/tree/practice/entries/low-v2) on the `practice/entries` branch |
+| Other versions we tested | the same branch |
+| Decisions and why | [`DECISIONS.md`](DECISIONS.md) |
+| Plan for the night | [`FRIDAY.md`](FRIDAY.md) |
+| Odds calculator for changed rules | [`tools/odds/`](tools/odds/) |
+| Official starter kit | [`vendor/all-in-kit`](vendor/all-in-kit), unmodified |
 
-## Competition rule source
-
-The only verified rule source currently imported into this repository is the official starter kit README: <https://github.com/KernlDigital/all-in-kit>. Treat every other claim as unverified until it is added to `RULES.md` with its source.
+`bot.py` on this branch is an empty placeholder from the setup stage. The entry is the ZIP above.
