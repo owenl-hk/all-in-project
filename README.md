@@ -12,7 +12,7 @@ I led the team and made every decision about what to enter. The code was written
 - **ChatGPT** researched strategy and reviewed changes
 - **Devin** ran benchmarks and timed every version on Linux
 
-Before the event we built rival bots, played them against each other and kept the strongest as the base. On the night:
+Before the event we built rival bots, played them against each other and kept the strongest as the base. Khalid built his own separate bot, which I used as a benchmark; our bot beat it. On the night:
 
 | Time | What happened |
 | --- | --- |
